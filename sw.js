@@ -1,4 +1,4 @@
-const CACHE = 'hq-v4';
+const CACHE = 'hq-v5';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
@@ -20,6 +20,17 @@ self.addEventListener('fetch', e=>{
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+});
+// Review alerts from the helper. It only sends an id like d-2026-11-30-w (w = weekly too, m = monthly too).
+self.addEventListener('push', e=>{
+  let d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){}
+  let body = 'Open HQ to see it';
+  if(d.kind === 'test') body = 'Alerts are working';
+  else if(d.id){
+    const parts = ['Daily']; if(/-w(-|$)/.test(d.id)) parts.push('weekly'); if(/-m$/.test(d.id)) parts.push('monthly');
+    body = parts.join(' + ') + ' review is ready';
+  }
+  e.waitUntil(self.registration.showNotification('HQ', {body, tag: d.id || 'hq', icon: 'icon-192.png'}));
 });
 self.addEventListener('notificationclick', e=>{
   e.notification.close();

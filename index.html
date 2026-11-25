@@ -170,7 +170,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v4';
+const HQ_VERSION='hq-v5';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -197,6 +197,7 @@ function migrate(){
     S.v=2;
   }
   if(S.v<3){S.dream=S.dream||{title:'',tags:[],line:''};S.v=3}
+  if(!S.pageEdits)S.pageEdits={};
   S.goals.forEach(g=>{if(g.achievedOn===undefined)g.achievedOn=''});
 }
 migrate();
@@ -401,10 +402,12 @@ function openJ(id){
   UI.openJ=id;
 }
 
+function pageOf(id){const p=PAGES&&PAGES.pages[id],e=S.pageEdits&&S.pageEdits[id];if(!p&&!e)return null;return {...(p||{title:'',props:[],md:''}),...(e||{})}}
 function openPage(id){
-  const p=PAGES&&PAGES.pages[id];const m=document.getElementById('modal');
+  const p=pageOf(id);const m=document.getElementById('modal');
   m.innerHTML=`<div class="ov" data-act="closeJ"><div class="drawer" data-stop="1"><div class="row between"><button class="btn sm" data-act="back">‹ Back</button><button class="btn sm" data-act="closeJ">Close</button></div>
-   ${p?`<h1 style="margin:14px 0 6px">${esc(p.title)}</h1>${p.props.length?`<div class="chips" style="margin-bottom:8px">${p.props.map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md)||'<div class="empty">This page is empty.</div>'}</div>`
+   ${p?(UI.editPage===id?`<input type="text" data-pf="title" value="${esc(p.title)}" style="font:700 26px 'Inter Tight',system-ui,sans-serif;margin:14px 0 8px"><textarea data-pf="md" style="min-height:60vh;font-size:15px">${esc(p.md)}</textarea><div class="note">Links to other pages look like [Name](#p:…). Leave those as they are.</div><button class="btn pri" data-act="pageDone" style="margin-top:12px;width:100%">Done editing</button>`:
+     `<div class="row between" style="margin-top:14px"><h1 style="margin:0 0 6px">${esc(p.title)}</h1><button class="ghost" data-act="pageEdit" data-id="${id}">Edit</button></div>${(p.props||[]).length?`<div class="chips" style="margin-bottom:8px">${p.props.map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md)||'<div class="empty">This page is empty. Tap Edit to write.</div>'}</div>`)
      :'<div class="empty" style="margin-top:20px">This page loads once sync is connected (Settings → Sync).</div>'}</div></div>`;
   hydrateImgs(m)}
 function openTable(id){
@@ -443,8 +446,8 @@ function vSettings(){
     <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="bk">Save backup file</button><button class="btn" data-act="bkcopy">Copy backup text</button></div></div>
    <div class="card c6"><header><h2>Restore</h2></header><p class="sub" style="margin-top:0">Pick a backup file. It replaces what's on this device, so save a backup first.</p>
     <input type="file" id="restore" accept=".json,application/json"></div>
-   <div class="card c6"><header><h2>Review reminders</h2></header><p class="sub" style="margin-top:0">Daily review appears at 6pm, weekly on Sunday at 6pm, monthly at 6pm on the last day of the month.</p>
-    <button class="btn" data-act="notif">${'Notification' in window&&Notification.permission==='granted'?'Notifications on':'Turn on notifications'}</button><div class="note">They show while HQ is open or recently used. A full push helper (like Jot's) can come later.</div></div>
+   <div class="card c6"><header><h2>Review alerts</h2><span class="sub">${ls.get(PUSH.ON)?'On for this device':'Off'}</span></header><p class="sub" style="margin-top:0">Buzzes this device at 6pm for the daily review, Sunday 6pm for the weekly and 6pm on the last day of the month for the monthly, even when HQ is closed. On iPhone, turn it on from the home-screen app.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${ls.get(PUSH.ON)?`<button class="btn" data-act="pushTest">Send a test alert</button><button class="btn" data-act="pushOff">Turn off</button>`:`<button class="btn pri" data-act="pushOn">Turn on alerts</button>`}</div></div>
    <div class="card c6"><header><h2>About</h2></header><p class="sub" style="margin:0">Version ${HQ_VERSION} · ${S.habits.length} habits · ${S.tasks.length} tasks · ${S.journal.length} journal entries · ${S.lib.length} library notes (${n} with notes text)</p></div></div>`;
 }
 function vLibrary(){
@@ -499,6 +502,7 @@ const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.
 function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
   ['habits','goals','ms','tasks','journal','lib'].forEach(k=>o[k]=merge3(b&&b[k],l[k],r[k]));
   o.log=toObj(merge3(toArr(b&&b.log),toArr(l.log),toArr(r.log)));
+  o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.dream=b&&js(l.dream)===js(b.dream)?r.dream:l.dream;o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
   if(!ls.get(SY.TK)||syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
@@ -560,6 +564,27 @@ function mdHTML(src){
   return o.join('')}
 function hydrateImgs(root){root.querySelectorAll('img[data-img]').forEach(el=>loadImg(el.dataset.img,el))}
 
+
+/* ---------- Phone alerts for reviews (Cloudflare helper, same as Jot) ---------- */
+const PUSH={DEV:'hq_push_dev',ON:'hq_push_on'};
+const devId=()=>{let d=ls.get(PUSH.DEV);if(!d){d=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');ls.set(PUSH.DEV,d)}return d};
+async function pushUrl(){const r=await fetch('push.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('the alert helper is not set up yet');return (await r.json()).url}
+function reviewTimes(){const out=[];for(let i=0;i<40;i++){const ds=addD(ymd(new Date()),i),d=parse(ds);d.setHours(REVIEW_HOUR,0,0,0);if(d.getTime()<Date.now())continue;
+  let id='d-'+ds;if(d.getDay()===0)id+='-w';if(addD(ds,1).endsWith('-01'))id+='-m';out.push({id,at:d.getTime()})}return out}
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushOn(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('this browser can\'t do alerts. On iPhone, open HQ from the home-screen icon first.');
+  if(await Notification.requestPermission()!=='granted')throw new Error('alerts were not allowed');
+  const base=await pushUrl(),k=await (await fetch(base+'key')).json();if(!k.key)throw new Error('the alert helper has no key yet');
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.key)});
+  const r=await fetch(base+'subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),subscription:sub.toJSON(),reminders:reviewTimes()})});
+  if(!r.ok)throw new Error('the helper said '+r.status);ls.set(PUSH.ON,'1')}
+async function pushOff(){try{const base=await pushUrl();await fetch(base+'unsubscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId()})})}catch(e){}
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}ls.del(PUSH.ON)}
+async function pushTest(){const base=await pushUrl();const r=await fetch(base+'test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId()})});if(!r.ok)throw new Error('the helper said '+r.status)}
+async function pushRefresh(){if(!ls.get(PUSH.ON))return;try{const base=await pushUrl();const r=await fetch(base+'sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),reminders:reviewTimes()})});if(r.status===404)await pushOn()}catch(e){}}
+
 /* ---------- Router ---------- */
 function render(){
   const r=(location.hash||'#hq').slice(1),route=ROUTES.some(x=>x[0]===r)?r:'hq';
@@ -590,14 +615,18 @@ document.addEventListener('click',e=>{
   else if(a==='openN'){UI.editBody=false;openN(id)}
   else if(a==='page'){UI.stack.push({k:'page',id});openPage(id)}
   else if(a==='table'){UI.stack.push({k:'table',id});openTable(id)}
-  else if(a==='back'){UI.stack.pop();showTop()}
+  else if(a==='back'){UI.editPage=null;UI.stack.pop();showTop()}
+  else if(a==='pageEdit'){UI.editPage=id;openPage(id)}
+  else if(a==='pageDone'){const pid=UI.editPage;UI.editPage=null;save();syncSoon();openPage(pid);toast('Saved')}
   else if(a==='editBody'){UI.editBody=!UI.editBody;if(!UI.editBody)syncSoon();openN(UI.openN,1)}
   else if(a==='tokSave'){const v=document.getElementById('tok').value.trim();if(v){ls.set(SY.TK,v);toast('Token saved');syncNow()}}
   else if(a==='tokDel'){ls.del(SY.TK);ls.del(SY.BASE);toast('Sync turned off');render()}
   else if(a==='syncNow'){syncNow()}
   else if(a==='bk'){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='HQ-backup-'+TODAY+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup saved')}
   else if(a==='bkcopy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Copied'),()=>toast('Copy blocked here'))}
-  else if(a==='notif'){if('Notification' in window)Notification.requestPermission().then(()=>render())}
+  else if(a==='pushOn'){pushOn().then(()=>{toast('Alerts on');render()},e=>toast('Could not turn on: '+e.message))}
+  else if(a==='pushOff'){pushOff().then(()=>{toast('Alerts off');render()})}
+  else if(a==='pushTest'){pushTest().then(()=>toast('Test sent'),e=>toast('Test failed: '+e.message))}
   else if(a==='closeJ'){document.getElementById('modal').innerHTML='';UI.openJ=null;UI.openN=null;UI.stack=[];syncSoon();render()}
   else if(a==='carry'){const j=S.journal.find(x=>x.id===id);j.carry=j.carry||{};j.carry[el.dataset.i]=el.dataset.s;save();openJ(id)}
   else if(a==='jdone'){syncSoon();const j=S.journal.find(x=>x.id===id);j.done=!j.done;if(j.done&&j.rating==null)j.rating=+(document.querySelector('[data-jr]')?.value||7);save();document.getElementById('modal').innerHTML='';render();toast(j.done?'Filed':'Reopened')}
@@ -613,6 +642,7 @@ document.addEventListener('input',e=>{
   if(el.id==='libq'){UI.libQ=el.value;const pos=el.selectionStart;render();const n=document.getElementById('libq');n.focus();n.setSelectionRange(pos,pos);return}
   if(el.dataset.jr){const j=S.journal.find(x=>x.id===el.dataset.jr);j.rating=+el.value;document.getElementById('rv').textContent=j.rating;save();return}
   if(el.dataset.nf&&UI.openN){const x=S.lib.find(n=>n.id===UI.openN);x[el.dataset.nf]=el.value;save();return}
+  if(el.dataset.pf&&UI.editPage){S.pageEdits=S.pageEdits||{};const cur=pageOf(UI.editPage);S.pageEdits[UI.editPage]={title:cur.title,md:cur.md,[el.dataset.pf]:el.value};save();return}
   if(el.dataset.jf&&UI.openJ){const j=S.journal.find(x=>x.id===UI.openJ),k=el.dataset.jf;
     if(k==='__carryNote')j.carryNote=el.value;else if(k==='three'){j.body.three=j.body.three||[];j.body.three[+el.dataset.i]=el.value}else j.body[k]=el.value;save()}
 });
@@ -640,8 +670,8 @@ const tick=()=>{const d=new Date();document.getElementById('clock').textContent=
 tick();setInterval(()=>{tick();if(ymd(new Date())!==TODAY)location.reload();if(autoJournal()){save();if(!UI.openJ&&!UI.openN)render()}},30000);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 recalc();save();render();
-syncNow(true);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow(true)});
+syncNow(true);pushRefresh();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow(true);pushRefresh()}});
 setInterval(()=>syncNow(true),300000);
 }
 </script>
