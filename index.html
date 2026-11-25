@@ -170,7 +170,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v5';
+const HQ_VERSION='hq-v6';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -565,10 +565,11 @@ function mdHTML(src){
 function hydrateImgs(root){root.querySelectorAll('img[data-img]').forEach(el=>loadImg(el.dataset.img,el))}
 
 
-/* ---------- Phone alerts for reviews (Cloudflare helper, same as Jot) ---------- */
+/* ---------- Phone alerts for reviews (shared with Jot's helper) ---------- */
 const PUSH={DEV:'hq_push_dev',ON:'hq_push_on'};
 const devId=()=>{let d=ls.get(PUSH.DEV);if(!d){d=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');ls.set(PUSH.DEV,d)}return d};
-async function pushUrl(){const r=await fetch('push.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('the alert helper is not set up yet');return (await r.json()).url}
+/* Uses Jot's reminder helper (shared, already running). It only ever sees an id and a time. */
+async function pushUrl(){return 'https://jot-push.bailey-walsh.workers.dev/'}
 function reviewTimes(){const out=[];for(let i=0;i<40;i++){const ds=addD(ymd(new Date()),i),d=parse(ds);d.setHours(REVIEW_HOUR,0,0,0);if(d.getTime()<Date.now())continue;
   let id='d-'+ds;if(d.getDay()===0)id+='-w';if(addD(ds,1).endsWith('-01'))id+='-m';out.push({id,at:d.getTime()})}return out}
 const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
