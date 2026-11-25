@@ -170,7 +170,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v3';
+const HQ_VERSION='hq-v4';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -503,6 +503,11 @@ function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
 async function syncNow(quiet){
   if(!ls.get(SY.TK)||syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
   try{
+    const chk=await fetch(`https://api.github.com/repos/${SY.owner}/${SY.repo}`,{headers:hdr(),cache:'no-store'});
+    if(chk.status===401)throw new Error('the token was not accepted. Check you copied all of it.');
+    if(chk.status===404)throw new Error('the token can\'t see HQ-sync. Edit the token on GitHub: Repository access → Only select repositories → HQ-sync, and Contents → Read and write.');
+    if(!chk.ok)throw new Error('GitHub said '+chk.status);
+    const perm=(await chk.json()).permissions;if(perm&&!perm.push)throw new Error('the token can read HQ-sync but not save to it. Set Contents → Read and write.');
     for(let tries=0;tries<2;tries++){
       const rem=await ghGet(SY.file),base=JSON.parse(ls.get(SY.BASE)||'null');
       let next;
@@ -517,7 +522,7 @@ async function syncNow(quiet){
       ls.set(SY.BASE,JSON.stringify(S));break}
     await syncPages();
     syncState.msg='';syncState.last=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){syncState.msg='Sync failed: '+e.message}
+  }catch(e){syncState.msg='Sync failed: '+e.message;toast('Sync failed: '+e.message)}
   syncState.busy=false;if(!UI.openJ&&!UI.openN)render();
 }
 let PAGES=null;try{PAGES=JSON.parse(ls.get(SY.PG)||'null')}catch(e){}
