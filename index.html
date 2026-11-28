@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HQ">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
@@ -69,7 +71,11 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .chk.on::after{content:"";width:6px;height:11px;border:solid #0d0f12;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .chk.miss{background:color-mix(in srgb,var(--seal) 25%,transparent);border-color:var(--seal)}
 .prio{font-size:11px;font-weight:600;width:62px;flex:none;display:inline-block}
-.p-Urgent{color:var(--seal)}.p-High{color:var(--warn)}.p-Medium{color:var(--mute)}.p-Low,.p-Backlog{color:var(--faint)}
+.p-Urgent{color:var(--seal);--c:var(--seal)}.p-High{color:var(--warn);--c:var(--warn)}.p-Medium{color:var(--mute);--c:var(--mute)}.p-Low,.p-Backlog{color:var(--faint);--c:var(--faint)}
+.pgrp .item .prio{display:none}
+.pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
+.pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
+.tact{font-size:12px;color:var(--mute);padding:4px 8px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;flex:none}.tact:hover{color:var(--ink);border-color:var(--faint)}.tact.del:hover{color:var(--seal);border-color:var(--seal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--faint)}
 .btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
@@ -170,7 +176,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v6';
+const HQ_VERSION='hq-v7';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -300,12 +306,14 @@ function vToday(){
      `<button class="btn" data-act="review" style="margin-top:14px;width:100%">Review day</button><div class="note">Anything unticked counts as missed when you review.</div>`}
    </div>
    <div class="card c8"><header><h2>Tasks</h2><span class="sub">today and overdue</span></header>
-    ${over.length?`<div class="sub" style="color:var(--seal)">Overdue</div><div class="list">${over.map(taskRow).join('')}</div>`:''}
-    <div class="sub" style="margin-top:${over.length?14:0}px">Today</div><div class="list">${tod.length?tod.map(taskRow).join(''):'<div class="empty">Nothing set for today. Pick from the pool.</div>'}</div>
+    ${over.length?`<div class="pgrp" style="--c:var(--seal)"><div class="pgh">Overdue <span>${over.length}</span></div><div class="list">${over.map(taskRow).join('')}</div></div>`:''}
+    ${PRI.map(p=>[p,tod.filter(x=>!x.done&&x.prio===p)]).filter(g=>g[1].length).map(([p,xs])=>`<div class="pgrp p-${p}"><div class="pgh">${p} <span>${xs.length}</span></div><div class="list">${xs.map(taskRow).join('')}</div></div>`).join('')}
+    ${!tod.some(x=>!x.done)&&!over.length?'<div class="empty">Nothing open today. Pick from the pool.</div>':''}
+    ${tod.some(x=>x.done)?`<div class="pgrp" style="--c:var(--ok)"><div class="pgh">Done today <span>${tod.filter(x=>x.done).length}</span></div><div class="list">${tod.filter(x=>x.done).map(taskRow).join('')}</div></div>`:''}
     <form class="add" data-form="task"><input type="text" name="t" placeholder="Add a task for today" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add</button></form>
    </div>
    <div class="card c6"><header><h2>Plan tomorrow</h2><span class="sub">${nice(TMRW)}</span></header>
-    <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
+    <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
     <form class="add" data-form="tmrw"><input type="text" name="t" placeholder="Add a task for tomorrow" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><button class="btn pri">Add</button></form></div>
    <div class="card c6"><header><h2>Task pool</h2><span class="sub">${pool.length} waiting</span></header>
     <div class="list">${pool.map(x=>{const m=S.ms.find(y=>y.id===x.ms);return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button></div>`}).join('')||'<div class="empty">Pool is empty.</div>'}</div>
@@ -313,7 +321,7 @@ function vToday(){
    <details class="card c12"><summary style="cursor:pointer;font-weight:600">Done recently (${recent.length})</summary><div class="list" style="margin-top:8px">${recent.map(x=>`<div class="item done"><span class="sub" style="width:88px;flex:none">${nice(x.date)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}</div>`).join('')}</div></details>
   </div>`;
 }
-function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}</div>`}
+function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
 
 function vHabits(){
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+UI.calOff);
@@ -608,6 +616,8 @@ document.addEventListener('click',e=>{
   else if(a==='task'&&T){T.done=!T.done;commit(T.done?'Done. Milestones updated.':'')}
   else if(a==='pick'&&T){T.date=TMRW;commit('Picked for tomorrow')}
   else if(a==='unpick'&&T){T.date='';commit()}
+  else if(a==='totmrw'&&T){T.date=TMRW;commit('Moved to tomorrow')}
+  else if(a==='tdel'&&T){if(confirm('Delete "'+T.title+'"?')){S.tasks=S.tasks.filter(x=>x.id!==T.id);commit('Task deleted')}}
   else if(a==='cal'){UI.calOff+=+el.dataset.d;render()}
   else if(a==='hday'&&H){const d=el.dataset.d;H.days=H.days.includes(d)?H.days.filter(x=>x!==d):[...H.days,d];commit()}
   else if(a==='hact'&&H){H.active=H.active?0:1;commit()}
