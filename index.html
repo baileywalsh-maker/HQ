@@ -75,6 +75,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp .item .prio{display:none}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
+.rpi{color:var(--faint);font-size:12px}.item.rep .t{font-weight:500}
 .tact{font-size:12px;color:var(--mute);padding:4px 8px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;flex:none}.tact:hover{color:var(--ink);border-color:var(--faint)}.tact.del:hover{color:var(--seal);border-color:var(--seal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--faint)}
@@ -176,7 +177,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v7';
+const HQ_VERSION='hq-v8';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -205,6 +206,21 @@ function migrate(){
   if(S.v<3){S.dream=S.dream||{title:'',tags:[],line:''};S.v=3}
   if(!S.pageEdits)S.pageEdits={};
   S.goals.forEach(g=>{if(g.achievedOn===undefined)g.achievedOn=''});
+  if(!Array.isArray(S.repeats))S.repeats=[ /* add-only: repeating tasks, preloaded from the Notion pattern */
+    {id:'rp-hours',title:'Submit hours worked',days:['Fri'],prio:'High',area:'WEALTH',time:'',active:1,made:[]},
+    {id:'rp-wknd',title:'Post in weekend accountability',days:['Sat'],prio:'High',area:'GROWTH',time:'',active:1,made:[]},
+    {id:'rp-gc',title:'New GC',days:['Sun'],prio:'Medium',area:'GROWTH',time:'',active:1,made:[]}];
+  genRepeats();
+}
+/* ---------- Repeating tasks: each day's copy drops into Today (and Plan tomorrow the night before) ---------- */
+const DAYS7=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function genRepeats(){
+  S.repeats=S.repeats||[];const keep=addD(TODAY,-14);
+  [TODAY,TMRW].forEach(ds=>{const dn=DOW[parse(ds).getDay()];
+    S.repeats.forEach(r=>{if(!r.active||!(r.days||[]).includes(dn))return;r.made=r.made||[];if(r.made.includes(ds))return;
+      const id='r-'+r.id+'-'+ds;  /* same id on every device, so copies never double up */
+      if(!S.tasks.some(t=>t.id===id))S.tasks.push({id,title:r.title,date:ds,time:r.time||'',prio:r.prio||'Medium',area:r.area||'',effort:'',done:false,ms:'',rep:r.id});
+      r.made=[...r.made.filter(d=>d>=keep),ds]})});
 }
 migrate();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -313,15 +329,18 @@ function vToday(){
     <form class="add" data-form="task"><input type="text" name="t" placeholder="Add a task for today" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add</button></form>
    </div>
    <div class="card c6"><header><h2>Plan tomorrow</h2><span class="sub">${nice(TMRW)}</span></header>
-    <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
+    <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${pill(x.area)}${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
     <form class="add" data-form="tmrw"><input type="text" name="t" placeholder="Add a task for tomorrow" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><button class="btn pri">Add</button></form></div>
    <div class="card c6"><header><h2>Task pool</h2><span class="sub">${pool.length} waiting</span></header>
     <div class="list">${pool.map(x=>{const m=S.ms.find(y=>y.id===x.ms);return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button></div>`}).join('')||'<div class="empty">Pool is empty.</div>'}</div>
-    <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><button class="btn">Add</button></form></div>
+    <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><button class="btn">Add</button></form>
+    <div class="pgh" style="--c:var(--mute);margin:22px 0 4px">↻ Repeating <span>${(S.repeats||[]).length}</span></div>
+    <div class="list">${(S.repeats||[]).map(r=>`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t">${esc(r.title)}<div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span>${pill(r.area)}<button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
+    <form class="add" data-form="rep"><input type="text" name="t" placeholder="Add a repeating task" required><select name="d"><option value="all">Every day</option><option value="wk">Weekdays</option><option value="we">Weekends</option>${DAYS7.map(d=>`<option>${d}</option>`).join('')}</select><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form></div>
    <details class="card c12"><summary style="cursor:pointer;font-weight:600">Done recently (${recent.length})</summary><div class="list" style="margin-top:8px">${recent.map(x=>`<div class="item done"><span class="sub" style="width:88px;flex:none">${nice(x.date)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}</div>`).join('')}</div></details>
   </div>`;
 }
-function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
+function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
 
 function vHabits(){
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+UI.calOff);
@@ -508,7 +527,11 @@ function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x]
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
-  ['habits','goals','ms','tasks','journal','lib'].forEach(k=>o[k]=merge3(b&&b[k],l[k],r[k]));
+  ['habits','goals','ms','tasks','journal','lib','repeats'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  { /* a repeating copy made fresh here must not undo a tick or delete from another device */
+    const Bt=new Set(((b&&b.tasks)||[]).map(x=>x.id)),Rt=new Map((r.tasks||[]).map(x=>[x.id,x])),Rr=new Map((r.repeats||[]).map(x=>[x.id,x]));
+    o.tasks=o.tasks.filter(x=>!(x.rep&&!Bt.has(x.id)&&!Rt.has(x.id)&&((Rr.get(x.rep)||{}).made||[]).includes(x.id.slice(-10))))
+      .map(x=>x.rep&&!Bt.has(x.id)&&Rt.has(x.id)&&!x.done&&Rt.get(x.id).done?Rt.get(x.id):x)}
   o.log=toObj(merge3(toArr(b&&b.log),toArr(l.log),toArr(r.log)));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.dream=b&&js(l.dream)===js(b.dream)?r.dream:l.dream;o.v=Math.max(l.v||0,r.v||0);return o}
@@ -603,12 +626,12 @@ function render(){
   chart();
 }
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
-const commit=(msg)=>{const m=recalc();save();syncSoon();render();if(m.length||msg)toast(m.length?m.join(' · '):msg)};
+const commit=(msg)=>{genRepeats();const m=recalc();save();syncSoon();render();if(m.length||msg)toast(m.length?m.join(' · '):msg)};
 
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   if(el.dataset.act==='closeJ'&&e.target.closest('[data-stop]')&&!e.target.closest('button[data-act=closeJ]'))return;
-  const a=el.dataset.act,id=el.dataset.id,T=S.tasks.find(x=>x.id===id),H=S.habits.find(x=>x.id===id),M=S.ms.find(x=>x.id===id),LB=S.lib.find(x=>x.id===id);
+  const a=el.dataset.act,id=el.dataset.id,T=S.tasks.find(x=>x.id===id),H=S.habits.find(x=>x.id===id),M=S.ms.find(x=>x.id===id),LB=S.lib.find(x=>x.id===id),RP=(S.repeats||[]).find(x=>x.id===id);
   if(a==='habit'){const L=S.log[TODAY]||(S.log[TODAY]={done:[],missed:[],why:'',reviewed:false});L.done=L.done||[];L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];commit()}
   else if(a==='review'){const t=liveToday();if(t.done.length===t.dh.length){finish('');return}UI.why=true;render();setTimeout(()=>document.getElementById('why')?.focus(),0)}
   else if(a==='finish'){finish(document.getElementById('why')?.value||'')}
@@ -618,6 +641,8 @@ document.addEventListener('click',e=>{
   else if(a==='unpick'&&T){T.date='';commit()}
   else if(a==='totmrw'&&T){T.date=TMRW;commit('Moved to tomorrow')}
   else if(a==='tdel'&&T){if(confirm('Delete "'+T.title+'"?')){S.tasks=S.tasks.filter(x=>x.id!==T.id);commit('Task deleted')}}
+  else if(a==='rday'&&RP){const d=el.dataset.d;RP.days=RP.days.includes(d)?RP.days.filter(x=>x!==d):[...RP.days,d];commit()}
+  else if(a==='rdel'&&RP){if(confirm('Stop repeating "'+RP.title+'"? Copies already made stay.')){S.repeats=S.repeats.filter(x=>x.id!==RP.id);commit('Repeating task deleted')}}
   else if(a==='cal'){UI.calOff+=+el.dataset.d;render()}
   else if(a==='hday'&&H){const d=el.dataset.d;H.days=H.days.includes(d)?H.days.filter(x=>x!==d):[...H.days,d];commit()}
   else if(a==='hact'&&H){H.active=H.active?0:1;commit()}
@@ -670,6 +695,7 @@ document.addEventListener('submit',e=>{
   if(k==='task')S.tasks.push({id:uid(),title:v('t'),date:TODAY,time:'',prio:v('p'),area:v('a'),effort:'',done:false,ms:''});
   if(k==='tmrw')S.tasks.push({id:uid(),title:v('t'),date:TMRW,time:'',prio:v('p'),area:'',effort:'',done:false,ms:''});
   if(k==='pool')S.tasks.push({id:uid(),title:v('t'),date:'',time:'',prio:'Medium',area:'',effort:'',done:false,ms:''});
+  if(k==='rep'){const d=v('d');S.repeats=S.repeats||[];S.repeats.push({id:uid(),title:v('t'),days:d==='all'?DAYS7.slice():d==='wk'?DAYS7.slice(0,5):d==='we'?['Sat','Sun']:[d],prio:v('p')||'Medium',area:v('a'),time:'',active:1,made:[]})}
   if(k==='habit')S.habits.push({id:uid(),name:v('t'),area:v('a'),days:DOW.slice(),time:v('tm'),active:1});
   if(k==='ms')S.ms.push({id:uid(),name:v('t'),goal:f.dataset.g,measure:v('m'),cur:v('m')==='Number'?0:null,target:v('m')==='Number'?100:null,complete:0,gate:'Open',order:9,deadline:v('d')});
   if(k==='lib')S.lib.unshift({id:uid(),note:v('t'),area:v('a'),source:'',type:'',applied:false,fav:false,status:'Inbox',take:v('k'),added:TODAY,desc:'',link:'',body:''});

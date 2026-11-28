@@ -18,6 +18,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Goal chain (`recalc`): milestone at 100% → cleared; a Blocked milestone opens once every lower-Order milestone
   in its goal is cleared; goal at 100% → Achieved (with date). Manually reopening a milestone sets `hold`.
 - Habit score = habits done ÷ habits due that day, worked out from the Habits list (no typed-in counts).
+- Repeating tasks (`S.repeats`, shown under the ↻ Repeating heading in the Task pool card): `genRepeats()` makes that day's copy for today and tomorrow
+  with id `r-<repeatId>-<date>` (same on every device) and logs the date in `made` so a deleted copy never comes back. `mergeAll` stops a stale
+  device's fresh copy from undoing a tick/delete made elsewhere. Copies carry `rep`.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts
