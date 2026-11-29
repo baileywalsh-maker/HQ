@@ -21,6 +21,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Repeating tasks (`S.repeats`, shown under the ↻ Repeating heading in the Task pool card): `genRepeats()` makes that day's copy for today and tomorrow
   with id `r-<repeatId>-<date>` (same on every device) and logs the date in `made` so a deleted copy never comes back. `mergeAll` stops a stale
   device's fresh copy from undoing a tick/delete made elsewhere. Copies carry `rep`.
+- Tab badges: Today = overdue tasks, Journal = waiting reviews; they vanish at 0. Waiting reviews have ✕ delete; deleted ones are
+  remembered in `S.jskip` (`'Daily-YYYY-MM-DD'`) so `autoJournal` doesn't remake them.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts

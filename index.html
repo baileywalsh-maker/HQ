@@ -37,7 +37,7 @@ button{cursor:pointer;background:none;border:0}
 .nav a{flex:none;padding:9px 14px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:500;min-height:40px;display:flex;align-items:center;gap:7px}
 .nav a:hover{color:var(--ink);background:var(--panel)}
 .nav a.on{color:var(--ink);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--seal)}
-.nav .dot{width:7px;height:7px;border-radius:50%;background:var(--seal)}
+.nav .nb{min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:var(--seal);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .clock{color:var(--mute);font-size:13px;white-space:nowrap}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
@@ -122,6 +122,7 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .je:hover{background:var(--panel2)}
 .je .rt{font:600 14px "Inter Tight",system-ui,sans-serif;font-variant-numeric:tabular-nums;width:34px;text-align:right}
 .dueb{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;margin-top:8px;border-radius:12px;background:var(--seal);color:#fff;font-weight:600;text-align:left;box-shadow:0 6px 18px -8px var(--seal)}
+.duew{display:flex;gap:8px;align-items:stretch}.duew .dueb{flex:1}.dued{flex:none;width:44px;margin-top:8px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-size:14px}.dued:hover{color:var(--seal);border-color:var(--seal)}
 .dueb:hover{filter:brightness(1.08)}.dueb .go{margin-left:auto;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:8px;font-size:13px}
 @keyframes pulse{50%{box-shadow:0 6px 26px -4px var(--seal)}}.dueb{animation:pulse 2.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.dueb{animation:none}}
@@ -177,7 +178,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v8';
+const HQ_VERSION='hq-v9';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -205,6 +206,7 @@ function migrate(){
   }
   if(S.v<3){S.dream=S.dream||{title:'',tags:[],line:''};S.v=3}
   if(!S.pageEdits)S.pageEdits={};
+  if(!S.jskip)S.jskip={}; /* deleted reviews, so they aren't remade */
   S.goals.forEach(g=>{if(g.achievedOn===undefined)g.achievedOn=''});
   if(!Array.isArray(S.repeats))S.repeats=[ /* add-only: repeating tasks, preloaded from the Notion pattern */
     {id:'rp-hours',title:'Submit hours worked',days:['Fri'],prio:'High',area:'WEALTH',time:'',active:1,made:[]},
@@ -228,7 +230,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---------- Auto-create reviews: daily 18:00, weekly Sunday 18:00, monthly last day 18:00 ---------- */
 const REVIEW_HOUR=18;
 function autoJournal(){
-  const d=new Date(),ds=ymd(d),has=(t)=>S.journal.some(j=>j.type===t&&j.date===ds);let made=[];
+  const d=new Date(),ds=ymd(d),has=(t)=>S.journal.some(j=>j.type===t&&j.date===ds)||!!(S.jskip||{})[t+'-'+ds];let made=[];
   const mk=t=>{S.journal.push({id:uid(),type:t,date:ds,rating:null,done:false,body:{},carry:{},carryNote:''});made.push(t)};
   if(d.getHours()>=REVIEW_HOUR){
     if(!has('Daily'))mk('Daily');
@@ -287,7 +289,7 @@ function vHQ(){
     <div class="row" style="gap:18px">${ring(t.pct,t.done.length+'/'+t.dh.length,'habits')}
     <div style="flex:1"><div class="big">${open.length}</div><div class="sub">tasks open today</div>${open[0]?`<div style="margin-top:10px;font-size:14px"><span class="prio p-${esc(open[0].prio)}">${esc(open[0].prio)}</span> ${esc(open[0].title)}</div>`:''}</div></div></a>
    <div class="card c4 ${waiting.length?'due':''}"><header><h2>Journal</h2><a class="ghost" href="#journal">Open</a></header>
-    ${waiting.length?waiting.map(j=>`<button class="dueb" data-act="openJ" data-id="${j.id}"><span>${esc(j.type)} review · ${nice(j.date)}</span><span class="go">Start →</span></button>`).join(''):`<div class="empty">You're square. Nothing waiting.</div>`}
+    ${waiting.length?waiting.map(dueRow).join(''):`<div class="empty">You're square. Nothing waiting.</div>`}
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${avgRating(7)}</b><span>avg rating, 7 days</span></div><div class="kpi"><b>${streak()}</b><span>perfect days in a row</span></div><div class="kpi"><b>${avgScore(7)}</b><span>habit score, 7 days</span></div></div></div>
    <div class="card c4"><header><h2>Habit score</h2><span class="sub">last 14 days</span></header>
     <div class="strip">${days.map(d=>{const s=d===TODAY?t.pct:score(d);return `<div class="${s==null?'none':''}" title="${nice(d)}: ${s==null?'no log':pct(s)}" style="height:${s==null?6:Math.max(6,s*100)}%;${s!=null&&s<1?'background:var(--warn)':''}${d===TODAY?';opacity:.6':''}"></div>`}).join('')}</div>
@@ -398,10 +400,11 @@ function vJournal(){
   const waiting=S.journal.filter(j=>!j.done);
   return `<div class="row between" style="flex-wrap:wrap;gap:10px;margin-bottom:16px"><h1>Journal</h1><div class="row"><button class="btn sm" data-act="newJ" data-t="Weekly">New weekly</button><button class="btn sm" data-act="newJ" data-t="Monthly">New monthly</button></div></div>
   <div class="card ${waiting.length?'due':''}" style="margin-bottom:16px"><header><h2>${waiting.length?'Waiting on you':'All square'}</h2><span class="sub">daily at 6pm, weekly Sunday 6pm, monthly 6pm on the last day</span></header>
-   ${waiting.length?waiting.map(j=>`<button class="dueb" data-act="openJ" data-id="${j.id}"><span>${esc(j.type)} review · ${nice(j.date)}</span><span class="go">Start →</span></button>`).join(''):'<div class="empty">Nothing waiting.</div>'}</div>
+   ${waiting.length?waiting.map(dueRow).join(''):'<div class="empty">Nothing waiting.</div>'}</div>
   <div class="card" style="margin-bottom:16px"><header><h2>Day ratings</h2><span class="sub">last 30 daily entries</span></header><div class="fig" id="rchart"></div></div>
   <div class="jcols">${['Daily','Weekly','Monthly'].map(t=>`<div class="card"><header><h2>${t}</h2><span class="sub">${col(t).length}</span></header>${col(t).slice(0,t==='Daily'?14:8).map(j=>`<button class="je" data-act="openJ" data-id="${j.id}"><span class="chk ${j.done?'on':''}" style="width:18px;height:18px"></span><span style="flex:1">${nice(j.date)}</span><span class="rt" style="color:${j.rating==null?'var(--faint)':j.rating>=7.5?'var(--ok)':j.rating>=6.5?'var(--ink)':'var(--warn)'}">${j.rating??'–'}</span></button>`).join('')}</div>`).join('')}</div>`;
 }
+const dueRow=j=>`<div class="duew"><button class="dueb" data-act="openJ" data-id="${j.id}"><span>${esc(j.type)} review · ${nice(j.date)}</span><span class="go">Start →</span></button><button class="dued" data-act="jdel" data-id="${j.id}" title="Delete this review" aria-label="Delete ${esc(j.type)} review ${nice(j.date)}">✕</button></div>`;
 function prevOf(j){return S.journal.filter(x=>x.type===j.type&&x.date<j.date).sort((a,b)=>b.date.localeCompare(a.date))[0]}
 function boardFor(j){
   const span=j.type==='Weekly'?7:30,ds=[...Array(span)].map((_,i)=>addD(j.date,-i));
@@ -534,6 +537,7 @@ function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
       .map(x=>x.rep&&!Bt.has(x.id)&&Rt.has(x.id)&&!x.done&&Rt.get(x.id).done?Rt.get(x.id):x)}
   o.log=toObj(merge3(toArr(b&&b.log),toArr(l.log),toArr(r.log)));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
+  o.jskip=toObj(merge3(toArr(b&&b.jskip),toArr(l.jskip),toArr(r.jskip)));
   o.dream=b&&js(l.dream)===js(b.dream)?r.dream:l.dream;o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
   if(!ls.get(SY.TK)||syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
@@ -620,8 +624,9 @@ async function pushRefresh(){if(!ls.get(PUSH.ON))return;try{const base=await pus
 /* ---------- Router ---------- */
 function render(){
   const r=(location.hash||'#hq').slice(1),route=ROUTES.some(x=>x[0]===r)?r:'hq';
-  const waiting=S.journal.some(j=>!j.done);
-  document.getElementById('nav').innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}">${l}${k==='journal'&&waiting?'<span class="dot"></span>':''}</a>`).join('');
+  const badge={journal:S.journal.filter(j=>!j.done).length,today:S.tasks.filter(x=>!x.done&&x.date&&x.date<TODAY).length};
+  const tip={journal:' waiting',today:' overdue'};
+  document.getElementById('nav').innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}">${l}${badge[k]?`<span class="nb" title="${badge[k]}${tip[k]}">${badge[k]}</span>`:''}</a>`).join('');
   document.getElementById('app').innerHTML={hq:vHQ,today:vToday,habits:vHabits,goals:vGoals,journal:vJournal,library:vLibrary,settings:vSettings}[route]();
   chart();
 }
@@ -643,6 +648,7 @@ document.addEventListener('click',e=>{
   else if(a==='tdel'&&T){if(confirm('Delete "'+T.title+'"?')){S.tasks=S.tasks.filter(x=>x.id!==T.id);commit('Task deleted')}}
   else if(a==='rday'&&RP){const d=el.dataset.d;RP.days=RP.days.includes(d)?RP.days.filter(x=>x!==d):[...RP.days,d];commit()}
   else if(a==='rdel'&&RP){if(confirm('Stop repeating "'+RP.title+'"? Copies already made stay.')){S.repeats=S.repeats.filter(x=>x.id!==RP.id);commit('Repeating task deleted')}}
+  else if(a==='jdel'){const j=S.journal.find(x=>x.id===id);if(j&&confirm('Delete the '+j.type.toLowerCase()+' review for '+nice(j.date)+'? Anything written in it is lost.')){S.jskip=S.jskip||{};S.jskip[j.type+'-'+j.date]={on:TODAY};S.journal=S.journal.filter(x=>x.id!==id);commit('Review deleted')}}
   else if(a==='cal'){UI.calOff+=+el.dataset.d;render()}
   else if(a==='hday'&&H){const d=el.dataset.d;H.days=H.days.includes(d)?H.days.filter(x=>x!==d):[...H.days,d];commit()}
   else if(a==='hact'&&H){H.active=H.active?0:1;commit()}
