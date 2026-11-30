@@ -23,6 +23,7 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   device's fresh copy from undoing a tick/delete made elsewhere. Copies carry `rep`.
 - Tab badges: Today = overdue tasks, Journal = waiting reviews; they vanish at 0. Waiting reviews have ✕ delete; deleted ones are
   remembered in `S.jskip` (`'Daily-YYYY-MM-DD'`) so `autoJournal` doesn't remake them.
+- Task pool rows: tap the name to edit (name, priority, area); ✕ deletes. Area pill hidden under 600px.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts

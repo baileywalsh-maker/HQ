@@ -76,6 +76,9 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
 .rpi{color:var(--faint);font-size:12px}.item.rep .t{font-weight:500}
+.item.pedit{flex-wrap:wrap;gap:8px}.item.pedit input{flex:1 1 100%;min-width:0}.item.pedit select{flex:1 1 120px;width:auto}
+.ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
+@media(max-width:600px){.ppill{display:none}}
 .tact{font-size:12px;color:var(--mute);padding:4px 8px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;flex:none}.tact:hover{color:var(--ink);border-color:var(--faint)}.tact.del:hover{color:var(--seal);border-color:var(--seal)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--faint)}
@@ -178,7 +181,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v9';
+const HQ_VERSION='hq-v10';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -334,8 +337,10 @@ function vToday(){
     <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${pill(x.area)}${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
     <form class="add" data-form="tmrw"><input type="text" name="t" placeholder="Add a task for tomorrow" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><button class="btn pri">Add</button></form></div>
    <div class="card c6"><header><h2>Task pool</h2><span class="sub">${pool.length} waiting</span></header>
-    <div class="list">${pool.map(x=>{const m=S.ms.find(y=>y.id===x.ms);return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button></div>`}).join('')||'<div class="empty">Pool is empty.</div>'}</div>
-    <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><button class="btn">Add</button></form>
+    <div class="list">${pool.map(x=>{const m=S.ms.find(y=>y.id===x.ms);
+      if(UI.editPool===x.id)return `<div class="item pedit"><input type="text" value="${esc(x.title)}" data-ch="ptitle" data-id="${x.id}" aria-label="Task name"><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select><select data-ch="parea" data-id="${x.id}"><option value="">No area</option>${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select><button class="btn sm" data-act="pedit" data-id="${x.id}">Done</button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`;
+      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}).join('')||'<div class="empty">Pool is empty.</div>'}</div>
+    <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form>
     <div class="pgh" style="--c:var(--mute);margin:22px 0 4px">↻ Repeating <span>${(S.repeats||[]).length}</span></div>
     <div class="list">${(S.repeats||[]).map(r=>`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t">${esc(r.title)}<div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span>${pill(r.area)}<button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
     <form class="add" data-form="rep"><input type="text" name="t" placeholder="Add a repeating task" required><select name="d"><option value="all">Every day</option><option value="wk">Weekdays</option><option value="we">Weekends</option>${DAYS7.map(d=>`<option>${d}</option>`).join('')}</select><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form></div>
@@ -642,6 +647,7 @@ document.addEventListener('click',e=>{
   else if(a==='finish'){finish(document.getElementById('why')?.value||'')}
   else if(a==='unreview'){const L=S.log[TODAY];if(L){L.reviewed=false;L.missed=[]}commit()}
   else if(a==='task'&&T){T.done=!T.done;commit(T.done?'Done. Milestones updated.':'')}
+  else if(a==='pedit'){UI.editPool=UI.editPool===id?null:id;render();if(UI.editPool){const i=document.querySelector('.pedit input');if(i)i.focus()}}
   else if(a==='pick'&&T){T.date=TMRW;commit('Picked for tomorrow')}
   else if(a==='unpick'&&T){T.date='';commit()}
   else if(a==='totmrw'&&T){T.date=TMRW;commit('Moved to tomorrow')}
@@ -693,6 +699,7 @@ document.addEventListener('change',e=>{
   if(el.id==='restore'&&el.files[0]){el.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.habits)throw 0;S=d;migrate();recalc();save();render();toast('Restored')}catch(x){toast('That file is not an HQ backup')}});return}
   if(el.dataset.nf&&UI.openN){const x=S.lib.find(n=>n.id===UI.openN);x[el.dataset.nf]=el.value;save();openN(UI.openN);return}
   if(!c)return;
+  if(c==='ptitle'||c==='pprio'||c==='parea'){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){const v=el.value.trim();if(c==='ptitle'){if(v)t.title=v}else t[c==='pprio'?'prio':'area']=v;commit()}}
   if(c==='htime'){S.habits.find(x=>x.id===el.dataset.id).time=el.value;commit()}
   if(c==='mscur'||c==='mstgt'){const m=S.ms.find(x=>x.id===el.dataset.id);m[c==='mscur'?'cur':'target']=el.value===''?null:+el.value;commit()}
 });
@@ -700,7 +707,7 @@ document.addEventListener('submit',e=>{
   const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const v=n=>(f.elements[n]?.value||'').trim();
   if(k==='task')S.tasks.push({id:uid(),title:v('t'),date:TODAY,time:'',prio:v('p'),area:v('a'),effort:'',done:false,ms:''});
   if(k==='tmrw')S.tasks.push({id:uid(),title:v('t'),date:TMRW,time:'',prio:v('p'),area:'',effort:'',done:false,ms:''});
-  if(k==='pool')S.tasks.push({id:uid(),title:v('t'),date:'',time:'',prio:'Medium',area:'',effort:'',done:false,ms:''});
+  if(k==='pool')S.tasks.push({id:uid(),title:v('t'),date:'',time:'',prio:v('p')||'Medium',area:v('a'),effort:'',done:false,ms:''});
   if(k==='rep'){const d=v('d');S.repeats=S.repeats||[];S.repeats.push({id:uid(),title:v('t'),days:d==='all'?DAYS7.slice():d==='wk'?DAYS7.slice(0,5):d==='we'?['Sat','Sun']:[d],prio:v('p')||'Medium',area:v('a'),time:'',active:1,made:[]})}
   if(k==='habit')S.habits.push({id:uid(),name:v('t'),area:v('a'),days:DOW.slice(),time:v('tm'),active:1});
   if(k==='ms')S.ms.push({id:uid(),name:v('t'),goal:f.dataset.g,measure:v('m'),cur:v('m')==='Number'?0:null,target:v('m')==='Number'?100:null,complete:0,gate:'Open',order:9,deadline:v('d')});
