@@ -24,6 +24,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Tab badges: Today = overdue tasks, Journal = waiting reviews; they vanish at 0. Waiting reviews have ✕ delete; deleted ones are
   remembered in `S.jskip` (`'Daily-YYYY-MM-DD'`) so `autoJournal` doesn't remake them.
 - Task pool rows: tap the name to edit (name, priority, area); ✕ deletes. Area pill hidden under 600px.
+- Sync: every save() marks DIRTY and syncs ~2s later (6s while typing in a textarea). pollRemote() checks HQ-sync every 5s while visible
+  (ETag → 304 is free), plus on focus/online; full merge only when the file sha changed. Screen redraws wait while a filled box is focused.
+  Commits are labelled "phone sync" / "computer sync".
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts

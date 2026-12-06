@@ -181,7 +181,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v10';
+const HQ_VERSION='hq-v11';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -228,7 +228,9 @@ function genRepeats(){
       r.made=[...r.made.filter(d=>d>=keep),ds]})});
 }
 migrate();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+var DIRTY=false,SYNCING=false,SYNC_HOOK=null;
+const save=()=>{saveLocal();if(SYNCING)return;DIRTY=true;if(SYNC_HOOK){const a=document.activeElement,typing=a&&a.tagName==='TEXTAREA';SYNC_HOOK(typing?6000:2000)}};
 
 /* ---------- Auto-create reviews: daily 18:00, weekly Sunday 18:00, monthly last day 18:00 ---------- */
 const REVIEW_HOUR=18;
@@ -523,11 +525,12 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=b=>decodeURIComponent(escape(atob(b.replace(/\s/g,''))));
 const api=p=>`https://api.github.com/repos/${SY.owner}/${SY.repo}/contents/${p}`;
 const hdr=(x)=>({Authorization:'Bearer '+ls.get(SY.TK),Accept:'application/vnd.github+json',...(x||{})});
-let syncState={busy:false,msg:'',last:''};
+let syncState={busy:false,msg:'',last:'',inSync:false,checked:false,etag:''};
+const DEVICE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'phone':'computer';
 async function ghGet(p){const r=await fetch(api(p)+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub said '+r.status);const j=await r.json();
   if(!j.content&&j.size){const raw=await fetch(api(p)+'?r='+Date.now(),{headers:hdr({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});return {sha:j.sha,text:await raw.text()}}
   return {sha:j.sha,text:b64d(j.content||'')}}
-async function ghPut(p,text,sha,msg){const r=await fetch(api(p),{method:'PUT',headers:hdr({'Content-Type':'application/json'}),body:JSON.stringify({message:msg||'phone sync',content:b64e(text),sha:sha||undefined})});if(r.status===409||r.status===422)return 'conflict';if(!r.ok)throw new Error('GitHub said '+r.status);return (await r.json()).content.sha}
+async function ghPut(p,text,sha,msg){const r=await fetch(api(p),{method:'PUT',headers:hdr({'Content-Type':'application/json'}),body:JSON.stringify({message:msg||(DEVICE+' sync'),content:b64e(text),sha:sha||undefined})});if(r.status===409||r.status===422)return 'conflict';if(!r.ok)throw new Error('GitHub said '+r.status);return (await r.json()).content.sha}
 function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[]).map(x=>[x.id,x])),R=new Map((r||[]).map(x=>[x.id,x]));
   const ids=[...L.keys(),...[...R.keys()].filter(k=>!L.has(k))],out=[];
   for(const id of ids){const bx=B.get(id),lx=L.get(id),rx=R.get(id);
@@ -545,13 +548,14 @@ function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
   o.jskip=toObj(merge3(toArr(b&&b.jskip),toArr(l.jskip),toArr(r.jskip)));
   o.dream=b&&js(l.dream)===js(b.dream)?r.dream:l.dream;o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
-  if(!ls.get(SY.TK)||syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
+  if(!ls.get(SY.TK))return;if(syncState.busy){syncState.again=true;return}syncState.busy=true;syncState.again=false;syncState.msg='Syncing…';if(!quiet)render();
+  const wasDirty=DIRTY;DIRTY=false;SYNCING=true;
   try{
-    const chk=await fetch(`https://api.github.com/repos/${SY.owner}/${SY.repo}`,{headers:hdr(),cache:'no-store'});
+    if(!syncState.checked||!quiet){const chk=await fetch(`https://api.github.com/repos/${SY.owner}/${SY.repo}`,{headers:hdr(),cache:'no-store'});
     if(chk.status===401)throw new Error('the token was not accepted. Check you copied all of it.');
     if(chk.status===404)throw new Error('the token can\'t see HQ-sync. Edit the token on GitHub: Repository access → Only select repositories → HQ-sync, and Contents → Read and write.');
     if(!chk.ok)throw new Error('GitHub said '+chk.status);
-    const perm=(await chk.json()).permissions;if(perm&&!perm.push)throw new Error('the token can read HQ-sync but not save to it. Set Contents → Read and write.');
+    const perm=(await chk.json()).permissions;if(perm&&!perm.push)throw new Error('the token can read HQ-sync but not save to it. Set Contents → Read and write.');syncState.checked=true}
     for(let tries=0;tries<2;tries++){
       const rem=await ghGet(SY.file),base=JSON.parse(ls.get(SY.BASE)||'null');
       let next;
@@ -560,14 +564,31 @@ async function syncNow(quiet){
         else next=mergeAll(base,S,R)}
       else next=S;
       S=next;migrate();recalc();save();
-      if(rem&&JSON.stringify(JSON.parse(rem.text).data)===JSON.stringify(S)){ls.set(SY.BASE,JSON.stringify(S));break}
-      const text=JSON.stringify({__hqSync:1,updatedAt:new Date().toISOString(),updatedBy:'phone',data:S});
+      if(rem&&JSON.stringify(JSON.parse(rem.text).data)===JSON.stringify(S)){ls.set(SY.BASE,JSON.stringify(S));ls.set('hq_sync_sha',rem.sha);break}
+      const text=JSON.stringify({__hqSync:1,updatedAt:new Date().toISOString(),updatedBy:DEVICE,data:S});
       const res=await ghPut(SY.file,text,rem&&rem.sha);if(res==='conflict')continue;
-      ls.set(SY.BASE,JSON.stringify(S));break}
+      ls.set(SY.BASE,JSON.stringify(S));ls.set('hq_sync_sha',res);break}
+    syncState.etag='';
     await syncPages();
     syncState.msg='';syncState.last=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){syncState.msg='Sync failed: '+e.message;toast('Sync failed: '+e.message)}
-  syncState.busy=false;if(!UI.openJ&&!UI.openN)render();
+  }catch(e){if(wasDirty)DIRTY=true;syncState.checked=false;syncState.msg='Sync failed: '+e.message;if(!quiet)toast('Sync failed: '+e.message)}
+  SYNCING=false;syncState.busy=false;safeRender();
+  if(syncState.again||DIRTY)syncSoon(1500);
+}
+/* don't redraw under the cursor while typing; redraw when the box loses focus */
+function safeRender(){if(UI.openJ||UI.openN)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value&&a.type!=='range'){UI.pendingRender=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(UI.pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){UI.pendingRender=false;if(!UI.openJ&&!UI.openN)render()}}},50));
+/* quick check every 15s: has the other device saved anything? (a 'not changed' answer is cheap and doesn't count against GitHub limits) */
+async function pollRemote(){
+  if(!ls.get(SY.TK)||syncState.busy||document.visibilityState!=='visible')return;
+  if(DIRTY){syncNow(true);return}
+  try{const h=hdr();if(syncState.etag)h['If-None-Match']=syncState.etag;
+    const r=await fetch(api(SY.file),{headers:h,cache:'no-store'});
+    if(r.status===304)return;if(!r.ok)return;
+    const et=r.headers.get('ETag')||'';const j=await r.json();
+    if(j.sha&&j.sha===ls.get('hq_sync_sha')){syncState.etag=et;return}
+    await syncNow(true);syncState.etag=et;
+  }catch(e){}
 }
 let PAGES=null;try{PAGES=JSON.parse(ls.get(SY.PG)||'null')}catch(e){}
 async function syncPages(){const r=await fetch(api(SY.pages),{headers:hdr(),cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -576,7 +597,8 @@ async function syncPages(){const r=await fetch(api(SY.pages),{headers:hdr(),cach
   const t=await raw.text();PAGES=JSON.parse(t);ls.set(SY.PG,t);ls.set(SY.PGSHA,j.sha)}
 const IMG={};
 async function loadImg(n,el){try{if(!IMG[n]){const r=await fetch(api('img/'+n),{headers:hdr({Accept:'application/vnd.github.raw+json'})});if(!r.ok)throw 0;IMG[n]=URL.createObjectURL(await r.blob())}el.src=IMG[n]}catch(e){el.alt='Image needs sync'}}
-let syncT=null;const syncSoon=()=>{if(!ls.get(SY.TK))return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(true),2500)};
+let syncT=null;const syncSoon=(ms)=>{if(!ls.get(SY.TK))return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(true),ms||2500)};
+SYNC_HOOK=syncSoon;
 
 /* ---------- Small markdown renderer for imported notes ---------- */
 function inline(t){t=esc(t);
@@ -722,7 +744,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
 recalc();save();render();
 syncNow(true);pushRefresh();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow(true);pushRefresh()}});
-setInterval(()=>syncNow(true),300000);
+setInterval(pollRemote,5000);setInterval(()=>syncNow(true),300000);
+window.addEventListener('focus',()=>pollRemote());window.addEventListener('online',()=>syncNow(true));
+window.addEventListener('pagehide',()=>{if(DIRTY)syncNow(true)});
 }
 </script>
 </body>
