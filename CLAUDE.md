@@ -27,6 +27,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Sync: every save() marks DIRTY and syncs ~2s later (6s while typing in a textarea). pollRemote() checks HQ-sync every 5s while visible
   (ETag → 304 is free), plus on focus/online; full merge only when the file sha changed. Screen redraws wait while a filled box is focused.
   Commits are labelled "phone sync" / "computer sync".
+- Phone (≤700px): bottom tab bar with icons (safe-area aware), all inputs 16px (no iOS zoom), priority shown as a coloured row edge,
+  habit management as one card per habit, add forms = text box on top + choices/button below. Desktop styles untouched.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts

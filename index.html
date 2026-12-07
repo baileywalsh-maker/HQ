@@ -86,7 +86,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .btn.sm{min-height:32px;padding:0 11px;font-size:13px}
 .ghost{color:var(--mute);font-size:13px;padding:6px 8px;border-radius:8px;min-height:32px}
 .ghost:hover{color:var(--ink);background:var(--panel2)}
-input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
 textarea{resize:vertical;min-height:76px;line-height:1.5}
 .add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.add input{flex:1 1 200px}.add select{flex:0 1 130px}
 .ring{position:relative;width:128px;height:128px;flex:none}
@@ -162,6 +162,59 @@ input[type=range]{width:100%;accent-color:var(--seal)}
 .note{color:var(--faint);font-size:12px;margin-top:8px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{background:var(--panel2);border-radius:10px;padding:12px}.kpi b{display:block;font:700 22px "Inter Tight",system-ui,sans-serif}.kpi span{font-size:12px;color:var(--mute)}
+/* ---------- table bits ---------- */
+.hm .hn{font-weight:500;min-width:170px}.hm .hts{min-height:34px;padding:4px 8px;font-size:14px;width:auto}
+.nav .ni{display:none}
+/* ---------- phone (iPhone) ---------- */
+@media(max-width:700px){
+  input[type=text],input[type=password],input[type=file],input[type=number],input[type=date],input[type=search],input:not([type]),select,textarea,.hm .hts,.numin input{font-size:16px!important}  /* stops iOS zooming in on tap */
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  .topin{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;overflow:visible;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .nav a{position:relative;flex-direction:column;gap:3px;padding:5px 0 3px;min-height:50px;border-radius:10px;font-size:10.5px;font-weight:500;justify-content:center;letter-spacing:-.01em}
+  .nav a.on{background:none;box-shadow:none;color:var(--seal)}
+  .nav a:hover{background:none}
+  .nav .ni{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .nav .nb{position:absolute;top:1px;left:calc(50% + 6px);min-width:17px;height:17px;font-size:10px;padding:0 5px;border:2px solid var(--panel)}
+  main{padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+  body .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .card{padding:16px 14px}
+  .card>header{flex-wrap:wrap;row-gap:2px}
+  .grid{gap:12px}
+  .dream svg.pag{opacity:.12;width:55%}
+  .dream h1{font-size:26px}
+  /* rows: priority shown as a coloured edge instead of a text column */
+  .item .prio{display:none}
+  .item:has(.p-Urgent),.item:has(.p-High),.item:has(.p-Medium),.item:has(.p-Low),.item:has(.p-Backlog){padding-left:10px;box-shadow:inset 3px 0 0 var(--pc)}
+  .item:has(.p-Urgent){--pc:var(--seal)}.item:has(.p-High){--pc:var(--warn)}.item:has(.p-Medium){--pc:var(--line)}.item:has(.p-Low),.item:has(.p-Backlog){--pc:transparent}
+  .pgrp .item{box-shadow:none;padding-left:4px}
+  .item{gap:10px}
+  .item.rep .pill,.item.rep>.pill{display:none}
+  .days{flex-wrap:nowrap;gap:3px}
+  .days button{flex:1 1 0;width:auto;min-width:0;height:30px;font-size:10.5px;padding:0}
+  /* add forms: text box on its own line, choices + button underneath */
+  .add input{flex:1 1 100%}
+  .add select{flex:1 1 calc(33% - 8px);min-width:0;padding-left:10px;padding-right:6px}
+  .add .btn{flex:1 0 auto}
+  /* habit calendar */
+  .cal{gap:4px}.cal .d{padding:4px 5px;font-size:11px;border-radius:8px}.cal .d b{font-size:10.5px;font-weight:600}
+  /* habit management: one card per habit */
+  .hm thead{display:none}
+  .hm,.hm tbody{display:block}
+  .hm tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .hm td{display:block;padding:0;border:0}
+  .hm .hn{min-width:0}
+  .hm td:nth-child(3){grid-column:1/-1}
+  .hm td:nth-child(5){justify-self:end}
+  .hm .hts{width:100%;max-width:180px}
+  .scroll:has(.hm){overflow:visible}
+  /* drawers / reviews */
+  .drawer{padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  .kpi{padding:10px}.kpi b{font-size:20px}
+  .ms{grid-template-columns:minmax(0,1fr) auto}
+}
+@media(max-width:700px) and (display-mode:standalone){.topin{padding-top:calc(6px + env(safe-area-inset-top))}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;z-index:60;font-size:14px}
 @media(max-width:600px){.lg{display:none}.ring small{bottom:20px}.prio{width:48px}.clock{display:none}.ms{grid-template-columns:minmax(0,1fr)}.ring{width:110px;height:110px}}
 </style>
@@ -181,7 +234,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v11';
+const HQ_VERSION='hq-v12';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -278,6 +331,7 @@ const pill=a=>a?`<span class="pill a" style="--c:var(--${a})"><span class="ad"><
 function streak(){let n=0,d=addD(TODAY,-1);if(score(TODAY)===1)n++;while(score(d)===1){n++;d=addD(d,-1)}return n}
 
 /* ---------- Views ---------- */
+const NAVI={hq:'M3 10.5 12 4l9 6.5M5.5 9v11h13V9M10 20v-5h4v5',today:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',habits:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12.5l3 3 5-6',goals:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z',journal:'M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H8A2.5 2.5 0 0 1 5.5 18V4M5.5 18A2.5 2.5 0 0 1 8 15.5h11M9 8h6',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.2 5.2l3.4-.9 3 15.2-3.4.9z',settings:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'};
 const ROUTES=[['hq','HQ'],['today','Today'],['habits','Habits'],['goals','Goals'],['journal','Journal'],['library','Library'],['settings','Settings']];
 let UI={libArea:'',libTab:'all',libQ:'',calOff:0,why:false,stack:[],editBody:false};
 
@@ -370,9 +424,9 @@ function vHabits(){
     <div class="list">${S.habits.filter(h=>h.active).map(h=>{const dd=last30.filter(d=>h.days.includes(DOW[parse(d).getDay()]));const miss=dd.filter(d=>S.log[d].missed.includes(h.id)).length;const r=dd.length?(dd.length-miss)/dd.length:null;
      return `<div class="item" style="min-height:38px;padding:6px 2px"><span class="ad" style="--c:var(--${h.area})"></span><span class="t" style="font-size:14px">${esc(h.name)}</span><div class="bar" style="width:90px;--c:${r===1?'var(--ok)':'var(--warn)'}"><i style="width:${(r||0)*100}%"></i></div><span class="sub" style="width:40px;text-align:right">${r==null?'–':pct(r)}</span></div>`}).join('')}</div></div>
    <div class="card c12"><header><h2>Habit management</h2><span class="sub">today's list and every score update from here, automatically</span></header>
-    <div class="scroll"><table><thead><tr><th>Habit</th><th>Area</th><th>Days</th><th>Time</th><th>Active</th></tr></thead><tbody>
-    ${S.habits.map(h=>`<tr style="${h.active?'':'opacity:.5'}"><td style="font-weight:500;min-width:170px">${esc(h.name)}</td><td>${pill(h.area)}</td><td><div class="days" style="--c:var(--${h.area})">${DOW.slice(1).concat('Sun').map(d=>`<button class="${h.days.includes(d)?'on':''}" data-act="hday" data-id="${h.id}" data-d="${d}">${d}</button>`).join('')}</div></td>
-     <td><select data-ch="htime" data-id="${h.id}" style="min-height:34px;padding:4px 8px;font-size:14px;width:auto">${['Morning','Midday','Evening','Night','Anytime'].map(t=>`<option ${t===h.time?'selected':''}>${t}</option>`).join('')}</select></td>
+    <div class="scroll"><table class="hm"><thead><tr><th>Habit</th><th>Area</th><th>Days</th><th>Time</th><th>Active</th></tr></thead><tbody>
+    ${S.habits.map(h=>`<tr style="${h.active?'':'opacity:.5'}"><td class="hn">${esc(h.name)}</td><td>${pill(h.area)}</td><td><div class="days" style="--c:var(--${h.area})">${DOW.slice(1).concat('Sun').map(d=>`<button class="${h.days.includes(d)?'on':''}" data-act="hday" data-id="${h.id}" data-d="${d}">${d}</button>`).join('')}</div></td>
+     <td><select class="hts" data-ch="htime" data-id="${h.id}">${['Morning','Midday','Evening','Night','Anytime'].map(t=>`<option ${t===h.time?'selected':''}>${t}</option>`).join('')}</select></td>
      <td><button class="sw ${h.active?'on':''}" data-act="hact" data-id="${h.id}" aria-label="Active"></button></td></tr>`).join('')}</tbody></table></div>
     <form class="add" data-form="habit"><input type="text" name="t" placeholder="New habit" required><select name="a">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><select name="tm">${['Morning','Midday','Evening','Night','Anytime'].map(t=>`<option>${t}</option>`).join('')}</select><button class="btn pri">Add habit</button></form></div>
   </div>`;
@@ -514,7 +568,7 @@ function chart(){
    s.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${[4,6,8,10].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" fill="var(--faint)" font-size="11" text-anchor="end">${v}</text>`).join('')}
     <path d="${line} L${x(pts.length-1)} ${H-pb} L${pl} ${H-pb}Z" fill="var(--seal)" opacity=".1"/><path d="${line}" fill="none" stroke="var(--seal)" stroke-width="2.2" stroke-linejoin="round"/>
     ${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(Math.max(4,p.rating))}" r="${narrow?2.5:3.5}" fill="var(--bg)" stroke="var(--seal)" stroke-width="2"><title>${nice(p.date)}: ${p.rating}</title></circle>`).join('')}
-    ${pts.map((p,i)=>(i%(narrow?7:4)===0||i===pts.length-1)?`<text x="${x(i)}" y="${H-6}" fill="var(--faint)" font-size="11" text-anchor="middle">${parse(p.date).getDate()} ${MON[parse(p.date).getMonth()]}</text>`:'').join('')}</svg>`};
+    ${pts.map((p,i)=>{const st=narrow?7:4,last=i===pts.length-1;return ((i%st===0&&pts.length-1-i>=st*.6)||last)?`<text x="${x(i)}" y="${H-6}" fill="var(--faint)" font-size="11" text-anchor="${last?'end':i===0?'start':'middle'}">${parse(p.date).getDate()} ${MON[parse(p.date).getMonth()]}</text>`:''}).join('')}</svg>`};
   draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s);
 }
 
@@ -653,7 +707,7 @@ function render(){
   const r=(location.hash||'#hq').slice(1),route=ROUTES.some(x=>x[0]===r)?r:'hq';
   const badge={journal:S.journal.filter(j=>!j.done).length,today:S.tasks.filter(x=>!x.done&&x.date&&x.date<TODAY).length};
   const tip={journal:' waiting',today:' overdue'};
-  document.getElementById('nav').innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}">${l}${badge[k]?`<span class="nb" title="${badge[k]}${tip[k]}">${badge[k]}</span>`:''}</a>`).join('');
+  document.getElementById('nav').innerHTML=ROUTES.map(([k,l])=>`<a href="#${k}" class="${k===route?'on':''}"${k===route?' aria-current="page"':''}><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="${NAVI[k]}"/></svg><span class="nl">${l}</span>${badge[k]?`<span class="nb" title="${badge[k]}${tip[k]}">${badge[k]}</span>`:''}</a>`).join('');
   document.getElementById('app').innerHTML={hq:vHQ,today:vToday,habits:vHabits,goals:vGoals,journal:vJournal,library:vLibrary,settings:vSettings}[route]();
   chart();
 }
