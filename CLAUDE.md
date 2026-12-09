@@ -29,6 +29,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   Commits are labelled "phone sync" / "computer sync".
 - Phone (≤700px): bottom tab bar with icons (safe-area aware), all inputs 16px (no iOS zoom), priority shown as a coloured row edge,
   habit management as one card per habit, add forms = text box on top + choices/button below. Desktop styles untouched.
+- Reviews have one id on every device (`j-<Type>-<date>`). With sync on, autoJournal waits for the first sync (JREADY, 20s fallback).
+  `dedupeJ` (in migrate + mergeAll) keeps one review per type+date, preferring filed/rated/more writing; a fresh empty copy never beats a filled one.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts

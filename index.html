@@ -234,7 +234,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v12';
+const HQ_VERSION='hq-v13';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -262,7 +262,8 @@ function migrate(){
   }
   if(S.v<3){S.dream=S.dream||{title:'',tags:[],line:''};S.v=3}
   if(!S.pageEdits)S.pageEdits={};
-  if(!S.jskip)S.jskip={}; /* deleted reviews, so they aren't remade */
+  if(!S.jskip)S.jskip={};
+  S.journal=dedupeJ(S.journal); /* fix: same review made on two devices */ /* deleted reviews, so they aren't remade */
   S.goals.forEach(g=>{if(g.achievedOn===undefined)g.achievedOn=''});
   if(!Array.isArray(S.repeats))S.repeats=[ /* add-only: repeating tasks, preloaded from the Notion pattern */
     {id:'rp-hours',title:'Submit hours worked',days:['Fri'],prio:'High',area:'WEALTH',time:'',active:1,made:[]},
@@ -287,9 +288,17 @@ const save=()=>{saveLocal();if(SYNCING)return;DIRTY=true;if(SYNC_HOOK){const a=d
 
 /* ---------- Auto-create reviews: daily 18:00, weekly Sunday 18:00, monthly last day 18:00 ---------- */
 const REVIEW_HOUR=18;
+/* richer of two copies of the same review: filed beats unfiled, then more writing */
+function jRich(a){return (a.done?1e9:0)+(a.rating!=null?1e6:0)+JSON.stringify(a.body||{}).length+JSON.stringify(a.carry||{}).length}
+function dedupeJ(arr){const g={},out=[];(arr||[]).forEach(j=>{const k=j.type+'|'+j.date;if(!g[k]){g[k]=j;out.push(j);return}
+  const a=g[k],keep=jRich(j)>jRich(a)?j:a,other=keep===j?a:j;
+  keep.body=Object.assign({},other.body||{},Object.fromEntries(Object.entries(keep.body||{}).filter(([,v])=>v!==''&&v!=null)));
+  if(keep!==a){out[out.indexOf(a)]=j;g[k]=j}});return out}
+var JREADY=!localStorage.getItem('hq_sync_token'); /* with sync on, wait for the first sync so this device sees reviews made elsewhere */
 function autoJournal(){
+  if(!JREADY)return 0;
   const d=new Date(),ds=ymd(d),has=(t)=>S.journal.some(j=>j.type===t&&j.date===ds)||!!(S.jskip||{})[t+'-'+ds];let made=[];
-  const mk=t=>{S.journal.push({id:uid(),type:t,date:ds,rating:null,done:false,body:{},carry:{},carryNote:''});made.push(t)};
+  const mk=t=>{S.journal.push({id:'j-'+t+'-'+ds,type:t,date:ds,rating:null,done:false,body:{},carry:{},carryNote:''});made.push(t)};
   if(d.getHours()>=REVIEW_HOUR){
     if(!has('Daily'))mk('Daily');
     if(d.getDay()===0&&!has('Weekly'))mk('Weekly');
@@ -593,6 +602,8 @@ function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x]
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
   ['habits','goals','ms','tasks','journal','lib','repeats'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  { const Bj=new Set(((b&&b.journal)||[]).map(x=>x.id)),Rj=new Map((r.journal||[]).map(x=>[x.id,x]));
+    o.journal=dedupeJ(o.journal.map(x=>!Bj.has(x.id)&&Rj.has(x.id)&&jRich(Rj.get(x.id))>jRich(x)?Rj.get(x.id):x)) }
   { /* a repeating copy made fresh here must not undo a tick or delete from another device */
     const Bt=new Set(((b&&b.tasks)||[]).map(x=>x.id)),Rt=new Map((r.tasks||[]).map(x=>[x.id,x])),Rr=new Map((r.repeats||[]).map(x=>[x.id,x]));
     o.tasks=o.tasks.filter(x=>!(x.rep&&!Bt.has(x.id)&&!Rt.has(x.id)&&((Rr.get(x.rep)||{}).made||[]).includes(x.id.slice(-10))))
@@ -626,7 +637,9 @@ async function syncNow(quiet){
     await syncPages();
     syncState.msg='';syncState.last=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   }catch(e){if(wasDirty)DIRTY=true;syncState.checked=false;syncState.msg='Sync failed: '+e.message;if(!quiet)toast('Sync failed: '+e.message)}
-  SYNCING=false;syncState.busy=false;safeRender();
+  SYNCING=false;syncState.busy=false;
+  if(!JREADY){JREADY=true;if(autoJournal())save()}
+  safeRender();
   if(syncState.again||DIRTY)syncSoon(1500);
 }
 /* don't redraw under the cursor while typing; redraw when the box loses focus */
@@ -797,6 +810,7 @@ tick();setInterval(()=>{tick();if(ymd(new Date())!==TODAY)location.reload();if(a
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 recalc();save();render();
 syncNow(true);pushRefresh();
+setTimeout(()=>{if(!JREADY){JREADY=true;if(autoJournal()){save();safeRender()}}},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow(true);pushRefresh()}});
 setInterval(pollRemote,5000);setInterval(()=>syncNow(true),300000);
 window.addEventListener('focus',()=>pollRemote());window.addEventListener('online',()=>syncNow(true));
