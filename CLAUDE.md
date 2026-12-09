@@ -33,6 +33,10 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   `dedupeJ` (in migrate + mergeAll) keeps one review per type+date, preferring filed/rated/more writing; a fresh empty copy never beats a filled one.
 - Habit calendar: past/today cells are buttons → `openDay(ds)` drawer to tick + "Confirm review". Log gets `reviewedOn` and `late` (true when
   confirmed on a later date). Unreviewed past days show dashed "Review"; late days show a LATE tag (dot on phone). "Change this day" reopens.
+- Jot link (`S.jot={on,base}`, synced): two-way between Jot to-dos (jot-sync.json, type "todo") and HQ tasks. Linked tasks carry `jot` (note id)
+  + `jotKind`; Jot-made ones are `jot-<noteId>` and show under "✎ From Jot" in the pool; HQ pool adds get `toJot` → note id `hq<taskId>`.
+  `jotReconcile` = 3-way vs `S.jot.base[noteId]` {title,done,date↔due,hq}. Writes keep every other Jot field and bump version;
+  Jot's own syncMerge treats them as remote edits (checked with Jot's real merge code). Token must include jot-sync.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts

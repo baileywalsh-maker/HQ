@@ -75,7 +75,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp .item .prio{display:none}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
-.rpi{color:var(--faint);font-size:12px}.item.rep .t{font-weight:500}
+.rpi{color:var(--faint);font-size:12px}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
 .item.pedit{flex-wrap:wrap;gap:8px}.item.pedit input{flex:1 1 100%;min-width:0}.item.pedit select{flex:1 1 120px;width:auto}
 .ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
 @media(max-width:600px){.ppill{display:none}}
@@ -239,7 +239,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v14';
+const HQ_VERSION='hq-v15';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -407,9 +407,8 @@ function vToday(){
     <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${pill(x.area)}${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
     <form class="add" data-form="tmrw"><input type="text" name="t" placeholder="Add a task for tomorrow" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><button class="btn pri">Add</button></form></div>
    <div class="card c6"><header><h2>Task pool</h2><span class="sub">${pool.length} waiting</span></header>
-    <div class="list">${pool.map(x=>{const m=S.ms.find(y=>y.id===x.ms);
-      if(UI.editPool===x.id)return `<div class="item pedit"><input type="text" value="${esc(x.title)}" data-ch="ptitle" data-id="${x.id}" aria-label="Task name"><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select><select data-ch="parea" data-id="${x.id}"><option value="">No area</option>${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select><button class="btn sm" data-act="pedit" data-id="${x.id}">Done</button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`;
-      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}).join('')||'<div class="empty">Pool is empty.</div>'}</div>
+    <div class="list">${pool.filter(x=>!fromJot(x)).map(poolRow).join('')||'<div class="empty">Pool is empty.</div>'}</div>
+    ${S.jot&&S.jot.on?`<div class="pgh" style="--c:var(--GROWTH);margin:22px 0 4px">✎ From Jot <span>${pool.filter(fromJot).length}</span></div><div class="list">${pool.filter(fromJot).map(poolRow).join('')||'<div class="empty">No open Jot to-dos.</div>'}</div>${JOT.msg?`<div class="note" style="color:var(--seal)">Jot link: ${esc(JOT.msg)}</div>`:''}`:''}
     <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form>
     <div class="pgh" style="--c:var(--mute);margin:22px 0 4px">↻ Repeating <span>${(S.repeats||[]).length}</span></div>
     <div class="list">${(S.repeats||[]).map(r=>`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t">${esc(r.title)}<div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span>${pill(r.area)}<button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
@@ -417,7 +416,12 @@ function vToday(){
    <details class="card c12"><summary style="cursor:pointer;font-weight:600">Done recently (${recent.length})</summary><div class="list" style="margin-top:8px">${recent.map(x=>`<div class="item done"><span class="sub" style="width:88px;flex:none">${nice(x.date)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}</div>`).join('')}</div></details>
   </div>`;
 }
-function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
+const poolRow=x=>{const m=S.ms.find(y=>y.id===x.ms);
+      if(UI.editPool===x.id)return `<div class="item pedit"><input type="text" value="${esc(x.title)}" data-ch="ptitle" data-id="${x.id}" aria-label="Task name"><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select><select data-ch="parea" data-id="${x.id}"><option value="">No area</option>${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select><button class="btn sm" data-act="pedit" data-id="${x.id}">Done</button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`;
+      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
+const fromJot=x=>!!x.jot&&!String(x.jot).startsWith('hq');
+const jotMark=x=>x.jot?`<span class="jk" title="Linked with Jot">${esc(fromJot(x)?(x.jotKind||'Jot'):'↔ Jot')}</span>`:'';
+function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
 
 function vHabits(){
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+UI.calOff);
@@ -563,6 +567,11 @@ function vSettings(){
     <p class="sub" style="margin-top:0">Keeps HQ the same on your phone, computer and Muse, through your private HQ-sync repo. ${on?'':'Paste your GitHub token for HQ-sync to load your data.'}</p>
     ${on?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="tokDel">Remove token</button></div>`:
      `<div class="row" style="gap:8px;flex-wrap:wrap"><input type="password" id="tok" placeholder="Paste your HQ-sync token" autocomplete="off" style="flex:1 1 260px"><button class="btn pri" data-act="tokSave">Connect</button></div><div class="note">The token stays on this device and is only ever sent to GitHub. It's never in backups.</div>`}</div>
+   <div class="card c12 ${S.jot&&S.jot.on&&JOT.msg?'due':''}"><header><h2>Jot to-dos</h2><span class="sub">${S.jot&&S.jot.on?(JOT.msg?'Needs attention':'Linked'+(JOT.last?' · checked '+JOT.last:'')):'Off'}</span></header>
+    <p class="sub" style="margin-top:0">Two-way link between Jot's To-do list and the HQ task pool. Tick, rename, date or delete in either app and the other follows within seconds. New pool tasks you add here also appear in Jot.</p>
+    ${S.jot&&S.jot.on?`${JOT.msg?`<div class="note" style="color:var(--seal);font-size:13px;margin-bottom:8px">${esc(JOT.msg)}</div>`:''}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="jotNow">Check Jot now</button><button class="btn" data-act="jotOff">Unlink</button></div>`:
+     `<button class="btn pri" data-act="jotOn" ${on?'':'disabled'}>Link Jot to-dos</button>${on?'':'<div class="note">Turn on Sync above first.</div>'}`}
+    <div class="note">Needs your HQ token to also open jot-sync: on GitHub go to Settings → Developer settings → Fine-grained tokens → your HQ token → Edit → Repository access → add <b>jot-sync</b> (Contents: Read and write). Same token, nothing to paste again.</div></div>
    <div class="card c6"><header><h2>Back up</h2></header><p class="sub" style="margin-top:0">Everything in HQ lives on this device. Save a backup file now and then, and before moving phones.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="bk">Save backup file</button><button class="btn" data-act="bkcopy">Copy backup text</button></div></div>
    <div class="card c6"><header><h2>Restore</h2></header><p class="sub" style="margin-top:0">Pick a backup file. It replaces what's on this device, so save a backup first.</p>
@@ -632,6 +641,8 @@ function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
   o.log=toObj(merge3(toArr(b&&b.log),toArr(l.log),toArr(r.log)));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.jskip=toObj(merge3(toArr(b&&b.jskip),toArr(l.jskip),toArr(r.jskip)));
+  { const lj=l.jot||{},rj=r.jot||{},bj=(b&&b.jot)||{};
+    o.jot={on:js(lj.on)===js(bj.on)?!!rj.on:!!lj.on,base:toObj(merge3(toArr(bj.base),toArr(lj.base),toArr(rj.base)))} }
   o.dream=b&&js(l.dream)===js(b.dream)?r.dream:l.dream;o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
   if(!ls.get(SY.TK))return;if(syncState.busy){syncState.again=true;return}syncState.busy=true;syncState.again=false;syncState.msg='Syncing…';if(!quiet)render();
@@ -661,14 +672,76 @@ async function syncNow(quiet){
   SYNCING=false;syncState.busy=false;
   if(!JREADY){JREADY=true;if(autoJournal())save()}
   safeRender();
+  if(S.jot&&S.jot.on)setTimeout(()=>jotSync(),300);
   if(syncState.again||DIRTY)syncSoon(1500);
 }
 /* don't redraw under the cursor while typing; redraw when the box loses focus */
 function safeRender(){if(UI.openJ||UI.openN)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value&&a.type!=='range'){UI.pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(UI.pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){UI.pendingRender=false;if(!UI.openJ&&!UI.openN)render()}}},50));
 /* quick check every 15s: has the other device saved anything? (a 'not changed' answer is cheap and doesn't count against GitHub limits) */
+
+/* ---------- Jot to-dos <-> HQ task pool (two-way) ----------
+   Reads/writes jot-sync.json with the same token. Jot merges note by note against its own snapshot,
+   so a change written here looks to Jot like a change from another device. S.jot.base[noteId] =
+   last agreed {title,done,date,hq} — shared by both HQ devices through HQ-sync. */
+const JOT={api:'https://api.github.com/repos/baileywalsh-maker/jot-sync/contents/jot-sync.json',etag:'',sha:'',busy:false,msg:'',last:''};
+const jv=n=>({title:String(n.text||''),done:!!n.done,date:n.due||''}),hv=t=>({title:t.title,done:!!t.done,date:t.date||''}),
+  jeq=(a,b)=>!!a&&!!b&&a.title===b.title&&a.done===b.done&&a.date===b.date;
+function jotNewTask(id,n){return {id:'jot-'+id,jot:id,jotKind:(n.kinds&&n.kinds[0])||n.tag||'Task',title:String(n.text||''),date:n.due||'',time:'',prio:'Medium',area:'',effort:'',done:!!n.done,ms:''}}
+function jotNewNote(id,t){const now=Date.now();return {id,type:'todo',text:t.title,tag:'Task',kinds:['Task'],done:!!t.done,doneAt:t.done?now:null,pinned:false,ts:now,due:t.date||null,dueTime:null,repeat:null,remind:null,notes:'',upd:now}}
+function jotDirty(){if(!S.jot||!S.jot.on)return false;const B=S.jot.base||{};
+  return S.tasks.some(t=>(t.toJot&&!t.jot)||(t.jot&&!jeq(hv(t),B[t.jot])))||Object.entries(B).some(([id,b])=>b.hq&&!S.tasks.some(t=>t.jot===id))}
+function jotReconcile(pack){
+  const B=S.jot.base||(S.jot.base={}),before=JSON.stringify(B),notes=pack.notes||(pack.notes=[]);let hq=false,jot=false;const now=Date.now();
+  const N=new Map(notes.filter(n=>n&&n.type==='todo').map(n=>[n.id,n])),T=new Map(S.tasks.filter(t=>t.jot).map(t=>[t.jot,t]));
+  const setNote=(n,v)=>{n.text=v.title;if(!!n.done!==v.done){n.done=v.done;n.doneAt=v.done?now:null}n.due=v.date||null;n.upd=now;jot=true};
+  const setTask=(t,v)=>{t.title=v.title;t.done=v.done;t.date=v.date;hq=true};
+  for(const [id,n] of N){const t=T.get(id),b=B[id],J=jv(n);
+    if(!t){
+      if(b&&b.hq){ if(jeq(J,b)){notes.splice(notes.indexOf(n),1);jot=true;delete B[id]}        // deleted in HQ → delete in Jot
+                   else{S.tasks.push(jotNewTask(id,n));hq=true;B[id]={...J,hq:1}} }              // but changed in Jot since → keep it
+      else if(!n.done&&!(b&&jeq(J,b)&&!b.hq&&b.dismiss)){S.tasks.push(jotNewTask(id,n));hq=true;B[id]={...J,hq:1}}  // new / reopened in Jot
+      else B[id]={...J,hq:0};                                                                     // done in Jot, never in HQ: just remember
+      continue}
+    if(t.jotKind!==((n.kinds&&n.kinds[0])||n.tag||'Task')){t.jotKind=(n.kinds&&n.kinds[0])||n.tag||'Task';hq=true}
+    const H=hv(t);if(jeq(H,J)){B[id]={...J,hq:1};continue}
+    const hc=!b||!jeq(H,b),jc=!b||!jeq(J,b);
+    if(jc&&!hc)setTask(t,J);else if(hc&&!jc)setNote(n,H);else{const v={...H,done:H.done||J.done};setTask(t,v);setNote(n,v)}  // both changed: HQ wording, ticked wins
+    B[id]={...hv(t),hq:1}}
+  for(const [id,t] of T){if(N.has(id))continue;const b=B[id];
+    if(b&&jeq(hv(t),b)){S.tasks=S.tasks.filter(x=>x!==t);delete B[id];hq=true}                    // deleted in Jot → delete here
+    else{notes.unshift(jotNewNote(id,t));jot=true;B[id]={...hv(t),hq:1}}}                         // changed here / not there yet → (re)send
+  for(const t of S.tasks){if(t.toJot&&!t.jot){const id='hq'+t.id;t.jot=id;t.jotKind='Task';delete t.toJot;hq=true;
+    if(!N.has(id)){notes.unshift(jotNewNote(id,t));jot=true}B[id]={...hv(t),hq:1}}}
+  if(JSON.stringify(B)!==before)hq=true;
+  return {hq,jot}}
+async function jotSync(force){
+  if(!S.jot||!S.jot.on||!ls.get(SY.TK)||JOT.busy)return;JOT.busy=true;
+  try{
+    for(let tries=0;tries<4;tries++){
+      const h=hdr();if(JOT.etag&&!force&&!jotDirty())h['If-None-Match']=JOT.etag;
+      const r=await fetch(JOT.api+(h['If-None-Match']?'':'?t='+Date.now()),{headers:h,cache:'no-store'});
+      if(r.status===304)break;
+      if(r.status===404||r.status===403||r.status===401)throw new Error("your HQ token can't open jot-sync yet. Add jot-sync to the token (Contents: Read and write).");
+      if(!r.ok)throw new Error('GitHub said '+r.status);
+      const et=r.headers.get('ETag')||'',meta=await r.json();
+      const raw=await fetch(JOT.api+'?r='+Date.now(),{headers:hdr({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
+      if(!raw.ok)throw new Error('GitHub said '+raw.status);
+      const pack=JSON.parse(await raw.text());
+      const ch=jotReconcile(pack);
+      if(ch.jot){pack.version=(pack.version||0)+1;pack.updatedAt=new Date().toISOString();pack.updatedBy='HQ';
+        const put=await fetch(JOT.api,{method:'PUT',headers:hdr({'Content-Type':'application/json'}),body:JSON.stringify({message:'HQ to-do sync',content:b64e(JSON.stringify(pack)),sha:meta.sha})});
+        if(put.status===409||put.status===422){JOT.etag='';continue}
+        if(!put.ok)throw new Error('GitHub said '+put.status);JOT.etag=''}
+      else JOT.etag=et;
+      if(ch.hq){save();safeRender()}
+      JOT.msg='';JOT.last=new Date().toTimeString().slice(0,5);break}
+  }catch(e){JOT.msg=e.message}
+  JOT.busy=false;
+}
 async function pollRemote(){
   if(!ls.get(SY.TK)||syncState.busy||document.visibilityState!=='visible')return;
+  if(S.jot&&S.jot.on&&!JOT.busy)jotSync();
   if(DIRTY){syncNow(true);return}
   try{const h=hdr();if(syncState.etag)h['If-None-Match']=syncState.etag;
     const r=await fetch(api(SY.file),{headers:h,cache:'no-store'});
@@ -770,6 +843,9 @@ document.addEventListener('click',e=>{
   else if(a==='hact'&&H){H.active=H.active?0:1;commit()}
   else if(a==='mscomp'&&M){if(M.complete){M.complete=0;M.hold=true;M.gate='Open';commit('Milestone reopened')}else{M.complete=1;M.gate='Cleared';M.doneOn=TODAY;commit('Milestone cleared')}}
   else if(a==='openJ'){openJ(id)}
+  else if(a==='jotOn'){S.jot={on:true,base:(S.jot&&S.jot.base)||{}};commit('Linking Jot…');jotSync(true).then(()=>{toast(JOT.msg?'Jot link: '+JOT.msg:'Jot to-dos linked');render()})}
+  else if(a==='jotOff'){if(confirm('Unlink Jot? Tasks already brought across stay in HQ.')){S.jot.on=false;commit('Jot unlinked')}}
+  else if(a==='jotNow'){jotSync(true).then(()=>{toast(JOT.msg?'Jot link: '+JOT.msg:'Jot checked');render()})}
   else if(a==='dayopen'){openDay(el.dataset.d)}
   else if(a==='dhab'){const d=el.dataset.d,L=S.log[d]||(S.log[d]={done:[],missed:[],why:'',reviewed:false});if(L.reviewed)return;L.done=L.done||[];L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];commit();openDay(d)}
   else if(a==='dconfirm'){const d=el.dataset.d,L=S.log[d]||(S.log[d]={done:[],missed:[],why:'',reviewed:false}),dh=due(d);L.done=(L.done||[]).filter(i=>dh.some(h=>h.id===i));L.missed=dh.filter(h=>!L.done.includes(h.id)).map(h=>h.id);L.why=(document.getElementById('dwhy')?.value||'').trim();L.reviewed=true;L.reviewedOn=TODAY;L.late=d!==TODAY;commit(d!==TODAY?'Reviewed late: '+pct(score(d)):'Day closed: '+pct(score(d)));openDay(d)}
@@ -821,7 +897,7 @@ document.addEventListener('submit',e=>{
   const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const v=n=>(f.elements[n]?.value||'').trim();
   if(k==='task')S.tasks.push({id:uid(),title:v('t'),date:TODAY,time:'',prio:v('p'),area:v('a'),effort:'',done:false,ms:''});
   if(k==='tmrw')S.tasks.push({id:uid(),title:v('t'),date:TMRW,time:'',prio:v('p'),area:'',effort:'',done:false,ms:''});
-  if(k==='pool')S.tasks.push({id:uid(),title:v('t'),date:'',time:'',prio:v('p')||'Medium',area:v('a'),effort:'',done:false,ms:''});
+  if(k==='pool')S.tasks.push({id:uid(),title:v('t'),date:'',time:'',prio:v('p')||'Medium',area:v('a'),effort:'',done:false,ms:'',...(S.jot&&S.jot.on?{toJot:true}:{})});
   if(k==='rep'){const d=v('d');S.repeats=S.repeats||[];S.repeats.push({id:uid(),title:v('t'),days:d==='all'?DAYS7.slice():d==='wk'?DAYS7.slice(0,5):d==='we'?['Sat','Sun']:[d],prio:v('p')||'Medium',area:v('a'),time:'',active:1,made:[]})}
   if(k==='habit')S.habits.push({id:uid(),name:v('t'),area:v('a'),days:DOW.slice(),time:v('tm'),active:1});
   if(k==='ms')S.ms.push({id:uid(),name:v('t'),goal:f.dataset.g,measure:v('m'),cur:v('m')==='Number'?0:null,target:v('m')==='Number'?100:null,complete:0,gate:'Open',order:9,deadline:v('d')});
