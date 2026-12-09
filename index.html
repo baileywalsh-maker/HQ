@@ -103,6 +103,10 @@ textarea{resize:vertical;min-height:76px;line-height:1.5}
 .cal .d b{font:600 13px "Inter Tight",system-ui,sans-serif;color:var(--ink)}
 .cal .d.today{outline:2px solid var(--seal)}
 .cal .d.pad{visibility:hidden}
+.cal button.d{font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}.cal button.d:hover{border-color:var(--faint)!important}
+.cal .d span{display:flex;justify-content:space-between;align-items:center;gap:2px}
+.late{font-style:normal;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,transparent);padding:1px 4px;border-radius:4px}
+.cal .d.unrev{border-style:dashed;border-color:var(--faint)}.cal .d em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--warn)}
 .days{display:flex;gap:4px;flex-wrap:wrap}
 .days button{width:34px;height:30px;border-radius:8px;font-size:11px;font-weight:600;border:1px solid var(--line);color:var(--faint)}
 .days button.on{background:color-mix(in srgb,var(--c,var(--seal)) 22%,transparent);color:var(--ink);border-color:transparent}
@@ -199,6 +203,7 @@ input[type=range]{width:100%;accent-color:var(--seal)}
   .add .btn{flex:1 0 auto}
   /* habit calendar */
   .cal{gap:4px}.cal .d{padding:4px 5px;font-size:11px;border-radius:8px}.cal .d b{font-size:10.5px;font-weight:600}
+  .cal .late{font-size:0;width:7px;height:7px;padding:0;border-radius:50%;background:var(--warn)}.cal .d em{font-size:9.5px}
   /* habit management: one card per habit */
   .hm thead{display:none}
   .hm,.hm tbody{display:block}
@@ -234,7 +239,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v13';
+const HQ_VERSION='hq-v14';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -426,7 +431,10 @@ function vHabits(){
   <div class="grid">
    <div class="card c7"><header><div class="row"><button class="ghost" data-act="cal" data-d="-1" aria-label="Previous month">‹</button><h2>${MON[mo]} ${y}</h2><button class="ghost" data-act="cal" data-d="1" aria-label="Next month">›</button></div><span class="sub">daily score</span></header>
     <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<div class="h">${d}</div>`).join('')}${'<div class="d pad"></div>'.repeat(lead)}
-    ${ds.map(d=>{const s=d===TODAY&&!(S.log[d]||{}).reviewed?null:score(d);return `<div class="d ${d===TODAY?'today':''}" style="${s!=null?`background:color-mix(in srgb,${col(s)} 28%,var(--panel2));border-color:transparent`:''}"><span>${parse(d).getDate()}</span><b>${s==null?'':pct(s)}</b></div>`}).join('')}</div></div>
+    ${ds.map(d=>{const L=S.log[d]||{},s=d===TODAY&&!L.reviewed?null:score(d),past=d<=TODAY,unrev=d<TODAY&&!L.reviewed&&due(d).length>0;
+      const inner=`<span>${parse(d).getDate()}${L.reviewed&&L.late?'<i class="late" title="Reviewed late">late</i>':''}</span><b>${s==null?(unrev?'<em>Review</em>':''):pct(s)}</b>`,st=s!=null?`background:color-mix(in srgb,${col(s)} 28%,var(--panel2));border-color:transparent`:'';
+      return past?`<button class="d ${d===TODAY?'today':''} ${unrev?'unrev':''}" style="${st}" data-act="dayopen" data-d="${d}" aria-label="Review ${nice(d)}">${inner}</button>`:`<div class="d" style="${st}">${inner}</div>`}).join('')}</div>
+    <div class="note">Tap a day to check or review it. Days reviewed after the day itself show <i class="late">late</i>.</div></div>
    <div class="card c5"><header><h2>This month</h2></header>
     <div class="kpis"><div class="kpi"><b>${perfect}</b><span>perfect days</span></div><div class="kpi"><b>${sc.length?pct(avg):'–'}</b><span>average score</span></div><div class="kpi"><b>${streak()}</b><span>current streak</span></div></div>
     <h3 style="margin:18px 0 8px">Hit rate, last 30 days</h3>
@@ -483,6 +491,19 @@ function boardFor(j){
   return `<div class="kpis"><div class="kpi"><b>${sc.length?pct(sc.reduce((a,b)=>a+b,0)/sc.length):'–'}</b><span>habit score</span></div><div class="kpi"><b>${rs.length?(rs.reduce((a,x)=>a+x.rating,0)/rs.length).toFixed(1):'–'}</b><span>avg day rating</span></div><div class="kpi"><b>${td}</b><span>tasks done</span></div></div>
    <div class="list" style="margin-top:8px">${msm.map(m=>`<div class="item" style="min-height:36px;padding:6px 2px"><span class="t" style="font-size:14px">${esc(m.name)}</span><div class="bar" style="width:110px"><i style="width:${msProg(m)*100}%"></i></div><span class="sub" style="width:40px;text-align:right">${pct(msProg(m))}</span></div>`).join('')}</div><div class="note">Filled in automatically from your habits, tasks and milestones.</div>`;
 }
+/* ---------- review / check any past habit day ---------- */
+function openDay(ds){UI.openD=ds;const L=S.log[ds]||{},dh=due(ds),rev=!!L.reviewed;
+  const on=new Set(rev?dh.filter(h=>!(L.missed||[]).includes(h.id)).map(h=>h.id):(L.done||[])),sc=score(ds);
+  const status=rev?(L.late?`<span class="pill a" style="--c:var(--warn)">Reviewed late${L.reviewedOn?' · on '+nice(L.reviewedOn):''}</span>`:`<span class="pill a" style="--c:var(--ok)">Reviewed on the day</span>`):`<span class="pill">Not reviewed</span>`;
+  document.getElementById('modal').innerHTML=`<div class="ov" data-act="closeJ"><div class="drawer" data-stop="1">
+   <div class="row between"><span class="sub">Habit day</span><button class="btn sm" data-act="closeJ">Close</button></div>
+   <h1 style="margin:10px 0 8px">${nice(ds)}</h1>
+   <div class="row" style="flex-wrap:wrap;gap:8px">${status}${sc!=null?`<span class="pill">${pct(sc)}</span>`:`<span class="pill">${on.size}/${dh.length} done</span>`}</div>
+   ${dh.length?`<div class="list" style="margin-top:14px">${dh.map(h=>{const t=on.has(h.id),miss=rev&&!t;return `<button class="item" data-act="dhab" data-d="${ds}" data-id="${h.id}" style="width:100%;text-align:left" ${rev?'disabled':''}><span class="chk ${t?'on':''} ${miss?'miss':''}"></span><span class="t">${esc(h.name)}</span><span class="ad" style="--c:var(--${h.area})"></span></button>`}).join('')}</div>`:'<div class="empty">No habits were due this day.</div>'}
+   ${!dh.length?'':rev?`${L.why?`<div class="note" style="font-size:13px">Why: ${esc(L.why)}</div>`:''}<button class="btn" data-act="dreopen" data-d="${ds}" style="margin-top:14px;width:100%">Change this day</button>${ds!==TODAY?'<div class="note">Confirming again after the day marks it reviewed late.</div>':''}`
+     :`<div style="margin-top:14px"><div class="sub" style="margin-bottom:6px">Tick what you did. Anything unticked counts as missed.</div><textarea id="dwhy" placeholder="Why were any missed? (optional)">${esc(L.why||'')}</textarea>
+      <button class="btn pri" data-act="dconfirm" data-d="${ds}" style="margin-top:8px;width:100%">Confirm review</button>${ds!==TODAY?'<div class="note">This day is past, so it will be marked <i class="late">late</i>.</div>':''}</div>`}
+  </div></div>`}
 function openJ(id){
   const j=S.journal.find(x=>x.id===id);if(!j)return;const p=prevOf(j),pt=p&&(p.body.three||[]).filter(Boolean);
   const b=j.body,ta=(k,ph)=>`<textarea data-jf="${k}" placeholder="${esc(ph||'')}">${esc(b[k]||'')}</textarea>`;
@@ -734,7 +755,7 @@ document.addEventListener('click',e=>{
   if(a==='habit'){const L=S.log[TODAY]||(S.log[TODAY]={done:[],missed:[],why:'',reviewed:false});L.done=L.done||[];L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];commit()}
   else if(a==='review'){const t=liveToday();if(t.done.length===t.dh.length){finish('');return}UI.why=true;render();setTimeout(()=>document.getElementById('why')?.focus(),0)}
   else if(a==='finish'){finish(document.getElementById('why')?.value||'')}
-  else if(a==='unreview'){const L=S.log[TODAY];if(L){L.reviewed=false;L.missed=[]}commit()}
+  else if(a==='unreview'){const L=S.log[TODAY];if(L){L.reviewed=false;L.missed=[];L.late=false}commit()}
   else if(a==='task'&&T){T.done=!T.done;commit(T.done?'Done. Milestones updated.':'')}
   else if(a==='pedit'){UI.editPool=UI.editPool===id?null:id;render();if(UI.editPool){const i=document.querySelector('.pedit input');if(i)i.focus()}}
   else if(a==='pick'&&T){T.date=TMRW;commit('Picked for tomorrow')}
@@ -749,6 +770,10 @@ document.addEventListener('click',e=>{
   else if(a==='hact'&&H){H.active=H.active?0:1;commit()}
   else if(a==='mscomp'&&M){if(M.complete){M.complete=0;M.hold=true;M.gate='Open';commit('Milestone reopened')}else{M.complete=1;M.gate='Cleared';M.doneOn=TODAY;commit('Milestone cleared')}}
   else if(a==='openJ'){openJ(id)}
+  else if(a==='dayopen'){openDay(el.dataset.d)}
+  else if(a==='dhab'){const d=el.dataset.d,L=S.log[d]||(S.log[d]={done:[],missed:[],why:'',reviewed:false});if(L.reviewed)return;L.done=L.done||[];L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];commit();openDay(d)}
+  else if(a==='dconfirm'){const d=el.dataset.d,L=S.log[d]||(S.log[d]={done:[],missed:[],why:'',reviewed:false}),dh=due(d);L.done=(L.done||[]).filter(i=>dh.some(h=>h.id===i));L.missed=dh.filter(h=>!L.done.includes(h.id)).map(h=>h.id);L.why=(document.getElementById('dwhy')?.value||'').trim();L.reviewed=true;L.reviewedOn=TODAY;L.late=d!==TODAY;commit(d!==TODAY?'Reviewed late: '+pct(score(d)):'Day closed: '+pct(score(d)));openDay(d)}
+  else if(a==='dreopen'){const d=el.dataset.d,L=S.log[d];if(L){const dh=due(d);L.done=dh.filter(h=>!(L.missed||[]).includes(h.id)).map(h=>h.id);L.reviewed=false;L.missed=[]}commit();openDay(d)}
   else if(a==='openN'){UI.editBody=false;openN(id)}
   else if(a==='page'){UI.stack.push({k:'page',id});openPage(id)}
   else if(a==='table'){UI.stack.push({k:'table',id});openTable(id)}
@@ -764,7 +789,7 @@ document.addEventListener('click',e=>{
   else if(a==='pushOn'){pushOn().then(()=>{toast('Alerts on');render()},e=>toast('Could not turn on: '+e.message))}
   else if(a==='pushOff'){pushOff().then(()=>{toast('Alerts off');render()})}
   else if(a==='pushTest'){pushTest().then(()=>toast('Test sent'),e=>toast('Test failed: '+e.message))}
-  else if(a==='closeJ'){document.getElementById('modal').innerHTML='';UI.openJ=null;UI.openN=null;UI.stack=[];syncSoon();render()}
+  else if(a==='closeJ'){document.getElementById('modal').innerHTML='';UI.openJ=null;UI.openN=null;UI.openD=null;UI.stack=[];syncSoon();render()}
   else if(a==='carry'){const j=S.journal.find(x=>x.id===id);j.carry=j.carry||{};j.carry[el.dataset.i]=el.dataset.s;save();openJ(id)}
   else if(a==='jdone'){syncSoon();const j=S.journal.find(x=>x.id===id);j.done=!j.done;if(j.done&&j.rating==null)j.rating=+(document.querySelector('[data-jr]')?.value||7);save();document.getElementById('modal').innerHTML='';render();toast(j.done?'Filed':'Reopened')}
   else if(a==='newJ'){const t=el.dataset.t;let j=S.journal.find(x=>x.type===t&&x.date===TODAY);if(!j){j={id:uid(),type:t,date:TODAY,rating:null,done:false,body:{},carry:{},carryNote:''};S.journal.push(j);save()}render();openJ(j.id)}
@@ -773,7 +798,7 @@ document.addEventListener('click',e=>{
   else if(a==='lfav'&&LB){LB.fav=!LB.fav;commit();if(UI.openN)openN(UI.openN)}
   else if(a==='lapp'&&LB){LB.applied=!LB.applied;if(LB.applied)LB.status='Reviewed';commit();if(UI.openN)openN(UI.openN)}
 });
-function finish(why){const t=liveToday(),L=S.log[TODAY]||(S.log[TODAY]={done:[]});L.missed=t.dh.filter(h=>!t.done.includes(h.id)).map(h=>h.id);L.why=why;L.reviewed=true;UI.why=false;commit('Day closed: '+pct(score(TODAY)))}
+function finish(why){const t=liveToday(),L=S.log[TODAY]||(S.log[TODAY]={done:[]});L.missed=t.dh.filter(h=>!t.done.includes(h.id)).map(h=>h.id);L.why=why;L.reviewed=true;L.reviewedOn=TODAY;L.late=false;UI.why=false;commit('Day closed: '+pct(score(TODAY)))}
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='libq'){UI.libQ=el.value;const pos=el.selectionStart;render();const n=document.getElementById('libq');n.focus();n.setSelectionRange(pos,pos);return}
@@ -803,8 +828,8 @@ document.addEventListener('submit',e=>{
   if(k==='lib')S.lib.unshift({id:uid(),note:v('t'),area:v('a'),source:'',type:'',applied:false,fav:false,status:'Inbox',take:v('k'),added:TODAY,desc:'',link:'',body:''});
   commit('Added');
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.openJ||UI.openN)){document.getElementById('modal').innerHTML='';UI.openJ=null;UI.openN=null;render()}});
-window.addEventListener('hashchange',()=>{UI.why=false;UI.openJ=null;UI.openN=null;document.getElementById('modal').innerHTML='';render();scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.openJ||UI.openN||UI.openD)){document.getElementById('modal').innerHTML='';UI.openJ=null;UI.openN=null;UI.openD=null;render()}});
+window.addEventListener('hashchange',()=>{UI.why=false;UI.openJ=null;UI.openN=null;UI.openD=null;document.getElementById('modal').innerHTML='';render();scrollTo(0,0)});
 const tick=()=>{const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' · '+nice(ymd(d))};
 tick();setInterval(()=>{tick();if(ymd(new Date())!==TODAY)location.reload();if(autoJournal()){save();if(!UI.openJ&&!UI.openN)render()}},30000);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});

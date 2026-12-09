@@ -31,6 +31,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   habit management as one card per habit, add forms = text box on top + choices/button below. Desktop styles untouched.
 - Reviews have one id on every device (`j-<Type>-<date>`). With sync on, autoJournal waits for the first sync (JREADY, 20s fallback).
   `dedupeJ` (in migrate + mergeAll) keeps one review per type+date, preferring filed/rated/more writing; a fresh empty copy never beats a filled one.
+- Habit calendar: past/today cells are buttons → `openDay(ds)` drawer to tick + "Confirm review". Log gets `reviewedOn` and `late` (true when
+  confirmed on a later date). Unreviewed past days show dashed "Review"; late days show a LATE tag (dot on phone). "Change this day" reopens.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
 ## Review alerts
