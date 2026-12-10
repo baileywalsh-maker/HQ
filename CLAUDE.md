@@ -23,7 +23,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   device's fresh copy from undoing a tick/delete made elsewhere. Copies carry `rep`.
 - Tab badges: Today = overdue tasks, Journal = waiting reviews; they vanish at 0. Waiting reviews have ✕ delete; deleted ones are
   remembered in `S.jskip` (`'Daily-YYYY-MM-DD'`) so `autoJournal` doesn't remake them.
-- Task pool rows: tap the name to edit (name, priority, area); ✕ deletes. Area pill hidden under 600px.
+- Tasks: tap the name in Today, Plan tomorrow or Task pool → `editRow` (name, priority, area, day, time, Move to pool, Delete). `UI.editPool` = task being edited.
+  Area pill hidden in pool under 600px.
 - Sync: every save() marks DIRTY and syncs ~2s later (6s while typing in a textarea). pollRemote() checks HQ-sync every 5s while visible
   (ETag → 304 is free), plus on focus/online; full merge only when the file sha changed. Screen redraws wait while a filled box is focused.
   Commits are labelled "phone sync" / "computer sync".

@@ -76,7 +76,8 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
 .rpi{color:var(--faint);font-size:12px}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
-.item.pedit{flex-wrap:wrap;gap:8px}.item.pedit input{flex:1 1 100%;min-width:0}.item.pedit select{flex:1 1 120px;width:auto}
+.item.pedit{flex-wrap:wrap;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:12px;padding:12px!important;box-shadow:none!important}.item.pedit>input{flex:1 1 100%;min-width:0}
+.ef{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}.ef span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}.ef select,.ef input{width:100%;min-width:0}
 .ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
 @media(max-width:600px){.ppill{display:none}}
 .tact{font-size:12px;color:var(--mute);padding:4px 8px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;flex:none}.tact:hover{color:var(--ink);border-color:var(--faint)}.tact.del:hover{color:var(--seal);border-color:var(--seal)}
@@ -86,7 +87,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .btn.sm{min-height:32px;padding:0 11px;font-size:13px}
 .ghost{color:var(--mute);font-size:13px;padding:6px 8px;border-radius:8px;min-height:32px}
 .ghost:hover{color:var(--ink);background:var(--panel2)}
-input[type=text],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
 textarea{resize:vertical;min-height:76px;line-height:1.5}
 .add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.add input{flex:1 1 200px}.add select{flex:0 1 130px}
 .ring{position:relative;width:128px;height:128px;flex:none}
@@ -171,7 +172,7 @@ input[type=range]{width:100%;accent-color:var(--seal)}
 .nav .ni{display:none}
 /* ---------- phone (iPhone) ---------- */
 @media(max-width:700px){
-  input[type=text],input[type=password],input[type=file],input[type=number],input[type=date],input[type=search],input:not([type]),select,textarea,.hm .hts,.numin input{font-size:16px!important}  /* stops iOS zooming in on tap */
+  input[type=text],input[type=password],input[type=file],input[type=number],input[type=date],input[type=time],input[type=search],input:not([type]),select,textarea,.hm .hts,.numin input{font-size:16px!important}  /* stops iOS zooming in on tap */
   .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
   .topin{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;overflow:visible;
@@ -239,7 +240,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v15';
+const HQ_VERSION='hq-v16';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -404,7 +405,7 @@ function vToday(){
     <form class="add" data-form="task"><input type="text" name="t" placeholder="Add a task for today" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add</button></form>
    </div>
    <div class="card c6"><header><h2>Plan tomorrow</h2><span class="sub">${nice(TMRW)}</span></header>
-    <div class="list">${tm.length?tm.map(x=>`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${pill(x.area)}${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
+    <div class="list">${tm.length?tm.map(x=>UI.editPool===x.id?editRow(x):`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${x.time?` <span class="sub">${esc(x.time)}</span>`:''}</button>${pill(x.area)}${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
     <form class="add" data-form="tmrw"><input type="text" name="t" placeholder="Add a task for tomorrow" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><button class="btn pri">Add</button></form></div>
    <div class="card c6"><header><h2>Task pool</h2><span class="sub">${pool.length} waiting</span></header>
     <div class="list">${pool.filter(x=>!fromJot(x)).map(poolRow).join('')||'<div class="empty">Pool is empty.</div>'}</div>
@@ -417,11 +418,19 @@ function vToday(){
   </div>`;
 }
 const poolRow=x=>{const m=S.ms.find(y=>y.id===x.ms);
-      if(UI.editPool===x.id)return `<div class="item pedit"><input type="text" value="${esc(x.title)}" data-ch="ptitle" data-id="${x.id}" aria-label="Task name"><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select><select data-ch="parea" data-id="${x.id}"><option value="">No area</option>${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select><button class="btn sm" data-act="pedit" data-id="${x.id}">Done</button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`;
+      if(UI.editPool===x.id)return editRow(x);
       return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
+/* tap a task's name anywhere (Today, Plan tomorrow, Task pool) to edit it */
+function editRow(x){return `<div class="item pedit">
+  <input type="text" value="${esc(x.title)}" data-ch="ptitle" data-id="${x.id}" aria-label="Task name">
+  <label class="ef"><span>Priority</span><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select></label>
+  <label class="ef"><span>Area</span><select data-ch="parea" data-id="${x.id}"><option value="">None</option>${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select></label>
+  <label class="ef"><span>Day</span><input type="date" value="${esc(x.date||'')}" data-ch="pdate" data-id="${x.id}"></label>
+  <label class="ef"><span>Time</span><input type="time" value="${esc(x.time||'')}" data-ch="ptime" data-id="${x.id}"></label>
+  <div class="row" style="gap:8px;flex:1 1 100%;justify-content:flex-end">${x.date?`<button class="btn sm" data-act="topool" data-id="${x.id}">Move to pool</button>`:''}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕ Delete</button><button class="btn sm pri" data-act="pedit" data-id="${x.id}">Done</button></div></div>`}
 const fromJot=x=>!!x.jot&&!String(x.jot).startsWith('hq');
 const jotMark=x=>x.jot?`<span class="jk" title="Linked with Jot">${esc(fromJot(x)?(x.jotKind||'Jot'):'↔ Jot')}</span>`:'';
-function taskRow(x){const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><span class="t">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${m?`<div class="sub">${esc(m.name)}</div>`:''}</span>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
+function taskRow(x){if(UI.editPool===x.id)return editRow(x);const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
 
 function vHabits(){
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+UI.calOff);
@@ -830,6 +839,7 @@ document.addEventListener('click',e=>{
   else if(a==='finish'){finish(document.getElementById('why')?.value||'')}
   else if(a==='unreview'){const L=S.log[TODAY];if(L){L.reviewed=false;L.missed=[];L.late=false}commit()}
   else if(a==='task'&&T){T.done=!T.done;commit(T.done?'Done. Milestones updated.':'')}
+  else if(a==='topool'&&T){T.date='';T.time='';UI.editPool=null;commit('Moved to the pool')}
   else if(a==='pedit'){UI.editPool=UI.editPool===id?null:id;render();if(UI.editPool){const i=document.querySelector('.pedit input');if(i)i.focus()}}
   else if(a==='pick'&&T){T.date=TMRW;commit('Picked for tomorrow')}
   else if(a==='unpick'&&T){T.date='';commit()}
@@ -889,7 +899,7 @@ document.addEventListener('change',e=>{
   if(el.id==='restore'&&el.files[0]){el.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.habits)throw 0;S=d;migrate();recalc();save();render();toast('Restored')}catch(x){toast('That file is not an HQ backup')}});return}
   if(el.dataset.nf&&UI.openN){const x=S.lib.find(n=>n.id===UI.openN);x[el.dataset.nf]=el.value;save();openN(UI.openN);return}
   if(!c)return;
-  if(c==='ptitle'||c==='pprio'||c==='parea'){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){const v=el.value.trim();if(c==='ptitle'){if(v)t.title=v}else t[c==='pprio'?'prio':'area']=v;commit()}}
+  if(['ptitle','pprio','parea','pdate','ptime'].includes(c)){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){const v=el.value.trim();if(c==='ptitle'){if(v)t.title=v}else t[{pprio:'prio',parea:'area',pdate:'date',ptime:'time'}[c]]=v;commit()}}
   if(c==='htime'){S.habits.find(x=>x.id===el.dataset.id).time=el.value;commit()}
   if(c==='mscur'||c==='mstgt'){const m=S.ms.find(x=>x.id===el.dataset.id);m[c==='mscur'?'cur':'target']=el.value===''?null:+el.value;commit()}
 });
