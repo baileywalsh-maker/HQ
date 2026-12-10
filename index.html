@@ -76,7 +76,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
 .rpi{color:var(--faint);font-size:12px}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
-.item.pedit{flex-wrap:wrap;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:12px;padding:12px!important;box-shadow:none!important}.item.pedit>input{flex:1 1 100%;min-width:0}
+.item.pedit{flex-wrap:wrap;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:12px;padding:12px!important;box-shadow:none!important}.item.pedit>input,.item.pedit>textarea{flex:1 1 100%;min-width:0}
 .ef{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}.ef span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}.ef select,.ef input{width:100%;min-width:0}
 .ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
 @media(max-width:600px){.ppill{display:none}}
@@ -89,6 +89,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .ghost:hover{color:var(--ink);background:var(--panel2)}
 input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:42px;width:100%}
 textarea{resize:vertical;min-height:76px;line-height:1.5}
+textarea.grow{resize:none;overflow:hidden;min-height:0;line-height:1.45;display:block;width:100%;word-break:break-word}
 .add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.add input{flex:1 1 200px}.add select{flex:0 1 130px}
 .ring{position:relative;width:128px;height:128px;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -240,7 +241,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v17';
+const HQ_VERSION='hq-v18';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -422,7 +423,7 @@ const poolRow=x=>{const m=S.ms.find(y=>y.id===x.ms);
       return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
 /* tap a task's name anywhere (Today, Plan tomorrow, Task pool) to edit it */
 function editRow(x){return `<div class="item pedit">
-  <input type="text" value="${esc(x.title)}" data-ch="ptitle" data-id="${x.id}" aria-label="Task name">
+  <textarea rows="1" class="grow one" data-ch="ptitle" data-id="${x.id}" aria-label="Task name">${esc(x.title)}</textarea>
   <label class="ef"><span>Priority</span><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select></label>
   <label class="ef"><span>Area</span><select data-ch="parea" data-id="${x.id}"><option value="">None</option>${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select></label>
   <label class="ef"><span>Day</span><input type="date" value="${esc(x.date||'')}" data-ch="pdate" data-id="${x.id}"></label>
@@ -529,8 +530,8 @@ function openJ(id){
     <textarea data-jf="__carryNote" placeholder="What helped or got in the way?" style="margin-top:8px">${esc(j.carryNote||'')}</textarea></div>`:''}
    ${isOld?'<div class="note">This entry\'s written text comes across when the full Notion import runs. Rating and status are already here.</div>':''}
    ${TPL[j.type].map(([k,h,q])=>`<div class="sec"><h3>${esc(h)}</h3>${q?`<div class="q">${esc(q)}</div>`:''}
-    ${k==='board'?boardFor(j):k==='body'?['sleep','training','food','energy'].map(x=>`<div class="row" style="margin-bottom:6px"><span class="sub" style="width:70px;flex:none;text-transform:capitalize">${x}</span><input type="text" data-jf="${x}" value="${esc(b[x]||'')}"></div>`).join(''):
-     k==='three'?[...Array(nThree[j.type])].map((_,i)=>`<div class="row" style="margin-bottom:6px"><span class="sub" style="width:18px">${i+1}.</span><input type="text" data-jf="three" data-i="${i}" value="${esc((b.three||[])[i]||'')}"></div>`).join(''):
+    ${k==='board'?boardFor(j):k==='body'?['sleep','training','food','energy'].map(x=>`<div class="row" style="margin-bottom:6px"><span class="sub" style="width:70px;flex:none;text-transform:capitalize">${x}</span><textarea rows="1" class="grow" data-jf="${x}">${esc(b[x]||'')}</textarea></div>`).join(''):
+     k==='three'?[...Array(nThree[j.type])].map((_,i)=>`<div class="row" style="margin-bottom:6px"><span class="sub" style="width:18px">${i+1}.</span><textarea rows="1" class="grow one" data-jf="three" data-i="${i}">${esc((b.three||[])[i]||'')}</textarea></div>`).join(''):
      k==='rwhy'?`<div class="row" style="gap:14px;margin-bottom:8px"><input type="range" min="1" max="10" step="0.1" value="${j.rating??7}" data-jr="${j.id}"><b class="big" id="rv" style="width:60px;text-align:right">${j.rating??'–'}</b></div>${ta('rwhy')}`:ta(k)}</div>`).join('')}
    <button class="btn ${j.done?'':'pri'}" data-act="jdone" data-id="${j.id}" style="margin-top:22px;width:100%">${j.done?'Mark as not done':'Done, file it'}</button></div></div>`;
   UI.openJ=id;
@@ -554,10 +555,10 @@ function showTop(){const t=UI.stack[UI.stack.length-1];if(!t){document.getElemen
   if(t.k==='note')openN(t.id,1);else if(t.k==='page')openPage(t.id);else openTable(t.id)}
 function openN(id,keep){
   const x=S.lib.find(n=>n.id===id);if(!x)return;UI.openN=id;if(!keep)UI.stack=[{k:'note',id}];
-  const f=(k,l,ph)=>`<div class="sec"><h3>${l}</h3><input type="text" data-nf="${k}" value="${esc(x[k]||'')}" placeholder="${esc(ph||'')}"></div>`;
+  const f=(k,l,ph)=>`<div class="sec"><h3>${l}</h3><textarea rows="1" class="grow" data-nf="${k}" placeholder="${esc(ph||'')}">${esc(x[k]||'')}</textarea></div>`;
   document.getElementById('modal').innerHTML=`<div class="ov" data-act="closeJ"><div class="drawer" data-stop="1">
    <div class="row between"><div class="row">${pill(x.area)}${x.source?`<span class="pill">${esc(x.source)}</span>`:''}${x.type?`<span class="pill">${esc(x.type)}</span>`:''}</div><button class="btn sm" data-act="closeJ">Close</button></div>
-   <input type="text" data-nf="note" value="${esc(x.note)}" style="font:700 28px 'Inter Tight',system-ui,sans-serif;background:none;border:0;padding:8px 0;margin-top:6px">
+   <textarea rows="1" class="grow one" data-nf="note" style="font:700 28px/1.2 'Inter Tight',system-ui,sans-serif;background:none;border:0;padding:8px 0;margin-top:6px">${esc(x.note)}</textarea>
    <div class="row" style="gap:8px;flex-wrap:wrap"><select data-nf="area" style="width:auto">${AREAS.map(a=>`<option ${a===x.area?'selected':''}>${a}</option>`).join('')}</select>
     <select data-nf="status" style="width:auto">${['Inbox','Draft','Reviewed'].map(a=>`<option ${a===x.status?'selected':''}>${a}</option>`).join('')}</select>
     <select data-nf="source" style="width:auto"><option value="">Source</option>${['Book','Video','Article','Course','Conversation','Own thinking'].map(a=>`<option ${a===x.source?'selected':''}>${a}</option>`).join('')}</select></div>
@@ -855,7 +856,7 @@ document.addEventListener('click',e=>{
   else if(a==='unreview'){const L=S.log[TODAY];if(L){L.reviewed=false;L.missed=[];L.late=false}commit()}
   else if(a==='task'&&T){T.done=!T.done;commit(T.done?'Done. Milestones updated.':'')}
   else if(a==='topool'&&T){T.date='';T.time='';UI.editPool=null;commit('Moved to the pool')}
-  else if(a==='pedit'){UI.editPool=UI.editPool===id?null:id;render();if(UI.editPool){const i=document.querySelector('.pedit input');if(i)i.focus()}}
+  else if(a==='pedit'){UI.editPool=UI.editPool===id?null:id;render();if(UI.editPool){const i=document.querySelector('.pedit textarea,.pedit input');if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}}}
   else if(a==='pick'&&T){T.date=TMRW;commit('Picked for tomorrow')}
   else if(a==='unpick'&&T){T.date='';commit()}
   else if(a==='totmrw'&&T){T.date=TMRW;commit('Moved to tomorrow')}
@@ -900,8 +901,15 @@ document.addEventListener('click',e=>{
   else if(a==='lapp'&&LB){LB.applied=!LB.applied;if(LB.applied)LB.status='Reviewed';commit();if(UI.openN)openN(UI.openN)}
 });
 function finish(why){const t=liveToday(),L=S.log[TODAY]||(S.log[TODAY]={done:[]});L.missed=t.dh.filter(h=>!t.done.includes(h.id)).map(h=>h.id);L.why=why;L.reviewed=true;L.reviewedOn=TODAY;L.late=false;UI.why=false;commit('Day closed: '+pct(score(TODAY)))}
+/* boxes that wrap and grow to fit their text */
+const fitBox=el=>{el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+const fitAll=root=>(root||document).querySelectorAll('textarea.grow').forEach(fitBox);
+new MutationObserver(ms=>{if(ms.some(m=>m.addedNodes.length))fitAll()}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('resize',()=>fitAll());
+/* one-line fields (names, titles, "three"): Enter finishes instead of adding a new line */
+document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&!e.shiftKey&&el.matches&&el.matches('textarea.grow.one')){e.preventDefault();el.blur()}});
 document.addEventListener('input',e=>{
-  const el=e.target;
+  const el=e.target;if(el.matches&&el.matches('textarea.grow'))fitBox(el);
   if(el.id==='libq'){UI.libQ=el.value;const pos=el.selectionStart;render();const n=document.getElementById('libq');n.focus();n.setSelectionRange(pos,pos);return}
   if(el.dataset.jr){const j=S.journal.find(x=>x.id===el.dataset.jr);j.rating=+el.value;document.getElementById('rv').textContent=j.rating;save();return}
   if(el.dataset.nf&&UI.openN){const x=S.lib.find(n=>n.id===UI.openN);x[el.dataset.nf]=el.value;save();return}

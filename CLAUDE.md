@@ -31,6 +31,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - render() wraps renderNow(): keeps the focused box (cursor position + unsaved text) and half-typed Add-box text across every redraw.
   Background redraws (safeRender) wait while any box is focused and only happen when data actually changed. Add forms clear their own boxes.
   Sync: save() always marks DIRTY; syncNow sets BASE to exactly what it uploaded (`sent`), so taps made mid-upload are sent next time, never lost.
+- Wrapping boxes: `textarea.grow` (auto-height via fitBox + MutationObserver) for review Body + three, Library note fields/title, task editor name.
+  `.grow.one` = one-line field: Enter finishes (blur) instead of new line.
 - Phone (≤700px): bottom tab bar with icons (safe-area aware), all inputs 16px (no iOS zoom), priority shown as a coloured row edge,
   habit management as one card per habit, add forms = text box on top + choices/button below. Desktop styles untouched.
 - Reviews have one id on every device (`j-<Type>-<date>`). With sync on, autoJournal waits for the first sync (JREADY, 20s fallback).
