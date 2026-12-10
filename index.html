@@ -240,7 +240,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v16';
+const HQ_VERSION='hq-v17';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -290,7 +290,7 @@ function genRepeats(){
 migrate();
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 var DIRTY=false,SYNCING=false,SYNC_HOOK=null;
-const save=()=>{saveLocal();if(SYNCING)return;DIRTY=true;if(SYNC_HOOK){const a=document.activeElement,typing=a&&a.tagName==='TEXTAREA';SYNC_HOOK(typing?6000:2000)}};
+const save=()=>{saveLocal();DIRTY=true;if(SYNC_HOOK){const a=document.activeElement,typing=a&&a.tagName==='TEXTAREA';SYNC_HOOK(typing?6000:2000)}};
 
 /* ---------- Auto-create reviews: daily 18:00, weekly Sunday 18:00, monthly last day 18:00 ---------- */
 const REVIEW_HOUR=18;
@@ -655,7 +655,7 @@ function mergeAll(b,l,r){const o={...r,...l},js=JSON.stringify;
   o.dream=b&&js(l.dream)===js(b.dream)?r.dream:l.dream;o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
   if(!ls.get(SY.TK))return;if(syncState.busy){syncState.again=true;return}syncState.busy=true;syncState.again=false;syncState.msg='Syncing…';if(!quiet)render();
-  const wasDirty=DIRTY;DIRTY=false;SYNCING=true;
+  const wasDirty=DIRTY;DIRTY=false;SYNCING=true;const before=JSON.stringify(S);
   try{
     if(!syncState.checked||!quiet){const chk=await fetch(`https://api.github.com/repos/${SY.owner}/${SY.repo}`,{headers:hdr(),cache:'no-store'});
     if(chk.status===401)throw new Error('the token was not accepted. Check you copied all of it.');
@@ -669,24 +669,25 @@ async function syncNow(quiet){
         if(!base){ls.set('hq_pre_sync_backup',JSON.stringify(S));next=R}   /* first connect: take the synced copy, keep a local backup */
         else next=mergeAll(base,S,R)}
       else next=S;
-      S=next;migrate();recalc();save();
-      if(rem&&JSON.stringify(JSON.parse(rem.text).data)===JSON.stringify(S)){ls.set(SY.BASE,JSON.stringify(S));ls.set('hq_sync_sha',rem.sha);break}
-      const text=JSON.stringify({__hqSync:1,updatedAt:new Date().toISOString(),updatedBy:DEVICE,data:S});
+      S=next;migrate();recalc();saveLocal();
+      const sent=JSON.stringify(S);   /* exactly what goes up — becomes the new 'agreed' copy, so later taps aren't mistaken as already saved */
+      if(rem&&JSON.stringify(JSON.parse(rem.text).data)===sent){ls.set(SY.BASE,sent);ls.set('hq_sync_sha',rem.sha);break}
+      const text=JSON.stringify({__hqSync:1,updatedAt:new Date().toISOString(),updatedBy:DEVICE,data:JSON.parse(sent)});
       const res=await ghPut(SY.file,text,rem&&rem.sha);if(res==='conflict')continue;
-      ls.set(SY.BASE,JSON.stringify(S));ls.set('hq_sync_sha',res);break}
+      ls.set(SY.BASE,sent);ls.set('hq_sync_sha',res);if(JSON.stringify(S)!==sent)DIRTY=true;break}
     syncState.etag='';
     await syncPages();
     syncState.msg='';syncState.last=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   }catch(e){if(wasDirty)DIRTY=true;syncState.checked=false;syncState.msg='Sync failed: '+e.message;if(!quiet)toast('Sync failed: '+e.message)}
   SYNCING=false;syncState.busy=false;
   if(!JREADY){JREADY=true;if(autoJournal())save()}
-  safeRender();
+  if(JSON.stringify(S)!==before||!quiet)safeRender();
   if(S.jot&&S.jot.on)setTimeout(()=>jotSync(),300);
   if(syncState.again||DIRTY)syncSoon(1500);
 }
 /* don't redraw under the cursor while typing; redraw when the box loses focus */
-function safeRender(){if(UI.openJ||UI.openN)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value&&a.type!=='range'){UI.pendingRender=true;return}render()}
-document.addEventListener('focusout',()=>setTimeout(()=>{if(UI.pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){UI.pendingRender=false;if(!UI.openJ&&!UI.openN)render()}}},50));
+function safeRender(){if(UI.openJ||UI.openN||UI.openD)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='range'&&a.type!=='checkbox'){UI.pendingRender=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(UI.pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){UI.pendingRender=false;if(!UI.openJ&&!UI.openN&&!UI.openD)render()}}},50));
 /* quick check every 15s: has the other device saved anything? (a 'not changed' answer is cheap and doesn't count against GitHub limits) */
 
 /* ---------- Jot to-dos <-> HQ task pool (two-way) ----------
@@ -819,7 +820,21 @@ async function pushTest(){const base=await pushUrl();const r=await fetch(base+'t
 async function pushRefresh(){if(!ls.get(PUSH.ON))return;try{const base=await pushUrl();const r=await fetch(base+'sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),reminders:reviewTimes()})});if(r.status===404)await pushOn()}catch(e){}}
 
 /* ---------- Router ---------- */
+/* every redraw keeps: which box has the cursor (and where in the text), and anything half-typed in boxes that aren't saved yet */
+function fieldKey(e){if(!e||!e.closest)return null;if(e.id)return '#'+e.id;
+  if(e.dataset&&e.dataset.ch)return `[data-ch="${e.dataset.ch}"][data-id="${e.dataset.id||''}"]`;
+  const f=e.closest('form[data-form]');if(f&&e.name)return `form[data-form="${f.dataset.form}"] [name="${e.name}"]`;return null}
 function render(){
+  const main=document.querySelector('main');
+  const a=document.activeElement,ak=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)?fieldKey(a):null;
+  let sel=null;try{sel=ak&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null}catch(e){}
+  const drafts=[];if(main)main.querySelectorAll('form[data-form] input[type=text],form[data-form] textarea,textarea[id],input[type=text][id]').forEach(e=>{if(e.value)drafts.push([fieldKey(e),e.value])});
+  const av=ak&&a.type!=='checkbox'?a.value:null;
+  renderNow();
+  drafts.forEach(([k,v])=>{const e=k&&document.querySelector(k);if(e&&!e.value)e.value=v});
+  if(ak){const e=document.querySelector(ak);if(e){if(av!=null&&e.tagName!=='SELECT'&&e.value!==av)e.value=av;e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(sel[0],sel[1])}catch(x){}}}
+}
+function renderNow(){
   const r=(location.hash||'#hq').slice(1),route=ROUTES.some(x=>x[0]===r)?r:'hq';
   const badge={journal:S.journal.filter(j=>!j.done).length,today:S.tasks.filter(x=>!x.done&&x.date&&x.date<TODAY).length};
   const tip={journal:' waiting',today:' overdue'};
@@ -912,12 +927,13 @@ document.addEventListener('submit',e=>{
   if(k==='habit')S.habits.push({id:uid(),name:v('t'),area:v('a'),days:DOW.slice(),time:v('tm'),active:1});
   if(k==='ms')S.ms.push({id:uid(),name:v('t'),goal:f.dataset.g,measure:v('m'),cur:v('m')==='Number'?0:null,target:v('m')==='Number'?100:null,complete:0,gate:'Open',order:9,deadline:v('d')});
   if(k==='lib')S.lib.unshift({id:uid(),note:v('t'),area:v('a'),source:'',type:'',applied:false,fav:false,status:'Inbox',take:v('k'),added:TODAY,desc:'',link:'',body:''});
+  f.querySelectorAll('input[type=text],textarea').forEach(e=>e.value='');
   commit('Added');
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.openJ||UI.openN||UI.openD)){document.getElementById('modal').innerHTML='';UI.openJ=null;UI.openN=null;UI.openD=null;render()}});
 window.addEventListener('hashchange',()=>{UI.why=false;UI.openJ=null;UI.openN=null;UI.openD=null;document.getElementById('modal').innerHTML='';render();scrollTo(0,0)});
 const tick=()=>{const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' · '+nice(ymd(d))};
-tick();setInterval(()=>{tick();if(ymd(new Date())!==TODAY)location.reload();if(autoJournal()){save();if(!UI.openJ&&!UI.openN)render()}},30000);
+tick();setInterval(()=>{tick();if(ymd(new Date())!==TODAY)location.reload();if(autoJournal()){save();safeRender()}},30000);
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 recalc();save();render();
 syncNow(true);pushRefresh();
