@@ -75,7 +75,14 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp .item .prio{display:none}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
-.rpi{color:var(--faint);font-size:12px}.picks{display:flex;gap:6px;flex:none}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
+.rpi{color:var(--faint);font-size:12px}
+.ptitle{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.ptitle .tt{display:block}
+.meta{display:flex;align-items:center;gap:12px;font-size:12px;line-height:1.2;color:var(--faint);min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+.mi{display:inline-flex;align-items:center;gap:5px;flex:none}.mi svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.85}
+.mi .md{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.mi.mm{flex:0 1 auto;min-width:0}.mi .mt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mi.od{color:var(--seal);font-weight:600}
+.item.done .meta{opacity:.6}.picks{display:flex;gap:6px;flex:none}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
 .item.pedit{flex-wrap:wrap;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:12px;padding:12px!important;box-shadow:none!important}.item.pedit>input,.item.pedit>textarea{flex:1 1 100%;min-width:0}
 .ef{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}.ef span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}.ef select,.ef input{width:100%;min-width:0}
 .ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
@@ -242,7 +249,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v19';
+const HQ_VERSION='hq-v20';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -407,21 +414,28 @@ function vToday(){
     <form class="add" data-form="task"><input type="text" name="t" placeholder="Add a task for today" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add</button></form>
    </div>
    <div class="card c6"><header><h2>Plan tomorrow</h2><span class="sub">${nice(TMRW)}</span></header>
-    <div class="list">${tm.length?tm.map(x=>UI.editPool===x.id?editRow(x):`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${x.time?` <span class="sub">${esc(x.time)}</span>`:''}</button>${pill(x.area)}${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
+    <div class="list">${tm.length?tm.map(x=>UI.editPool===x.id?editRow(x):`<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit"><span class="tt">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${metaLine(x)}</button>${x.rep?'':`<button class="ghost" data-act="unpick" data-id="${x.id}">Back to pool</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task">✕</button></div>`).join(''):'<div class="empty">Nothing picked yet. Add one below or pick from the task pool.</div>'}</div>
     <form class="add" data-form="tmrw"><input type="text" name="t" placeholder="Add a task for tomorrow" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><button class="btn pri">Add</button></form></div>
    <div class="card c6"><header><h2>Task pool</h2><span class="sub">${pool.length} waiting</span></header>
     <div class="list">${pool.filter(x=>!fromJot(x)).map(poolRow).join('')||'<div class="empty">Pool is empty.</div>'}</div>
     ${S.jot&&S.jot.on?`<div class="pgh" style="--c:var(--GROWTH);margin:22px 0 4px">✎ From Jot <span>${pool.filter(fromJot).length}</span></div><div class="list">${pool.filter(fromJot).map(poolRow).join('')||'<div class="empty">No open Jot to-dos.</div>'}</div>${JOT.msg?`<div class="note" style="color:var(--seal)">Jot link: ${esc(JOT.msg)}</div>`:''}`:''}
     <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form>
     <div class="pgh" style="--c:var(--mute);margin:22px 0 4px">↻ Repeating <span>${(S.repeats||[]).length}</span></div>
-    <div class="list">${(S.repeats||[]).map(r=>`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t">${esc(r.title)}<div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span>${pill(r.area)}<button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
+    <div class="list">${(S.repeats||[]).map(r=>`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t">${esc(r.title)}${metaLine({area:r.area})}<div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span><button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
     <form class="add" data-form="rep"><input type="text" name="t" placeholder="Add a repeating task" required><select name="d"><option value="all">Every day</option><option value="wk">Weekdays</option><option value="we">Weekends</option>${DAYS7.map(d=>`<option>${d}</option>`).join('')}</select><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form></div>
    <details class="card c12"><summary style="cursor:pointer;font-weight:600">Done recently (${recent.length})</summary><div class="list" style="margin-top:8px">${recent.map(x=>`<div class="item done"><span class="sub" style="width:88px;flex:none">${nice(x.date)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}</div>`).join('')}</div></details>
   </div>`;
 }
-const poolRow=x=>{const m=S.ms.find(y=>y.id===x.ms);
+/* one quiet line under a task: area · milestone · time · overdue date (full goal → milestone on hover) */
+function metaLine(x,o){o=o||{};const m=S.ms.find(y=>y.id===x.ms),g=m&&S.goals.find(z=>z.id===m.goal),b=[];
+  if(x.area)b.push(`<span class="mi"><i class="md" style="--c:var(--${x.area})"></i>${esc(x.area[0]+x.area.slice(1).toLowerCase())}</span>`);
+  if(m)b.push(`<span class="mi mm" title="${esc((g?'Goal: '+g.name+' → ':'')+'Milestone: '+m.name)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14.5V2M4 2.5h8l-2 3 2 3H4"/></svg><span class="mt">${esc(m.name)}</span></span>`);
+  if(x.time)b.push(`<span class="mi"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.2l2 1.3"/></svg>${esc(x.time)}</span>`);
+  if(o.overdue&&x.date&&x.date<TODAY&&!x.done)b.push(`<span class="mi od">${nice(x.date)}</span>`);
+  return b.length?`<span class="meta">${b.join('')}</span>`:''}
+const poolRow=x=>{
       if(UI.editPool===x.id)return editRow(x);
-      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><span class="picks"><button class="btn sm" data-act="picktoday" data-id="${x.id}" title="Do it today">Today</button><button class="btn sm" data-act="pick" data-id="${x.id}" title="Pick for tomorrow">Tomorrow</button></span><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
+      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit"><span class="tt">${esc(x.title)} ${jotMark(x)}</span>${metaLine(x)}</button><span class="picks"><button class="btn sm" data-act="picktoday" data-id="${x.id}" title="Do it today">Today</button><button class="btn sm" data-act="pick" data-id="${x.id}" title="Pick for tomorrow">Tomorrow</button></span><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
 /* tap a task's name anywhere (Today, Plan tomorrow, Task pool) to edit it */
 function editRow(x){return `<div class="item pedit">
   <textarea rows="1" class="grow one" data-ch="ptitle" data-id="${x.id}" aria-label="Task name">${esc(x.title)}</textarea>
@@ -432,7 +446,7 @@ function editRow(x){return `<div class="item pedit">
   <div class="row" style="gap:8px;flex:1 1 100%;justify-content:flex-end">${x.date?`<button class="btn sm" data-act="topool" data-id="${x.id}">Move to pool</button>`:''}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕ Delete</button><button class="btn sm pri" data-act="pedit" data-id="${x.id}">Done</button></div></div>`}
 const fromJot=x=>!!x.jot&&!String(x.jot).startsWith('hq');
 const jotMark=x=>x.jot?`<span class="jk" title="Linked with Jot">${esc(fromJot(x)?(x.jotKind||'Jot'):'↔ Jot')}</span>`:'';
-function taskRow(x){if(UI.editPool===x.id)return editRow(x);const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button>${x.time?`<span class="sub">${esc(x.time)}</span>`:''}${pill(x.area)}${x.date<TODAY&&!x.done?`<span class="sub" style="color:var(--seal)">${nice(x.date)}</span>`:''}${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
+function taskRow(x){if(UI.editPool===x.id)return editRow(x);const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit"><span class="tt">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${metaLine(x,{overdue:1})}</button>${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
 
 function vHabits(){
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+UI.calOff);

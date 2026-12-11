@@ -24,7 +24,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Tab badges: Today = overdue tasks, Journal = waiting reviews; they vanish at 0. Waiting reviews have ✕ delete; deleted ones are
   remembered in `S.jskip` (`'Daily-YYYY-MM-DD'`) so `autoJournal` doesn't remake them.
 - Tasks: tap the name in Today, Plan tomorrow or Task pool → `editRow` (name, priority, area, day, time, Move to pool, Delete). `UI.editPool` = task being edited.
-  Area pill hidden in pool under 600px. Pool rows have Today + Tomorrow buttons (`picktoday` / `pick`); on phone they sit on their own row.
+  Task rows (Today, Plan tomorrow, pool, repeating) show `metaLine()` under the name: area dot · ⚑ milestone (hover = goal → milestone) · time · overdue date.
+  Pool rows have Today + Tomorrow buttons (`picktoday` / `pick`); on phone they sit on their own row.
 - Sync: every save() marks DIRTY and syncs ~2s later (6s while typing in a textarea). pollRemote() checks HQ-sync every 5s while visible
   (ETag → 304 is free), plus on focus/online; full merge only when the file sha changed. Screen redraws wait while a filled box is focused.
   Commits are labelled "phone sync" / "computer sync".
