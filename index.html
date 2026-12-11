@@ -75,7 +75,7 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .pgrp .item .prio{display:none}
 .pgrp{border-left:3px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px;color:var(--ink)}
 .pgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}.pgh span{opacity:.6;margin-left:4px}
-.rpi{color:var(--faint);font-size:12px}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
+.rpi{color:var(--faint);font-size:12px}.picks{display:flex;gap:6px;flex:none}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
 .item.pedit{flex-wrap:wrap;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:12px;padding:12px!important;box-shadow:none!important}.item.pedit>input,.item.pedit>textarea{flex:1 1 100%;min-width:0}
 .ef{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}.ef span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}.ef select,.ef input{width:100%;min-width:0}
 .ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
@@ -197,6 +197,7 @@ input[type=range]{width:100%;accent-color:var(--seal)}
   .pgrp .item{box-shadow:none;padding-left:4px}
   .item{gap:10px}
   .item.rep .pill,.item.rep>.pill{display:none}
+  .item:has(.picks){flex-wrap:wrap;row-gap:8px}.item:has(.picks) .ptitle{flex:1 1 100%}.picks{flex:1 1 0}.picks .btn{flex:1 1 0}
   .days{flex-wrap:nowrap;gap:3px}
   .days button{flex:1 1 0;width:auto;min-width:0;height:30px;font-size:10.5px;padding:0}
   /* add forms: text box on its own line, choices + button underneath */
@@ -241,7 +242,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v18';
+const HQ_VERSION='hq-v19';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -420,7 +421,7 @@ function vToday(){
 }
 const poolRow=x=>{const m=S.ms.find(y=>y.id===x.ms);
       if(UI.editPool===x.id)return editRow(x);
-      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><button class="btn sm" data-act="pick" data-id="${x.id}">Pick<span class="lg"> for tomorrow</span></button><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
+      return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit">${esc(x.title)} ${jotMark(x)}${m?`<div class="sub">${esc(m.name)}</div>`:''}</button><span class="ppill">${pill(x.area)}</span><span class="picks"><button class="btn sm" data-act="picktoday" data-id="${x.id}" title="Do it today">Today</button><button class="btn sm" data-act="pick" data-id="${x.id}" title="Pick for tomorrow">Tomorrow</button></span><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
 /* tap a task's name anywhere (Today, Plan tomorrow, Task pool) to edit it */
 function editRow(x){return `<div class="item pedit">
   <textarea rows="1" class="grow one" data-ch="ptitle" data-id="${x.id}" aria-label="Task name">${esc(x.title)}</textarea>
@@ -858,6 +859,7 @@ document.addEventListener('click',e=>{
   else if(a==='topool'&&T){T.date='';T.time='';UI.editPool=null;commit('Moved to the pool')}
   else if(a==='pedit'){UI.editPool=UI.editPool===id?null:id;render();if(UI.editPool){const i=document.querySelector('.pedit textarea,.pedit input');if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}}}
   else if(a==='pick'&&T){T.date=TMRW;commit('Picked for tomorrow')}
+  else if(a==='picktoday'&&T){T.date=TODAY;commit('Added to today')}
   else if(a==='unpick'&&T){T.date='';commit()}
   else if(a==='totmrw'&&T){T.date=TMRW;commit('Moved to tomorrow')}
   else if(a==='tdel'&&T){if(confirm('Delete "'+T.title+'"?')){S.tasks=S.tasks.filter(x=>x.id!==T.id);commit('Task deleted')}}
