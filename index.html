@@ -112,6 +112,31 @@ textarea.grow{resize:none;overflow:hidden;min-height:0;line-height:1.45;display:
 .cal .d b{font:600 13px "Inter Tight",system-ui,sans-serif;color:var(--ink)}
 .cal .d.today{outline:2px solid var(--seal)}
 .cal .d.pad{visibility:hidden}
+/* missed habits card */
+.colstack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mstats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;margin:2px 0 16px}
+.mstats>div{background:var(--panel2);border-radius:12px;padding:10px 14px;min-width:0}.mstats b{display:block;font:700 22px/1.15 'Inter Tight',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstats b small{font-size:13px;color:var(--faint);font-weight:600}.mstats span{font-size:12px;color:var(--faint)}
+.mstats>div:last-child b{font-size:16px;line-height:1.75}
+.mrows{display:flex;flex-direction:column}
+.mrow{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) 34px;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mn{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}.mn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn .md{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.mstrip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;align-items:center}
+.mstrip>*{display:block;height:14px;border-radius:3px;padding:0;border:0;min-width:0}
+.ms-x{background:var(--seal)}.ms-o{background:color-mix(in srgb,var(--ok) 30%,var(--panel2))}.ms-n{background:var(--panel2);opacity:.5}.ms-f{background:transparent;box-shadow:inset 0 0 0 1px var(--line);opacity:.5}
+.mstrip button{cursor:pointer}.mstrip button:hover{outline:2px solid var(--ink);outline-offset:1px}
+.mc{font:700 14px 'Inter Tight',system-ui,sans-serif;color:var(--seal);text-align:right}
+.mfoot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mh{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:8px}
+.wbars{display:grid;grid-template-columns:repeat(7,20px);gap:6px;height:64px;align-items:end;margin-bottom:6px}
+.wb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.wb i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--seal) 45%,var(--panel2));min-height:0}.wb.wtop i{background:var(--seal)}.wb.wtop span{color:var(--seal);font-weight:700}
+.wb span{font-size:10.5px;color:var(--faint)}
+.mwhy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.wy{display:flex;gap:10px;text-align:left;padding:8px 10px;border-radius:10px;background:var(--panel2);font:inherit;color:inherit;cursor:pointer;min-width:0}.wy:hover{background:color-mix(in srgb,var(--ink) 6%,var(--panel2))}
+.wd{font-size:12px;color:var(--faint);white-space:nowrap;flex:none;padding-top:1px}.wt{font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:11.5px;color:var(--faint)}.mkey span{display:inline-flex;align-items:center;gap:5px}.mkey i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .cal button.d{font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}.cal button.d:hover{border-color:var(--faint)!important}
 .cal .d span{display:flex;justify-content:space-between;align-items:center;gap:2px}
 .late{font-style:normal;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,transparent);padding:1px 4px;border-radius:4px}
@@ -213,6 +238,9 @@ input[type=range]{width:100%;accent-color:var(--seal)}
   .add .btn{flex:1 0 auto}
   /* habit calendar */
   .cal{gap:4px}.cal .d{padding:4px 5px;font-size:11px;border-radius:8px}.cal .d b{font-size:10.5px;font-weight:600}
+  .mrow{grid-template-columns:minmax(0,1fr) 30px;gap:6px 10px}.mrow .mstrip{grid-column:1/-1;grid-row:2}.mstrip>*{height:12px}
+  .mstats{grid-template-columns:1fr 1fr}.mstats>div:last-child{grid-column:1/-1}
+  .mfoot{grid-template-columns:1fr}
   .cal .late{font-size:0;width:7px;height:7px;padding:0;border-radius:50%;background:var(--warn)}.cal .d em{font-size:9.5px}
   /* habit management: one card per habit */
   .hm thead{display:none}
@@ -249,7 +277,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v20';
+const HQ_VERSION='hq-v21';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -448,6 +476,33 @@ const fromJot=x=>!!x.jot&&!String(x.jot).startsWith('hq');
 const jotMark=x=>x.jot?`<span class="jk" title="Linked with Jot">${esc(fromJot(x)?(x.jotKind||'Jot'):'↔ Jot')}</span>`:'';
 function taskRow(x){if(UI.editPool===x.id)return editRow(x);const m=S.ms.find(y=>y.id===x.ms);return `<div class="item ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-act="task" data-id="${x.id}" aria-label="Tick ${esc(x.title)}"></button><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit"><span class="tt">${esc(x.title)} ${jotMark(x)}${x.rep?' <span class="rpi" title="Repeating">↻</span>':''}</span>${metaLine(x,{overdue:1})}</button>${x.done?'':`<button class="tact" data-act="totmrw" data-id="${x.id}" title="Move to tomorrow">→ Tmrw</button>`}<button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`}
 
+/* ---------- Missed habits: tally for the month on screen (reviewed days only) ---------- */
+function missCard(ds,mon){
+  const days=ds.filter(d=>d<=TODAY&&S.log[d]&&S.log[d].reviewed),HN=Object.fromEntries(S.habits.map(h=>[h.id,h]));
+  const tally={},wk=[0,0,0,0,0,0,0];let total=0,clean=0;
+  days.forEach(d=>{const m=(S.log[d].missed||[]).filter(id=>HN[id]);if(!m.length)clean++;
+    m.forEach(id=>{(tally[id]=tally[id]||[]).push(d);total++;wk[(parse(d).getDay()+6)%7]++})});
+  const rows=Object.entries(tally).sort((a,b)=>b[1].length-a[1].length||HN[a[0]].name.localeCompare(HN[b[0]].name));
+  const wmax=Math.max(1,...wk),WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],worst=wk.indexOf(Math.max(...wk));
+  const notes=days.filter(d=>(S.log[d].missed||[]).length&&S.log[d].why).slice(-3).reverse();
+  const strip=id=>ds.map(d=>{const L=S.log[d],h=HN[id],isDue=h&&h.days.includes(DOW[parse(d).getDay()]);
+    const st=d>TODAY||!L||!L.reviewed?'f':(L.missed||[]).includes(id)?'x':isDue?'o':'n';
+    return st==='f'||st==='n'?`<i class="ms-${st}"></i>`:`<button class="ms-${st}" data-act="dayopen" data-d="${d}" title="${nice(d)} · ${st==='x'?'missed':'done'}" aria-label="${esc(h.name)} ${nice(d)} ${st==='x'?'missed':'done'}"></button>`}).join('');
+  return `<div class="card misscard"><header><h2>Missed habits</h2><span class="sub">${mon} · ${days.length} reviewed day${days.length===1?'':'s'}</span></header>
+   ${!days.length?'<div class="empty">No reviewed days yet this month. Misses show up here once you review a day.</div>':`
+   <div class="mstats">
+    <div><b>${total}</b><span>missed</span></div>
+    <div><b>${clean}<small>/${days.length}</small></b><span>clean days</span></div>
+    <div><b>${rows.length?esc(HN[rows[0][0]].name):'–'}</b><span>${rows.length?'most missed · ×'+rows[0][1].length:'most missed'}</span></div>
+   </div>
+   ${rows.length?`<div class="mrows">${rows.map(([id,dd])=>`<div class="mrow"><span class="mn"><i class="md" style="--c:var(--${HN[id].area})"></i><span>${esc(HN[id].name)}</span></span><span class="mstrip" style="--n:${ds.length}">${strip(id)}</span><b class="mc">×${dd.length}</b></div>`).join('')}</div>
+   <div class="mfoot">
+    <div class="mweek"><span class="mh">By weekday</span><div class="wbars">${wk.map((v,i)=>`<div class="wb ${v&&i===worst?'wtop':''}" title="${WD[i]}: ${v} missed"><i style="height:${v?Math.max(12,v/wmax*100):0}%"></i><span>${WD[i][0]}</span></div>`).join('')}</div>${Math.max(...wk)?`<span class="sub" style="font-size:12px">Toughest: ${WD[worst]}</span>`:''}</div>
+    ${notes.length?`<div class="mwhy"><span class="mh">Your reasons</span>${notes.map(d=>`<button class="wy" data-act="dayopen" data-d="${d}"><span class="wd">${nice(d)}</span><span class="wt">${esc(S.log[d].why)}</span></button>`).join('')}</div>`:''}
+   </div>
+   <div class="mkey"><span><i class="ms-x"></i>missed</span><span><i class="ms-o"></i>done</span><span><i class="ms-n"></i>not due</span><span>Tap a square to open that day</span></div>`
+   :'<div class="empty" style="padding:14px 0">Clean month so far — nothing missed on reviewed days.</div>'}`}
+  </div>`}
 function vHabits(){
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+UI.calOff);
   const y=base.getFullYear(),mo=base.getMonth(),n=new Date(y,mo+1,0).getDate(),lead=(base.getDay()+6)%7;
@@ -458,12 +513,13 @@ function vHabits(){
   const last30=[...Array(30)].map((_,i)=>addD(TODAY,-1-i)).filter(d=>S.log[d]&&S.log[d].reviewed);
   return `<div class="row between" style="flex-wrap:wrap;gap:10px;margin-bottom:16px"><h1>Habits</h1></div>
   <div class="grid">
-   <div class="card c7"><header><div class="row"><button class="ghost" data-act="cal" data-d="-1" aria-label="Previous month">‹</button><h2>${MON[mo]} ${y}</h2><button class="ghost" data-act="cal" data-d="1" aria-label="Next month">›</button></div><span class="sub">daily score</span></header>
+   <div class="c7 colstack"><div class="card"><header><div class="row"><button class="ghost" data-act="cal" data-d="-1" aria-label="Previous month">‹</button><h2>${MON[mo]} ${y}</h2><button class="ghost" data-act="cal" data-d="1" aria-label="Next month">›</button></div><span class="sub">daily score</span></header>
     <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<div class="h">${d}</div>`).join('')}${'<div class="d pad"></div>'.repeat(lead)}
     ${ds.map(d=>{const L=S.log[d]||{},s=d===TODAY&&!L.reviewed?null:score(d),past=d<=TODAY,unrev=d<TODAY&&!L.reviewed&&due(d).length>0;
       const inner=`<span>${parse(d).getDate()}${L.reviewed&&L.late?'<i class="late" title="Reviewed late">late</i>':''}</span><b>${s==null?(unrev?'<em>Review</em>':''):pct(s)}</b>`,st=s!=null?`background:color-mix(in srgb,${col(s)} 28%,var(--panel2));border-color:transparent`:'';
       return past?`<button class="d ${d===TODAY?'today':''} ${unrev?'unrev':''}" style="${st}" data-act="dayopen" data-d="${d}" aria-label="Review ${nice(d)}">${inner}</button>`:`<div class="d" style="${st}">${inner}</div>`}).join('')}</div>
     <div class="note">Tap a day to check or review it. Days reviewed after the day itself show <i class="late">late</i>.</div></div>
+    ${missCard(ds,MON[mo])}</div>
    <div class="card c5"><header><h2>This month</h2></header>
     <div class="kpis"><div class="kpi"><b>${perfect}</b><span>perfect days</span></div><div class="kpi"><b>${sc.length?pct(avg):'–'}</b><span>average score</span></div><div class="kpi"><b>${streak()}</b><span>current streak</span></div></div>
     <h3 style="margin:18px 0 8px">Hit rate, last 30 days</h3>
