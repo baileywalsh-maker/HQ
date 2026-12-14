@@ -277,7 +277,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v21';
+const HQ_VERSION='hq-v22';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -354,7 +354,16 @@ function notify(t){try{if('Notification' in window&&Notification.permission==='g
 autoJournal();save();
 
 /* ---------- Logic ---------- */
-const due=ds=>S.habits.filter(h=>h.active&&h.days.includes(DOW[parse(ds).getDay()]));
+/* hq-v22: the Gym habit follows COACH's weekly plan (coach-plan.json in HQ-sync, written by COACH).
+   In a week COACH has a plan for, Gym is due only on planned days (and any day you trained);
+   a planned day you chose to skip in COACH isn't due. Other weeks use the habit's own days. */
+const monOf=ds=>addD(ds,-((parse(ds).getDay()+6)%7));
+function gymHabit(){const n=((S.coach&&S.coach.habit)||'Gym').toLowerCase();return S.habits.find(h=>h.active&&String(h.name||'').trim().toLowerCase()===n)||S.habits.find(h=>h.active&&/\bgym\b/i.test(h.name||''))}
+function coachDue(h,ds){const C=S.coach;if(!C||!C.weeks)return null;const g=gymHabit();if(!g||g.id!==h.id)return null;
+  const w=C.weeks[monOf(ds)];if(!w||!w.days||!Object.keys(w.days).length)return null;
+  if((C.done||[]).includes(ds))return true;if((w.skip||[]).includes(ds))return false;return Object.prototype.hasOwnProperty.call(w.days,ds)}
+const hDue=(h,ds)=>{const c=coachDue(h,ds);return c===null?h.days.includes(DOW[parse(ds).getDay()]):c};
+const due=ds=>S.habits.filter(h=>h.active&&hDue(h,ds));
 function score(ds){
   const L=S.log[ds],dh=due(ds);if(!L||!dh.length)return null;
   const ids=new Set(dh.map(h=>h.id));
@@ -485,7 +494,7 @@ function missCard(ds,mon){
   const rows=Object.entries(tally).sort((a,b)=>b[1].length-a[1].length||HN[a[0]].name.localeCompare(HN[b[0]].name));
   const wmax=Math.max(1,...wk),WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],worst=wk.indexOf(Math.max(...wk));
   const notes=days.filter(d=>(S.log[d].missed||[]).length&&S.log[d].why).slice(-3).reverse();
-  const strip=id=>ds.map(d=>{const L=S.log[d],h=HN[id],isDue=h&&h.days.includes(DOW[parse(d).getDay()]);
+  const strip=id=>ds.map(d=>{const L=S.log[d],h=HN[id],isDue=h&&hDue(h,d);
     const st=d>TODAY||!L||!L.reviewed?'f':(L.missed||[]).includes(id)?'x':isDue?'o':'n';
     return st==='f'||st==='n'?`<i class="ms-${st}"></i>`:`<button class="ms-${st}" data-act="dayopen" data-d="${d}" title="${nice(d)} · ${st==='x'?'missed':'done'}" aria-label="${esc(h.name)} ${nice(d)} ${st==='x'?'missed':'done'}"></button>`}).join('');
   return `<div class="card misscard"><header><h2>Missed habits</h2><span class="sub">${mon} · ${days.length} reviewed day${days.length===1?'':'s'}</span></header>
@@ -523,7 +532,7 @@ function vHabits(){
    <div class="card c5"><header><h2>This month</h2></header>
     <div class="kpis"><div class="kpi"><b>${perfect}</b><span>perfect days</span></div><div class="kpi"><b>${sc.length?pct(avg):'–'}</b><span>average score</span></div><div class="kpi"><b>${streak()}</b><span>current streak</span></div></div>
     <h3 style="margin:18px 0 8px">Hit rate, last 30 days</h3>
-    <div class="list">${S.habits.filter(h=>h.active).map(h=>{const dd=last30.filter(d=>h.days.includes(DOW[parse(d).getDay()]));const miss=dd.filter(d=>S.log[d].missed.includes(h.id)).length;const r=dd.length?(dd.length-miss)/dd.length:null;
+    <div class="list">${S.habits.filter(h=>h.active).map(h=>{const dd=last30.filter(d=>hDue(h,d));const miss=dd.filter(d=>S.log[d].missed.includes(h.id)).length;const r=dd.length?(dd.length-miss)/dd.length:null;
      return `<div class="item" style="min-height:38px;padding:6px 2px"><span class="ad" style="--c:var(--${h.area})"></span><span class="t" style="font-size:14px">${esc(h.name)}</span><div class="bar" style="width:90px;--c:${r===1?'var(--ok)':'var(--warn)'}"><i style="width:${(r||0)*100}%"></i></div><span class="sub" style="width:40px;text-align:right">${r==null?'–':pct(r)}</span></div>`}).join('')}</div></div>
    <div class="card c12"><header><h2>Habit management</h2><span class="sub">today's list and every score update from here, automatically</span></header>
     <div class="scroll"><table class="hm"><thead><tr><th>Habit</th><th>Area</th><th>Days</th><th>Time</th><th>Active</th></tr></thead><tbody>
@@ -653,6 +662,9 @@ function vSettings(){
     ${S.jot&&S.jot.on?`${JOT.msg?`<div class="note" style="color:var(--seal);font-size:13px;margin-bottom:8px">${esc(JOT.msg)}</div>`:''}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="jotNow">Check Jot now</button><button class="btn" data-act="jotOff">Unlink</button></div>`:
      `<button class="btn pri" data-act="jotOn" ${on?'':'disabled'}>Link Jot to-dos</button>${on?'':'<div class="note">Turn on Sync above first.</div>'}`}
     <div class="note">Needs your HQ token to also open jot-sync: on GitHub go to Settings → Developer settings → Fine-grained tokens → your HQ token → Edit → Repository access → add <b>jot-sync</b> (Contents: Read and write). Same token, nothing to paste again.</div></div>
+   <div class="card c12 ${CP.msg?'due':''}"><header><h2>COACH gym plan</h2><span class="sub">${S.coach&&S.coach.at?(CP.msg?'Needs attention':'Linked'+(CP.last?' · checked '+CP.last:'')):'Waiting for COACH'}</span></header>
+    <p class="sub" style="margin-top:0">Plan your gym days in COACH each week and your <b>Gym</b> habit here follows: due only on planned days, ticked when you train. Weeks with no plan use the habit's normal days.</p>
+    ${CP.msg?`<div class="note" style="color:var(--seal);font-size:13px">${esc(CP.msg)}</div>`:''}${(()=>{const C=S.coach,w=C&&C.weeks&&C.weeks[monOf(TODAY)];const d=w?Object.keys(w.days).sort():[];return d.length?`<div class="note">This week: ${d.map(x=>DOW[parse(x).getDay()]+(w.days[x]?' '+w.days[x]:'')).join(' · ')}</div>`:''})()}</div>
    <div class="card c6"><header><h2>Back up</h2></header><p class="sub" style="margin-top:0">Everything in HQ lives on this device. Save a backup file now and then, and before moving phones.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="bk">Save backup file</button><button class="btn" data-act="bkcopy">Copy backup text</button></div></div>
    <div class="card c6"><header><h2>Restore</h2></header><p class="sub" style="margin-top:0">Pick a backup file. It replaces what's on this device, so save a backup first.</p>
@@ -755,6 +767,7 @@ async function syncNow(quiet){
   if(!JREADY){JREADY=true;if(autoJournal())save()}
   if(JSON.stringify(S)!==before||!quiet)safeRender();
   if(S.jot&&S.jot.on)setTimeout(()=>jotSync(),300);
+  setTimeout(()=>coachPlanSync(true),600);
   if(syncState.again||DIRTY)syncSoon(1500);
 }
 /* don't redraw under the cursor while typing; redraw when the box loses focus */
@@ -821,9 +834,27 @@ async function jotSync(force){
   }catch(e){JOT.msg=e.message}
   JOT.busy=false;
 }
+const CP={etag:'',msg:'',last:'',busy:false};
+async function coachPlanSync(force){
+  if(!ls.get(SY.TK)||CP.busy)return;CP.busy=true;
+  try{const h=hdr({Accept:'application/vnd.github.raw+json'});if(CP.etag&&!force)h['If-None-Match']=CP.etag;
+    const r=await fetch(api('coach-plan.json')+(h['If-None-Match']?'':'?t='+Date.now()),{headers:h,cache:'no-store'});
+    if(r.status===304){CP.busy=false;return}
+    if(r.status===404){CP.msg='';CP.busy=false;return}
+    if(!r.ok)throw new Error('GitHub said '+r.status);
+    CP.etag=r.headers.get('ETag')||'';const P=JSON.parse(await r.text());
+    const next={habit:P.habit||'Gym',weeks:P.weeks||{},done:P.done||[],at:P.at||''};let ch=JSON.stringify(next)!==JSON.stringify(S.coach||null);
+    if(ch)S.coach=next;
+    const g=gymHabit();if(g){next.done.forEach(d=>{if(d>TODAY)return;const L=S.log[d]||(S.log[d]={done:[],missed:[],why:'',reviewed:false});L.done=L.done||[];L.missed=L.missed||[];
+      if(!L.done.includes(g.id)){L.done.push(g.id);ch=true}if(L.missed.includes(g.id)){L.missed=L.missed.filter(x=>x!==g.id);ch=true}})}
+    if(ch){save();safeRender()}
+    CP.msg=g?'':'No habit called Gym yet';CP.last=new Date().toTimeString().slice(0,5);
+  }catch(e){CP.msg=e.message}
+  CP.busy=false}
 async function pollRemote(){
   if(!ls.get(SY.TK)||syncState.busy||document.visibilityState!=='visible')return;
   if(S.jot&&S.jot.on&&!JOT.busy)jotSync();
+  if(!CP.busy)coachPlanSync();
   if(DIRTY){syncNow(true);return}
   try{const h=hdr();if(syncState.etag)h['If-None-Match']=syncState.etag;
     const r=await fetch(api(SY.file),{headers:h,cache:'no-store'});

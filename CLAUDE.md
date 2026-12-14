@@ -18,6 +18,10 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Goal chain (`recalc`): milestone at 100% → cleared; a Blocked milestone opens once every lower-Order milestone
   in its goal is cleared; goal at 100% → Achieved (with date). Manually reopening a milestone sets `hold`.
 - Habit score = habits done ÷ habits due that day, worked out from the Habits list (no typed-in counts).
+- **COACH gym plan (hq-v22):** COACH writes `coach-plan.json` into HQ-sync (`{habit:'Gym', weeks:{<Mon>:{days:{date:time}, skip:[]}}, done:[dates trained]}`).
+  `coachPlanSync()` reads it on open and every poll (ETag, cheap) into `S.coach`. `hDue(h,ds)`: the habit named Gym (or with "gym" in its name) is due
+  only on planned days (and days trained) in a week COACH planned; skipped days aren't due; other weeks use its own days. Days trained get Gym ticked
+  (added to `done`, removed from `missed`). Settings card "COACH gym plan" shows status and this week's plan.
 - Repeating tasks (`S.repeats`, shown under the ↻ Repeating heading in the Task pool card): `genRepeats()` makes that day's copy for today and tomorrow
   with id `r-<repeatId>-<date>` (same on every device) and logs the date in `made` so a deleted copy never comes back. `mergeAll` stops a stale
   device's fresh copy from undoing a tick/delete made elsewhere. Copies carry `rep`.
