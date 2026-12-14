@@ -277,7 +277,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v22';
+const HQ_VERSION='hq-v23';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -843,7 +843,9 @@ async function coachPlanSync(force){
     if(r.status===404){CP.msg='';CP.busy=false;return}
     if(!r.ok)throw new Error('GitHub said '+r.status);
     CP.etag=r.headers.get('ETag')||'';const P=JSON.parse(await r.text());
-    const next={habit:P.habit||'Gym',weeks:P.weeks||{},done:P.done||[],at:P.at||''};let ch=JSON.stringify(next)!==JSON.stringify(S.coach||null);
+    /* hq-v23: COACH only sends the last 5 weeks. Older weeks stay as they were here, so a past day's habit score never flips back. */
+    const old=S.coach||{},weeks={...(old.weeks||{}),...(P.weeks||{})},done=[...new Set([...(old.done||[]),...(P.done||[])])].sort();
+    const next={habit:P.habit||'Gym',weeks,done,at:P.at||''};let ch=JSON.stringify(next)!==JSON.stringify(S.coach||null);
     if(ch)S.coach=next;
     const g=gymHabit();if(g){next.done.forEach(d=>{if(d>TODAY)return;const L=S.log[d]||(S.log[d]={done:[],missed:[],why:'',reviewed:false});L.done=L.done||[];L.missed=L.missed||[];
       if(!L.done.includes(g.id)){L.done.push(g.id);ch=true}if(L.missed.includes(g.id)){L.missed=L.missed.filter(x=>x!==g.id);ch=true}})}
