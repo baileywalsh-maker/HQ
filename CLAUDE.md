@@ -30,6 +30,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Tasks: tap the name in Today, Plan tomorrow or Task pool → `editRow` (name, priority, area, day, time, Move to pool, Delete). `UI.editPool` = task being edited.
   Task rows (Today, Plan tomorrow, pool, repeating) show `metaLine()` under the name: area dot · ⚑ milestone (hover = goal → milestone) · time · overdue date.
   Pool rows have Today + Tomorrow buttons (`picktoday` / `pick`); on phone they sit on their own row.
+- Tasks card has a Day / Week / Month switch (`UI.tview`, `UI.tOff`, `UI.selDay`; `planView()`): grid of days with task chips (phone: counts only),
+  faint ↻ ghosts for future repeating copies (`repeatGhosts`), tapping a day lists its tasks below with an add box for that date (`taskd` form).
+  Day view shows an "N planned ahead · next: …" line so future tasks are never hidden.
 - Sync: every save() marks DIRTY and syncs ~2s later (6s while typing in a textarea). pollRemote() checks HQ-sync every 5s while visible
   (ETag → 304 is free), plus on focus/online; full merge only when the file sha changed. Screen redraws wait while a filled box is focused.
   Commits are labelled "phone sync" / "computer sync".
