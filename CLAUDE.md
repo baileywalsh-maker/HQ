@@ -30,6 +30,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Tasks: tap the name in Today, Plan tomorrow or Task pool → `editRow` (name, priority, area, day, time, Move to pool, Delete). `UI.editPool` = task being edited.
   Task rows (Today, Plan tomorrow, pool, repeating) show `metaLine()` under the name: area dot · ⚑ milestone (hover = goal → milestone) · time · overdue date.
   Pool rows have Today + Tomorrow buttons (`picktoday` / `pick`); on phone they sit on their own row.
+- Edit anything: tap the name of a habit, repeating task, goal or milestone → `edPanel(kind,obj)` (UI.ed={k,id}); fields save on change via
+  data-ch="ed" data-k data-f. Delete from the panel (goal delete removes its milestones and unlinks tasks). Repeat edits also update upcoming copies.
+  Goals page has a "New goal" form. Every new thing added must get an edit path the same way.
 - Tasks card has a Day / Week / Month switch (`UI.tview`, `UI.tOff`, `UI.selDay`; `planView()`): grid of days with task chips (phone: counts only),
   faint ↻ ghosts for future repeating copies (`repeatGhosts`), tapping a day lists its tasks below with an add box for that date (`taskd` form).
   Day view shows an "N planned ahead · next: …" line so future tasks are never hidden.

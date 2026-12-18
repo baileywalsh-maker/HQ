@@ -105,6 +105,10 @@ main{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 80px}
 .mi.od{color:var(--seal);font-weight:600}
 .item.done .meta{opacity:.6}.picks{display:flex;gap:6px;flex:none}.jk{font-size:10.5px;font-weight:600;color:var(--GROWTH);background:color-mix(in srgb,var(--GROWTH) 15%,transparent);padding:1px 6px;border-radius:5px;white-space:nowrap;vertical-align:1px}.item.rep .t{font-weight:500}
 .item.pedit{flex-wrap:wrap;gap:8px;background:var(--bg);border:1px solid var(--line)!important;border-radius:12px;padding:12px!important;box-shadow:none!important}.item.pedit>input,.item.pedit>textarea{flex:1 1 100%;min-width:0}
+.edp{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin:6px 0;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.edp>textarea{flex:1 1 100%}.ef.wide{flex:1 1 100%}
+.edname{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:text}.edname:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
+.edtr td{padding:0!important}
 .ef{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}.ef span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}.ef select,.ef input{width:100%;min-width:0}
 .ptitle{text-align:left;color:inherit;font:inherit;cursor:text;border-radius:6px}.ptitle:hover{text-decoration:underline dotted var(--faint);text-underline-offset:4px}
 @media(max-width:600px){.ppill{display:none}}
@@ -271,6 +275,7 @@ input[type=range]{width:100%;accent-color:var(--seal)}
   .hm,.hm tbody{display:block}
   .hm tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
   .hm td{display:block;padding:0;border:0}
+  .hm tr.edtr{display:block;padding:6px 0}
   .hm .hn{min-width:0}
   .hm td:nth-child(3){grid-column:1/-1}
   .hm td:nth-child(5){justify-self:end}
@@ -301,7 +306,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v24';
+const HQ_VERSION='hq-v25';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -505,7 +510,7 @@ function vToday(){
     ${S.jot&&S.jot.on?`<div class="pgh" style="--c:var(--GROWTH);margin:22px 0 4px">✎ From Jot <span>${pool.filter(fromJot).length}</span></div><div class="list">${pool.filter(fromJot).map(poolRow).join('')||'<div class="empty">No open Jot to-dos.</div>'}</div>${JOT.msg?`<div class="note" style="color:var(--seal)">Jot link: ${esc(JOT.msg)}</div>`:''}`:''}
     <form class="add" data-form="pool"><input type="text" name="t" placeholder="Add to the pool" required><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form>
     <div class="pgh" style="--c:var(--mute);margin:22px 0 4px">↻ Repeating <span>${(S.repeats||[]).length}</span></div>
-    <div class="list">${(S.repeats||[]).map(r=>`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t">${esc(r.title)}${metaLine({area:r.area})}<div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span><button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
+    <div class="list">${(S.repeats||[]).map(r=>edOn('rep',r.id)?edPanel('rep',r):`<div class="item rep"><span class="prio p-${esc(r.prio)}">${esc(r.prio)}</span><span class="t"><button class="ptitle edname" data-act="ed" data-k="rep" data-id="${r.id}" title="Tap to edit"><span class="tt">${esc(r.title)}</span>${metaLine({area:r.area,time:r.time})}</button><div class="days" style="--c:var(--${r.area||'LIFE'});margin-top:6px">${DAYS7.map(d=>`<button class="${(r.days||[]).includes(d)?'on':''}" data-act="rday" data-id="${r.id}" data-d="${d}">${d}</button>`).join('')}</div></span><button class="tact del" data-act="rdel" data-id="${r.id}" title="Delete repeating task" aria-label="Delete ${esc(r.title)}">✕</button></div>`).join('')||'<div class="empty">No repeating tasks.</div>'}</div>
     <form class="add" data-form="rep"><input type="text" name="t" placeholder="Add a repeating task" required><select name="d"><option value="all">Every day</option><option value="wk">Weekdays</option><option value="we">Weekends</option>${DAYS7.map(d=>`<option>${d}</option>`).join('')}</select><select name="p">${PRI.map(p=>`<option ${p==='Medium'?'selected':''}>${p}</option>`).join('')}</select><select name="a"><option value="">Area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Add</button></form></div>
    <details class="card c12"><summary style="cursor:pointer;font-weight:600">Done recently (${recent.length})</summary><div class="list" style="margin-top:8px">${recent.map(x=>`<div class="item done"><span class="sub" style="width:88px;flex:none">${nice(x.date)}</span><span class="t">${esc(x.title)}</span>${pill(x.area)}</div>`).join('')}</div></details>
   </div>`;
@@ -521,6 +526,22 @@ const poolRow=x=>{
       if(UI.editPool===x.id)return editRow(x);
       return `<div class="item"><span class="prio p-${esc(x.prio)}">${esc(x.prio)}</span><button class="t ptitle" data-act="pedit" data-id="${x.id}" title="Tap to edit"><span class="tt">${esc(x.title)} ${jotMark(x)}</span>${metaLine(x)}</button><span class="picks"><button class="btn sm" data-act="picktoday" data-id="${x.id}" title="Do it today">Today</button><button class="btn sm" data-act="pick" data-id="${x.id}" title="Pick for tomorrow">Tomorrow</button></span><button class="tact del" data-act="tdel" data-id="${x.id}" title="Delete task" aria-label="Delete ${esc(x.title)}">✕</button></div>`};
 /* tap a task's name anywhere (Today, Plan tomorrow, Task pool) to edit it */
+/* ---------- edit anything you add: habits, repeating tasks, goals, milestones ---------- */
+const EDK={habit:()=>S.habits,rep:()=>S.repeats||(S.repeats=[]),goal:()=>S.goals,ms:()=>S.ms};
+const edOn=(k,id)=>UI.ed&&UI.ed.k===k&&UI.ed.id===id;
+function edField(k,o,f,label,type,opts){const a=`data-ch="ed" data-k="${k}" data-id="${o.id}" data-f="${f}"`,val=o[f]==null?'':o[f];
+  const inner=type==='select'?`<select ${a}>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select>`
+   :type==='area'?`<select ${a}><option value="">None</option>${AREAS.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('')}</select>`
+   :type==='long'?`<textarea rows="1" class="grow" ${a}>${esc(val)}</textarea>`
+   :type==='name'?`<textarea rows="1" class="grow one" ${a} aria-label="${label}">${esc(val)}</textarea>`
+   :`<input type="${type}" value="${esc(val)}" ${a}>`;
+  return type==='name'?inner:`<label class="ef ${type==='long'?'wide':''}"><span>${label}</span>${inner}</label>`}
+function edPanel(k,o){const F=(...x)=>edField(k,o,...x);let body='',del='';
+  if(k==='habit'){body=F('name','Name','name')+F('area','Area','area')+F('time','Time of day','select',['Morning','Midday','Evening','Night','Anytime'].map(x=>[x,x]));del='Delete habit'}
+  if(k==='rep'){body=F('title','Name','name')+F('prio','Priority','select',PRI.map(x=>[x,x]))+F('area','Area','area')+F('time','Time','time');del='Stop repeating'}
+  if(k==='goal'){body=F('name','Name','name')+F('area','Area','area')+F('status','Status','select',[['Active','Active'],['Achieved','Achieved']])+F('why','Why it matters','long');del='Delete goal'}
+  if(k==='ms'){body=F('name','Name','name')+F('measure','Driven by','select',[['Task','Tasks'],['Number','A number']])+F('deadline','Deadline','date')+F('order','Order','number')+(o.measure==='Number'?F('target','Target','number'):'');del='Delete milestone'}
+  return `<div class="edp">${body}<div class="row" style="gap:8px;flex:1 1 100%;justify-content:flex-end"><button class="tact del" data-act="eddel" data-k="${k}" data-id="${o.id}">✕ ${del}</button><button class="btn sm pri" data-act="ed" data-k="${k}" data-id="${o.id}">Done</button></div></div>`}
 function editRow(x){return `<div class="item pedit">
   <textarea rows="1" class="grow one" data-ch="ptitle" data-id="${x.id}" aria-label="Task name">${esc(x.title)}</textarea>
   <label class="ef"><span>Priority</span><select data-ch="pprio" data-id="${x.id}">${PRI.map(p=>`<option ${p===x.prio?'selected':''}>${p}</option>`).join('')}</select></label>
@@ -583,7 +604,7 @@ function vHabits(){
      return `<div class="item" style="min-height:38px;padding:6px 2px"><span class="ad" style="--c:var(--${h.area})"></span><span class="t" style="font-size:14px">${esc(h.name)}</span><div class="bar" style="width:90px;--c:${r===1?'var(--ok)':'var(--warn)'}"><i style="width:${(r||0)*100}%"></i></div><span class="sub" style="width:40px;text-align:right">${r==null?'–':pct(r)}</span></div>`}).join('')}</div></div>
    <div class="card c12"><header><h2>Habit management</h2><span class="sub">today's list and every score update from here, automatically</span></header>
     <div class="scroll"><table class="hm"><thead><tr><th>Habit</th><th>Area</th><th>Days</th><th>Time</th><th>Active</th></tr></thead><tbody>
-    ${S.habits.map(h=>`<tr style="${h.active?'':'opacity:.5'}"><td class="hn">${esc(h.name)}</td><td>${pill(h.area)}</td><td><div class="days" style="--c:var(--${h.area})">${DOW.slice(1).concat('Sun').map(d=>`<button class="${h.days.includes(d)?'on':''}" data-act="hday" data-id="${h.id}" data-d="${d}">${d}</button>`).join('')}</div></td>
+    ${S.habits.map(h=>edOn('habit',h.id)?`<tr class="edtr"><td colspan="5">${edPanel('habit',h)}</td></tr>`:`<tr style="${h.active?'':'opacity:.5'}"><td class="hn"><button class="ptitle edname" data-act="ed" data-k="habit" data-id="${h.id}" title="Tap to edit">${esc(h.name)}</button></td><td>${pill(h.area)}</td><td><div class="days" style="--c:var(--${h.area})">${DOW.slice(1).concat('Sun').map(d=>`<button class="${h.days.includes(d)?'on':''}" data-act="hday" data-id="${h.id}" data-d="${d}">${d}</button>`).join('')}</div></td>
      <td><select class="hts" data-ch="htime" data-id="${h.id}">${['Morning','Midday','Evening','Night','Anytime'].map(t=>`<option ${t===h.time?'selected':''}>${t}</option>`).join('')}</select></td>
      <td><button class="sw ${h.active?'on':''}" data-act="hact" data-id="${h.id}" aria-label="Active"></button></td></tr>`).join('')}</tbody></table></div>
     <form class="add" data-form="habit"><input type="text" name="t" placeholder="New habit" required><select name="a">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><select name="tm">${['Morning','Midday','Evening','Night','Anytime'].map(t=>`<option>${t}</option>`).join('')}</select><button class="btn pri">Add habit</button></form></div>
@@ -595,9 +616,9 @@ function vGoals(){
   return `<div class="row between" style="flex-wrap:wrap;gap:10px;margin-bottom:6px"><h1>Goals</h1></div>
   <p class="sub" style="margin:0 0 16px">Goals → Milestones → Tasks. Tick a task, the milestone moves. Fill a milestone, the goal moves.</p>
   <div class="grid">${act.map(g=>{const p=goalProg(g),ms=S.ms.filter(m=>m.goal===g.id),open=ms.filter(m=>!m.complete).sort((a,b)=>(a.order||9)-(b.order||9)),done=ms.filter(m=>m.complete);
-   return `<div class="card c12"><div class="goal" style="--c:var(--${g.area})"><div class="row between" style="flex-wrap:wrap;gap:10px"><div class="row" style="flex-wrap:wrap"><h2 style="font-size:24px">${esc(g.name)}</h2>${pill(g.area)}<span class="pill">${esc(g.status)}</span></div><div class="big">${pct(p)}</div></div>
+   return `<div class="card c12">${edOn('goal',g.id)?edPanel('goal',g):''}<div class="goal" style="--c:var(--${g.area})"><div class="row between" style="flex-wrap:wrap;gap:10px"><div class="row" style="flex-wrap:wrap"><button class="ptitle edname" data-act="ed" data-k="goal" data-id="${g.id}" title="Tap to edit"><h2 style="font-size:24px">${esc(g.name)}</h2></button>${pill(g.area)}<span class="pill">${esc(g.status)}</span></div><div class="big">${pct(p)}</div></div>
     <div class="bar" style="margin:12px 0;height:10px;--c:var(--${g.area})"><i style="width:${p*100}%"></i></div><p class="sub" style="margin:0">${esc(g.why)}</p></div>
-    ${open.map(m=>{const ts=S.tasks.filter(t=>t.ms===m.id),dl=daysLeft(m.deadline);return `<div class="ms"><div><div style="font-weight:600">${esc(m.name)}</div></div><div style="text-align:right;font:700 18px 'Inter Tight',system-ui,sans-serif">${pct(msProg(m))}</div>
+    ${open.map(m=>{const ts=S.tasks.filter(t=>t.ms===m.id),dl=daysLeft(m.deadline);return `${edOn('ms',m.id)?edPanel('ms',m):''}<div class="ms"><div><button class="ptitle edname" data-act="ed" data-k="ms" data-id="${m.id}" title="Tap to edit" style="font-weight:600">${esc(m.name)}</button></div><div style="text-align:right;font:700 18px 'Inter Tight',system-ui,sans-serif">${pct(msProg(m))}</div>
      <div class="bar" style="grid-column:1/-1;--c:var(--${g.area})"><i style="width:${msProg(m)*100}%"></i></div>
      <div class="meta"><span class="pill">${m.measure}-driven</span>${m.gate?`<span class="pill a" style="--c:${m.gate==='Blocked'?'var(--seal)':m.gate==='Open'?'var(--ok)':'var(--warn)'}">${esc(m.gate)}</span>`:''}${m.deadline?`<span class="pill" style="${dl<0?'color:var(--seal)':''}">${nice(m.deadline)} · ${dl<0?Math.abs(dl)+'d over':dl+'d left'}</span>`:''}
       ${m.measure==='Number'?`<span class="numin">Current <input type="number" value="${m.cur??''}" data-ch="mscur" data-id="${m.id}"> of <input type="number" value="${m.target??''}" data-ch="mstgt" data-id="${m.id}"></span>`:`<span class="sub">${ts.filter(t=>t.done).length} of ${ts.length} tasks</span>`}
@@ -605,6 +626,7 @@ function vGoals(){
      ${ts.length?`<div class="list" style="grid-column:1/-1">${ts.map(t=>`<div class="item ${t.done?'done':''}" style="min-height:40px"><button class="chk ${t.done?'on':''}" data-act="task" data-id="${t.id}"></button><span class="t" style="font-size:14px">${esc(t.title)}</span>${t.date?`<span class="sub">${nice(t.date)}</span>`:'<span class="sub">In pool</span>'}</div>`).join('')}</div>`:''}</div>`}).join('')}
     ${done.length?`<div class="sub" style="margin-top:12px">Cleared</div><div class="cleared">${done.map(m=>`<button class="pill a" style="--c:var(--ok)" data-act="mscomp" data-id="${m.id}" title="Click to reopen">✓ ${esc(m.name)}</button>`).join('')}</div>`:''}
     <form class="add" data-form="ms" data-g="${g.id}"><input type="text" name="t" placeholder="New milestone" required><select name="m"><option value="Task">Task-driven</option><option value="Number">Number-driven</option></select><input type="date" name="d" style="flex:0 1 160px"><button class="btn">Add milestone</button></form></div>`}).join('')}
+  <div class="card c12"><header><h2>New goal</h2></header><form class="add" data-form="goal"><input type="text" name="t" placeholder="Goal name" required><select name="a">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add goal</button></form><div class="note">Tap any goal, milestone, habit or repeating task name to edit or delete it.</div></div>
   <div class="card c12"><header><h2>Achieved</h2></header>${ach.length?ach.map(g=>`<div class="item"><span class="chk on"></span><span class="t" style="font-weight:600">${esc(g.name)}</span>${pill(g.area)}<span class="sub">${g.achievedOn?nice(g.achievedOn):''}</span></div>`).join(''):'<div class="empty">Nothing achieved yet. Get funded is next.</div>'}</div></div>`;
 }
 
@@ -1021,6 +1043,15 @@ document.addEventListener('click',e=>{
   else if(a==='hact'&&H){H.active=H.active?0:1;commit()}
   else if(a==='mscomp'&&M){if(M.complete){M.complete=0;M.hold=true;M.gate='Open';commit('Milestone reopened')}else{M.complete=1;M.gate='Cleared';M.doneOn=TODAY;commit('Milestone cleared')}}
   else if(a==='openJ'){openJ(id)}
+  else if(a==='ed'){const k=el.dataset.k;UI.ed=edOn(k,id)?null:{k,id};render();if(UI.ed){const e=document.querySelector('.edp textarea.grow.one');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+  else if(a==='eddel'){const k=el.dataset.k,L=EDK[k](),o=L.find(x=>x.id===id);if(!o)return;
+    const msg={habit:'Delete the habit "'+o.name+'"? Past days keep their scores.',rep:'Stop repeating "'+o.title+'"? Copies already made stay.',goal:'Delete the goal "'+o.name+'" and its milestones? Linked tasks stay, just unlinked.',ms:'Delete the milestone "'+o.name+'"? Linked tasks stay, just unlinked.'}[k];
+    if(!confirm(msg))return;
+    if(k==='habit')S.habits=S.habits.filter(x=>x.id!==id);
+    if(k==='rep')S.repeats=S.repeats.filter(x=>x.id!==id);
+    if(k==='goal'){const ms=S.ms.filter(m=>m.goal===id).map(m=>m.id);S.ms=S.ms.filter(m=>m.goal!==id);S.tasks.forEach(t=>{if(ms.includes(t.ms))t.ms=''});S.goals=S.goals.filter(x=>x.id!==id)}
+    if(k==='ms'){S.ms=S.ms.filter(x=>x.id!==id);S.tasks.forEach(t=>{if(t.ms===id)t.ms=''})}
+    UI.ed=null;commit('Deleted')}
   else if(a==='tview'){UI.tview=el.dataset.v;UI.tOff=0;UI.selDay='';UI.editPool=null;render()}
   else if(a==='toff'){const d=+el.dataset.d;UI.tOff=d===0?0:UI.tOff+d;UI.selDay='';render()}
   else if(a==='selday'){UI.selDay=el.dataset.d;UI.editPool=null;render()}
@@ -1078,6 +1109,13 @@ document.addEventListener('change',e=>{
   if(el.id==='restore'&&el.files[0]){el.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.v||!d.habits)throw 0;S=d;migrate();recalc();save();render();toast('Restored')}catch(x){toast('That file is not an HQ backup')}});return}
   if(el.dataset.nf&&UI.openN){const x=S.lib.find(n=>n.id===UI.openN);x[el.dataset.nf]=el.value;save();openN(UI.openN);return}
   if(!c)return;
+  if(c==='ed'){const k=el.dataset.k,f=el.dataset.f,o=(EDK[k]||(()=>[]))().find(x=>x.id===el.dataset.id);if(!o)return;let v=el.value;
+    if(['name','title'].includes(f)){v=v.trim();if(!v)return}
+    if(['order','target'].includes(f))v=v===''?null:+v;
+    o[f]=v;
+    if(k==='rep'&&['title','prio','area','time'].includes(f))S.tasks.forEach(t=>{if(t.rep===o.id&&!t.done&&t.date>=TODAY)t[f==='title'?'title':f]=v});  /* upcoming copies follow */
+    if(k==='goal'&&f==='status'&&v==='Achieved'&&!o.achievedOn)o.achievedOn=TODAY;
+    commit();return}
   if(['ptitle','pprio','parea','pdate','ptime'].includes(c)){const t=S.tasks.find(x=>x.id===el.dataset.id);if(t){const v=el.value.trim();if(c==='ptitle'){if(v)t.title=v}else t[{pprio:'prio',parea:'area',pdate:'date',ptime:'time'}[c]]=v;commit()}}
   if(c==='htime'){S.habits.find(x=>x.id===el.dataset.id).time=el.value;commit()}
   if(c==='mscur'||c==='mstgt'){const m=S.ms.find(x=>x.id===el.dataset.id);m[c==='mscur'?'cur':'target']=el.value===''?null:+el.value;commit()}
@@ -1090,6 +1128,7 @@ document.addEventListener('submit',e=>{
   if(k==='pool')S.tasks.push({id:uid(),title:v('t'),date:'',time:'',prio:v('p')||'Medium',area:v('a'),effort:'',done:false,ms:'',...(S.jot&&S.jot.on?{toJot:true}:{})});
   if(k==='rep'){const d=v('d');S.repeats=S.repeats||[];S.repeats.push({id:uid(),title:v('t'),days:d==='all'?DAYS7.slice():d==='wk'?DAYS7.slice(0,5):d==='we'?['Sat','Sun']:[d],prio:v('p')||'Medium',area:v('a'),time:'',active:1,made:[]})}
   if(k==='habit')S.habits.push({id:uid(),name:v('t'),area:v('a'),days:DOW.slice(),time:v('tm'),active:1});
+  if(k==='goal')S.goals.push({id:uid(),name:v('t'),area:v('a'),status:'Active',why:'',achievedOn:''});
   if(k==='ms')S.ms.push({id:uid(),name:v('t'),goal:f.dataset.g,measure:v('m'),cur:v('m')==='Number'?0:null,target:v('m')==='Number'?100:null,complete:0,gate:'Open',order:9,deadline:v('d')});
   if(k==='lib')S.lib.unshift({id:uid(),note:v('t'),area:v('a'),source:'',type:'',applied:false,fav:false,status:'Inbox',take:v('k'),added:TODAY,desc:'',link:'',body:''});
   f.querySelectorAll('input[type=text],textarea').forEach(e=>e.value='');
