@@ -58,7 +58,11 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   Jot's own syncMerge treats them as remote edits (checked with Jot's real merge code). Token must include jot-sync.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
-## Review alerts
+## Alerts (reviews + tasks)
+- hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
+  `a-<date>` alert at 9am (TASK_HOUR) listing them. Words go in cache `hq-rem` ('./hq-rem.json'), which sw.js reads on push (kept across updates).
+  Alerts refresh 3s after any save or synced change (PUSH_HOOK → pushSoon) if the task list changed. Done/deleted tasks drop out on the next refresh.
+  Limit: a device only refreshes its own list when HQ runs on it, so a task ticked elsewhere can still buzz a closed device once.
 - Uses **Jot's** reminder helper (https://jot-push.bailey-walsh.workers.dev/, code in the jot repo). Bailey chose sharing it (25 Nov 2026).
   HQ sends review times for the next 40 days with ids like `d-2026-11-30-w-m` (w = weekly too, m = monthly too); HQ's sw.js turns them into words.
   If Jot's helper changes its API, HQ alerts must be checked too. HQ's own helper was removed.

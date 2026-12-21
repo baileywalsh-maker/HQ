@@ -306,7 +306,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v25';
+const HQ_VERSION='hq-v26';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -355,8 +355,8 @@ function genRepeats(){
 }
 migrate();
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-var DIRTY=false,SYNCING=false,SYNC_HOOK=null;
-const save=()=>{saveLocal();DIRTY=true;if(SYNC_HOOK){const a=document.activeElement,typing=a&&a.tagName==='TEXTAREA';SYNC_HOOK(typing?6000:2000)}};
+var DIRTY=false,SYNCING=false,SYNC_HOOK=null,PUSH_HOOK=null;
+const save=()=>{saveLocal();DIRTY=true;if(PUSH_HOOK)PUSH_HOOK();if(SYNC_HOOK){const a=document.activeElement,typing=a&&a.tagName==='TEXTAREA';SYNC_HOOK(typing?6000:2000)}};
 
 /* ---------- Auto-create reviews: daily 18:00, weekly Sunday 18:00, monthly last day 18:00 ---------- */
 const REVIEW_HOUR=18;
@@ -738,7 +738,7 @@ function vSettings(){
     <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn pri" data-act="bk">Save backup file</button><button class="btn" data-act="bkcopy">Copy backup text</button></div></div>
    <div class="card c6"><header><h2>Restore</h2></header><p class="sub" style="margin-top:0">Pick a backup file. It replaces what's on this device, so save a backup first.</p>
     <input type="file" id="restore" accept=".json,application/json"></div>
-   <div class="card c6"><header><h2>Review alerts</h2><span class="sub">${ls.get(PUSH.ON)?'On for this device':'Off'}</span></header><p class="sub" style="margin-top:0">Buzzes this device at 6pm for the daily review, Sunday 6pm for the weekly and 6pm on the last day of the month for the monthly, even when HQ is closed. On iPhone, turn it on from the home-screen app.</p>
+   <div class="card c6"><header><h2>Alerts</h2><span class="sub">${ls.get(PUSH.ON)?'On for this device':'Off'}</span></header><p class="sub" style="margin-top:0">Buzzes this device even when HQ is closed: any task with a time at that time, one 9am alert for dated tasks without a time, and 6pm for the daily review (Sunday weekly, last-day monthly). On iPhone, turn it on from the home-screen app.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">${ls.get(PUSH.ON)?`<button class="btn" data-act="pushTest">Send a test alert</button><button class="btn" data-act="pushOff">Turn off</button>`:`<button class="btn pri" data-act="pushOn">Turn on alerts</button>`}</div></div>
    <div class="card c6"><header><h2>About</h2></header><p class="sub" style="margin:0">Version ${HQ_VERSION} · ${S.habits.length} habits · ${S.tasks.length} tasks · ${S.journal.length} journal entries · ${S.lib.length} library notes (${n} with notes text)</p></div></div>`;
 }
@@ -822,7 +822,7 @@ async function syncNow(quiet){
         if(!base){ls.set('hq_pre_sync_backup',JSON.stringify(S));next=R}   /* first connect: take the synced copy, keep a local backup */
         else next=mergeAll(base,S,R)}
       else next=S;
-      S=next;migrate();recalc();saveLocal();
+      S=next;migrate();recalc();saveLocal();if(PUSH_HOOK)PUSH_HOOK();
       const sent=JSON.stringify(S);   /* exactly what goes up — becomes the new 'agreed' copy, so later taps aren't mistaken as already saved */
       if(rem&&JSON.stringify(JSON.parse(rem.text).data)===sent){ls.set(SY.BASE,sent);ls.set('hq_sync_sha',rem.sha);break}
       const text=JSON.stringify({__hqSync:1,updatedAt:new Date().toISOString(),updatedBy:DEVICE,data:JSON.parse(sent)});
@@ -986,12 +986,27 @@ async function pushOn(){
   const base=await pushUrl(),k=await (await fetch(base+'key')).json();if(!k.key)throw new Error('the alert helper has no key yet');
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.key)});
-  const r=await fetch(base+'subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),subscription:sub.toJSON(),reminders:reviewTimes()})});
+  const r=await fetch(base+'subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),subscription:sub.toJSON(),reminders:allReminders()})});
   if(!r.ok)throw new Error('the helper said '+r.status);ls.set(PUSH.ON,'1')}
 async function pushOff(){try{const base=await pushUrl();await fetch(base+'unsubscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId()})})}catch(e){}
   try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}ls.del(PUSH.ON)}
 async function pushTest(){const base=await pushUrl();const r=await fetch(base+'test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId()})});if(!r.ok)throw new Error('the helper said '+r.status)}
-async function pushRefresh(){if(!ls.get(PUSH.ON))return;try{const base=await pushUrl();const r=await fetch(base+'sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),reminders:reviewTimes()})});if(r.status===404)await pushOn()}catch(e){}}
+/* task alerts: a task with a time buzzes at that time; dated tasks without a time get one 9am "today" alert.
+   The helper only carries an id, so the words go in a small on-device list the service worker reads (cache 'hq-rem'). */
+const TASK_HOUR=9;
+function taskTimes(){const now=Date.now(),end=addD(TODAY,40),out=[],words={};
+  const open=S.tasks.filter(t=>!t.done&&t.date&&t.date>=TODAY&&t.date<=end);
+  open.forEach(t=>{if(!/^\d{1,2}:\d{2}$/.test(t.time||''))return;const[h,m]=t.time.split(':').map(Number),d=parse(t.date);d.setHours(h,m,0,0);
+    if(d.getTime()<now)return;const id=('t-'+t.date.replace(/-/g,'')+t.time.replace(':','')+'-'+t.id).slice(0,64);out.push({id,at:d.getTime()});
+    words[id]={title:t.title,body:'At '+t.time+(t.area?' · '+t.area[0]+t.area.slice(1).toLowerCase():''),url:'#today'}});
+  const byDay={};open.filter(t=>!/^\d{1,2}:\d{2}$/.test(t.time||'')).forEach(t=>(byDay[t.date]=byDay[t.date]||[]).push(t.title));
+  Object.entries(byDay).forEach(([ds,ts])=>{const d=parse(ds);d.setHours(TASK_HOUR,0,0,0);if(d.getTime()<now)return;const id='a-'+ds;out.push({id,at:d.getTime()});
+    words[id]={title:ts.length===1?ts[0]:ts.length+' tasks today',body:ts.length===1?'On your list for today':ts.slice(0,4).join(' · ')+(ts.length>4?' …':''),url:'#today'}});
+  return {list:out.slice(0,400),words}}
+async function saveAlertWords(words){try{const c=await caches.open('hq-rem');await c.put('./hq-rem.json',new Response(JSON.stringify(words),{headers:{'content-type':'application/json'}}))}catch(e){}}
+function allReminders(){const t=taskTimes();saveAlertWords(t.words);return reviewTimes().concat(t.list)}
+let lastRem='';const pushSoon=PUSH_HOOK=(()=>{let tm=null;return()=>{if(!ls.get(PUSH.ON))return;clearTimeout(tm);tm=setTimeout(()=>{const k=JSON.stringify(taskTimes().list);if(k!==lastRem)pushRefresh()},3000)}})();
+async function pushRefresh(){if(!ls.get(PUSH.ON))return;try{const base=await pushUrl();const rem=allReminders();lastRem=JSON.stringify(taskTimes().list);const r=await fetch(base+'sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device:devId(),reminders:rem})});if(r.status===404)await pushOn()}catch(e){}}
 
 /* ---------- Router ---------- */
 /* every redraw keeps: which box has the cursor (and where in the text), and anything half-typed in boxes that aren't saved yet */

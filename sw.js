@@ -1,11 +1,11 @@
-const CACHE = 'hq-v25';
+const CACHE = 'hq-v26';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './favicon-32.png', './favicon-64.png'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate', e=>{
   e.waitUntil(caches.keys()
-    .then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    .then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!=='hq-rem').map(k=>caches.delete(k))))
     .then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch', e=>{
@@ -21,21 +21,29 @@ self.addEventListener('fetch', e=>{
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
 });
-// Review alerts from the helper. It only sends an id like d-2026-11-30-w (w = weekly too, m = monthly too).
+// Alerts from the helper. It only sends an id: d-YYYY-MM-DD[-w][-m] = review, t-… = task with a time, a-YYYY-MM-DD = today's tasks (9am).
+// Task words come from the small on-device list HQ keeps in cache 'hq-rem'.
 self.addEventListener('push', e=>{
   let d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){}
-  let body = 'Open HQ to see it';
-  if(d.kind === 'test') body = 'Alerts are working';
-  else if(d.id){
-    const parts = ['Daily']; if(/-w(-|$)/.test(d.id)) parts.push('weekly'); if(/-m$/.test(d.id)) parts.push('monthly');
-    body = parts.join(' + ') + ' review is ready';
-  }
-  e.waitUntil(self.registration.showNotification('HQ', {body, tag: d.id || 'hq', icon: 'icon-192.png'}));
+  e.waitUntil((async()=>{
+    let title = 'HQ', body = 'Open HQ to see it', url = './index.html#journal';
+    if(d.kind === 'test') body = 'Alerts are working';
+    else if(d.id && /^[ta]-/.test(d.id)){
+      url = './index.html#today'; title = 'HQ task'; body = 'You have a task due';
+      try{ const c = await caches.open('hq-rem'); const r = await c.match('./hq-rem.json'); const w = r ? (await r.json())[d.id] : null;
+        if(w){ title = w.title; body = w.body; } }catch(x){}
+    }
+    else if(d.id){
+      const parts = ['Daily']; if(/-w(-|$)/.test(d.id)) parts.push('weekly'); if(/-m$/.test(d.id)) parts.push('monthly');
+      body = parts.join(' + ') + ' review is ready';
+    }
+    await self.registration.showNotification(title, {body, tag: d.id || 'hq', icon: 'icon-192.png', data:{url}});
+  })());
 });
 self.addEventListener('notificationclick', e=>{
   e.notification.close();
   e.waitUntil(clients.matchAll({type:'window', includeUncontrolled:true}).then(ws=>{
     for(const c of ws){ if('focus' in c) return c.focus(); }
-    return clients.openWindow('./index.html#journal');
+    return clients.openWindow((e.notification.data&&e.notification.data.url)||'./index.html#journal');
   }));
 });
