@@ -1,4 +1,4 @@
-const CACHE = 'hq-v27';
+const CACHE = 'hq-v28';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './favicon-32.png', './favicon-64.png', './scene.js?v='+CACHE, './shippori-500.woff2'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
