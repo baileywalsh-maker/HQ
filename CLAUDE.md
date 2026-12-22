@@ -58,17 +58,14 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   Jot's own syncMerge treats them as remote edits (checked with Jot's real merge code). Token must include jot-sync.
 - Journal carry-over: each review shows the previous one's "Tomorrow's three" / focus with Hit / Partly / Missed.
 
-## 3D HQ page (hq-v27)
-- HQ page = `vWorld()` (text sections) over a fixed `<canvas id="world">` drawn by `scene.js` (three.js, bundled; loaded only on the HQ page).
-  **Never edit scene.js by hand**: source is `_source/scene/scene.js`, rebuild steps in `_source/scene/README.md`.
-- Six stops `.st[data-st]`: 0 Summit, 1 Habits, 2 Tasks, 3 Journal, 4 Goals, 5 Ratings. Scroll position → `SCN.w.station(s)` moves the camera.
-- `worldData()` is the only thing the scene knows: habits = pagoda lanterns, today's tasks = lake lanterns (rise when ticked), waiting review = red gate,
-  milestones = path lamps, day ratings = stars, more habits done = brighter aurora. Sky follows the device clock, trees/snow follow the month.
-- The scene never saves anything; taps go through the same actions as the panels (`worldPick`).
-- Fallback: no WebGL2, load error, lost context, or Settings → HQ scene off (`localStorage hq_scene='0'`, per device, not synced) → classic page `vHQc()`. Keep both working.
-- New HQ features must be added to BOTH `vWorld()` and `vHQc()`. Phone uses the taller camera shots (TALL in the scene source).
-- Tick-only goals: `g.type==='Tick'` (missing = milestone goal). `recalc` leaves them alone; `goaltick` flips Active/Achieved + `achievedOn`.
+## Goals you just tick off (hq-v27)
+- `g.type==='Tick'` (missing = milestone goal). `recalc` leaves them alone; `goaltick` flips Active/Achieved + `achievedOn`.
   Type can only be changed while the goal has no milestones.
+
+## HQ page redesign: on hold
+- A 3D mountain page shipped in hq-v27/v28 and was removed in hq-v29 (hard to navigate). Code is in git history (commit 160b9e4).
+- Do NOT change the look of the HQ page until Bailey has picked and approved a design from mock pictures.
+  He wants: dark, HQ's own colours, Japanese/samurai, cinematic, rounded fonts, easy to navigate.
 
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
