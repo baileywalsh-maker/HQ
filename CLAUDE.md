@@ -66,6 +66,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - A 3D mountain page shipped in hq-v27/v28 and was removed in hq-v29 (hard to navigate). Code is in git history (commit 160b9e4).
 - Do NOT change the look of the HQ page until Bailey has picked and approved a design from mock pictures.
   He wants: dark, HQ's own colours, Japanese/samurai, cinematic, rounded fonts, easy to navigate.
+- Candidate (22 Dec 2026): `/preview.html`, built by `_source/cinema/build.py` from the live index.html (same data, same code + a skin). Live index.html is NOT changed.
+  When he approves: write the build output to index.html, turn the service worker line back on (build.py swaps it for `if(0&&`), add `art/*` to sw.js ASSETS, bump the version, delete preview.html.
 
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
