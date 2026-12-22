@@ -11,4 +11,6 @@ ok(html.includes("const KEY='hq_data_v1'"), 'storage key unchanged (saved data s
 ok(/function migrate\(\)/.test(js), 'upgrade step present');
 ok(/function coachDue\(/.test(js) && /const hDue=/.test(js) && !/h\.days\.includes\(DOW\[parse\(d\)/.test(js), 'Gym habit: every due check goes through hDue (follows the COACH plan)');
 ok(/weeks=\{\.\.\.\(old\.weeks/.test(js), 'COACH plan: older weeks are kept, never dropped');
+ok(/if\(isTick\(g\)\)return;/.test(js), 'Tick-only goals: recalc never un-achieves them');
+ok(fs.existsSync(new URL('../scene.js', import.meta.url)) && sw.includes("'./scene.js?v='+CACHE") && /vHQc\(\)/.test(js), 'HQ scene is saved for offline and the classic page is still there');
 process.exit(fail ? 1 : 0);
