@@ -12,4 +12,5 @@ ok(/function migrate\(\)/.test(js), 'upgrade step present');
 ok(/function coachDue\(/.test(js) && /const hDue=/.test(js) && !/h\.days\.includes\(DOW\[parse\(d\)/.test(js), 'Gym habit: every due check goes through hDue (follows the COACH plan)');
 ok(/weeks=\{\.\.\.\(old\.weeks/.test(js), 'COACH plan: older weeks are kept, never dropped');
 ok(/if\(isTick\(g\)\)return;/.test(js), 'Tick-only goals: recalc never un-achieves them');
+ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).every(f=>sw.includes('./art/'+f)), 'Every scene picture is saved for offline');
 process.exit(fail ? 1 : 0);

@@ -62,12 +62,16 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - `g.type==='Tick'` (missing = milestone goal). `recalc` leaves them alone; `goaltick` flips Active/Achieved + `achievedOn`.
   Type can only be changed while the goal has no milestones.
 
-## HQ page redesign: on hold
-- A 3D mountain page shipped in hq-v27/v28 and was removed in hq-v29 (hard to navigate). Code is in git history (commit 160b9e4).
-- Do NOT change the look of the HQ page until Bailey has picked and approved a design from mock pictures.
-  He wants: dark, HQ's own colours, Japanese/samurai, cinematic, rounded fonts, easy to navigate.
-- Candidate (22 Dec 2026): `/preview.html`, built by `_source/cinema/build.py` from the live index.html (same data, same code + a skin). Live index.html is NOT changed.
-  When he approves: write the build output to index.html, turn the service worker line back on (build.py swaps it for `if(0&&`), add `art/*` to sw.js ASSETS, bump the version, delete preview.html.
+## Cinematic look (hq-v30, approved by Bailey 23 Dec 2026)
+- The pages (`#app`) are unchanged. `#hero` sits above them: a rendered film scene per page + title + key numbers. All of it is in two marked blocks,
+  "CINEMATIC SKIN", at the end of the `<style>` and just before `const commit`. Edit them there directly.
+- `film()` runs at the end of `renderNow()`; it only READS state. `heroCopy(r)` = words, `embers()` = drifting sparks.
+  hq: blade heats to the first active milestone goal's % (`mainGoal`). today: 8 lanterns light with habits done. goals: path lights with goal %. journal: candle lit while a review waits.
+- Moments (`slash`, `flyLight`, `sealFx`) are overlays fired by one capture-phase click listener that compares `snap()` before/after. They never touch data. Off with reduced motion.
+- `.todayh`/`.libraryh` hide the page's own count line because the hero shows it. New pages need an entry in film()'s list, heroCopy and a `.<route>h` CSS rule (desktop + phone).
+- Pictures: `art/*.webp` (all listed in sw.js ASSETS), Blender renders; how to redo them is in `_source/cinema/README.md`. Changing a picture = bump the version.
+- Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate. He'll tweak it as he uses it.
+- An earlier 3D mountain page (hq-v27/28) was dropped as hard to navigate.
 
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
