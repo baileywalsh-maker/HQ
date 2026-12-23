@@ -79,7 +79,10 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 ## The Hall (hq-v32, approved by Bailey 23 Dec 2026)
 - `HALL` in index.html ("THE HALL" blocks in the style and script; edit them there). One rendered 360 room (`art/hall.webp`, 6144x1365, latitude +-40) with a depth map
   (`art/hall-depth.png`, log scale 1-60 m) so the camera really moves. Seven bays, 51.4 degrees apart, in menu order, HQ at 0. Loaded only when opened.
-- Opens from the Hall button or a second scroll-up / pull-down in full view; HQ itself still opens on the normal page. Drag/arrow keys look, tap a bay/its number/Open/menu name walks in.
+- hq-v33: HQ opens in the Hall (launch with no hash or `#hq`; `body.boothall` = dark cover while it loads, 7s limit). `#today`, `#journal` etc. (alerts) go straight to the page.
+  No data yet, no WebGL, or the picture fails = the normal page. Also opens from the Hall button or a second scroll-up / pull-down in full view.
+- Framing (hq-v33): `vf()` = lens, `BW()` = how far in you stand, `P0()` = resting tilt (keeps signs clear of the menu). `foc`/`ff` + shader `Z,B` dim the neighbours once settled; they come back while turning.
+- Drag/arrow keys look, tap a bay/its number/Open/menu name walks in.
   `HALL.on` = open. It only reads state; `info()` = the live numbers under the signs. If WebGL fails: a toast, and the page stays as it was.
 - Scene source `_source/cinema/hall.py` (52 min render, needs lib.py + scenes.py) and `signs.py` (sign lettering). Adding or renaming a section means rendering the room again.
 
