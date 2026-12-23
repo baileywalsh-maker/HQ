@@ -76,6 +76,13 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate. He'll tweak it as he uses it.
 - An earlier 3D mountain page (hq-v27/28) was dropped as hard to navigate.
 
+## The Hall (preview since 23 Dec 2026, waiting for Bailey's yes)
+- `/preview.html` = live index.html + `_source/cinema/hall.css` + `hall.js`, joined by `_source/cinema/build_hall.py` (run it in that folder). Live index.html does NOT have it yet.
+- One rendered 360 room (`art/hall.webp`, 6144x1365, latitude +-40) with a depth map (`art/hall-depth.png`, log scale 1-60 m) so the camera really moves. Seven bays, 51.4 degrees apart, in menu order, HQ at 0.
+  Scene source `hall.py` (52 min render) and `signs.py` (sign lettering). Adding a section means rendering the room again.
+- Opens from the Hall button or a second scroll-up in full view. Drag/arrow keys look, tap a bay/its number/Open/menu name walks in. `HALL.on` = open. It only reads state.
+- When he approves: write build output to index.html (keep the service worker line on), add `art/hall*` to sw.js ASSETS, bump the version, delete preview.html, build_hall.py, hall.css and hall.js.
+
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
   `a-<date>` alert at 9am (TASK_HOUR) listing them. Words go in cache `hq-rem` ('./hq-rem.json'), which sw.js reads on push (kept across updates).
