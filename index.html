@@ -365,6 +365,10 @@ body.wide .peek{top:auto;bottom:34px;right:50%;transform:translateX(50%)}body.wi
 @keyframes seal{0%{transform:scale(2.6) rotate(-16deg);opacity:0}15%{transform:scale(.94) rotate(-6deg);opacity:1}21%{transform:scale(1.02) rotate(-6deg)}26%,80%{transform:rotate(-6deg);opacity:1}100%{transform:translateY(-18px) rotate(-6deg);opacity:0}}
 .sealt{left:0;right:0;top:calc(44% + 124px);text-align:center;font-weight:800;font-size:25px;text-shadow:0 2px 20px #000;animation:st 2.5s both}@keyframes st{0%,14%{opacity:0;transform:translateY(8px)}26%,80%{opacity:1;transform:none}100%{opacity:0}}
 .dim{inset:0;background:radial-gradient(circle at 50% 44%,#0b0c0f99,#0b0c0fe8);animation:dm 2.5s both}@keyframes dm{0%,100%{opacity:0}14%,80%{opacity:1}}
+#daypop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 44%,#0b0c0ff0,#0b0c0ffa);animation:dpin .25s both}@keyframes dpin{from{opacity:0}}
+.dpc{width:min(360px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}.dpc h2{font-size:25px;font-weight:800;margin:34px 0 4px;color:#f7ecdf}.dpc p{margin:0 0 22px;color:#c9bcae;font-size:15px}.dpc .btn{width:100%;min-height:50px;margin-bottom:10px;font-size:16px}.dpc .ghost{min-height:44px;padding:0 22px}
+.dps{width:172px;height:172px;border-radius:42px;background:var(--seal);display:grid;place-items:center;transform:rotate(-6deg);box-shadow:0 0 0 7px #e4572e,inset 0 0 0 6px #f4e9dc,0 30px 90px #000c;animation:dps .6s cubic-bezier(.2,1,.3,1) both}.dps svg{height:56px;fill:#f7ecdf;overflow:visible}@keyframes dps{0%{transform:scale(2.6) rotate(-16deg);opacity:0}60%{transform:scale(.94) rotate(-6deg);opacity:1}}
+.still .dps{animation:none}@media(prefers-reduced-motion:reduce){#daypop,.dps{animation:none}}
 .shake{animation:shk .32s .34s}@keyframes shk{25%{transform:translate(3px,-3px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,1px)}}
 @media(max-width:980px){.now{grid-template-columns:repeat(6,1fr)}.hqh{--hh:calc(606px + var(--w)*.022)!important}.now a{grid-column:span 2}.now a:nth-child(n+4){grid-column:span 3}}
 @media(max-width:700px){
@@ -417,7 +421,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v33';
+const HQ_VERSION='hq-v34';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1194,12 +1198,21 @@ function flyLight(from,i){ /* a spark leaves the tick and lights the next lanter
   const st=document.querySelector('#hero .stage');if(!st||HR!=='today')return;const b=st.getBoundingClientRect(),tx=b.left+b.width*LX[i]/100,ty=Math.max(70,b.top+b.height*.70),s=fxEl('spark',`left:0;top:0`),x0=from.left+13,y0=from.top+13;
   s.animate([...Array(13)].map((_,k)=>{const u=k/12;return {transform:`translate(${x0+(tx-x0)*u-6}px,${y0+(ty-y0)*u-Math.sin(u*3.14)*90-6}px) scale(${1-.4*u})`,opacity:u>.95?0:1}}),{duration:620,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>s.remove()}
 function sealFx(k,txt){const d=fxEl('dim',''),s=fxEl('seal','',kj(k)),t=fxEl('sealt','',esc(txt));document.getElementById('app').classList.add('shake');setTimeout(()=>document.getElementById('app').classList.remove('shake'),800);[d,s,t].forEach(e=>gone(e,2500))}
+/* last habit of the day ticked: the seal stays up with the day's review in it (Review day + the daily journal review) */
+const allDone=()=>{const t=liveToday();return t.dh.length>0&&t.done.length===t.dh.length&&!(S.log[TODAY]||{}).reviewed};
+const dayPopOff=()=>document.getElementById('daypop')?.remove();
+function dayPop(){const had=document.getElementById('daypop'),rev=!!(S.log[TODAY]||{}).reviewed,j=S.journal.find(x=>x.type==='Daily'&&x.date===TODAY),jr=!(j&&j.done)&&!(!j&&(S.jskip||{})['Daily-'+TODAY]);
+  const d=had||document.createElement('div');d.id='daypop';d.className=had?'still':'';d.dataset.act='ddx';
+  d.innerHTML=`<div class="dpc" role="dialog" aria-modal="true" aria-labelledby="dpt" data-stop="1"><div class="dps">${kj('達成')}</div><h2 id="dpt">${rev?'Day reviewed':'Every habit done today'}</h2><p>${rev?pct(score(TODAY))+' for '+nice(TODAY):liveToday().dh.length+' of '+liveToday().dh.length+' done. Nothing missed.'}</p>
+   ${rev?'':'<button class="btn pri" data-act="ddrev">Review day</button>'}${rev&&jr?`<button class="btn pri" data-act="ddj">Write daily review</button>`:''}<button class="ghost" data-act="ddx">${rev?'Close':'Not now'}</button></div>`;
+  if(!had)document.body.appendChild(d);d.querySelector('button').focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key==='Escape')dayPopOff()});addEventListener('hashchange',dayPopOff);
 const snap=()=>({t:liveToday(),ms:new Set(S.ms.filter(m=>m.complete).map(m=>m.id)),g:new Set(S.goals.filter(x=>x.status==='Achieved').map(x=>x.id)),j:S.journal.filter(j=>!j.done).length});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||CALM.matches)return;const a=el.dataset.act;if(!['habit','task','goaltick','mscomp','finish','review','fileJ','saveJ'].includes(a)&&!/file|done/i.test(a))return;
   const id=el.dataset.id,T=S.tasks.find(x=>x.id===id),wasT=T&&T.done,b=snap(),row=el.closest('.item')||el,r=row.getBoundingClientRect(),c=(el.querySelector('.chk')||el).getBoundingClientRect(),html=row.innerHTML;
   setTimeout(()=>{const n=snap();
     if(a==='task'&&T&&T.done&&!wasT)slash(r,html);
-    if(a==='habit'&&n.t.done.length>b.t.done.length){const N=n.t.dh.length;flyLight(c,Math.min(7,Math.max(0,Math.round(n.t.done.length*8/N)-1)));if(n.t.done.length===N)setTimeout(()=>sealFx('達成','Every habit done today'),900)}
+    if(a==='habit'&&n.t.done.length>b.t.done.length){const N=n.t.dh.length;flyLight(c,Math.min(7,Math.max(0,Math.round(n.t.done.length*8/N)-1)));}
     const g=[...n.g].find(x=>!b.g.has(x)),m=[...n.ms].find(x=>!b.ms.has(x));
     if(g)setTimeout(()=>sealFx('達成','Goal achieved: '+S.goals.find(x=>x.id===g).name),a==='task'?700:0);else if(m)setTimeout(()=>sealFx('済','Milestone cleared: '+S.ms.find(x=>x.id===m).name),a==='task'?700:0);
     else if(n.j<b.j)sealFx('済','Review filed')},0)},true);
@@ -1276,10 +1289,13 @@ const commit=(msg)=>{genRepeats();const m=recalc();save();syncSoon();render();if
 
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
-  if(el.dataset.act==='closeJ'&&e.target.closest('[data-stop]')&&!e.target.closest('button[data-act=closeJ]'))return;
+  if((el.dataset.act==='closeJ'||el.dataset.act==='ddx')&&e.target.closest('[data-stop]')&&!e.target.closest('button[data-act=closeJ],button[data-act=ddx]'))return;
   const a=el.dataset.act,id=el.dataset.id,T=S.tasks.find(x=>x.id===id),H=S.habits.find(x=>x.id===id),M=S.ms.find(x=>x.id===id),LB=S.lib.find(x=>x.id===id),RP=(S.repeats||[]).find(x=>x.id===id);
-  if(a==='habit'){const L=S.log[TODAY]||(S.log[TODAY]={done:[],missed:[],why:'',reviewed:false});L.done=L.done||[];L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];commit()}
+  if(a==='habit'){const L=S.log[TODAY]||(S.log[TODAY]={done:[],missed:[],why:'',reviewed:false});L.done=L.done||[];L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];commit();if(L.done.includes(id)&&allDone())setTimeout(()=>{if(allDone())dayPop()},CALM.matches?0:900)}
   else if(a==='review'){const t=liveToday();if(t.done.length===t.dh.length){finish('');return}UI.why=true;render();setTimeout(()=>document.getElementById('why')?.focus(),0)}
+  else if(a==='ddrev'){if(allDone()){finish('');dayPop()}else dayPopOff()}
+  else if(a==='ddj'){dayPopOff();let j=S.journal.find(x=>x.type==='Daily'&&x.date===TODAY);if(!j){j={id:'j-Daily-'+TODAY,type:'Daily',date:TODAY,rating:null,done:false,body:{},carry:{},carryNote:''};S.journal.push(j);save()}render();openJ(j.id)}
+  else if(a==='ddx'){dayPopOff()}
   else if(a==='finish'){finish(document.getElementById('why')?.value||'')}
   else if(a==='unreview'){const L=S.log[TODAY];if(L){L.reviewed=false;L.missed=[];L.late=false}commit()}
   else if(a==='task'&&T){T.done=!T.done;commit(T.done?'Done. Milestones updated.':'')}

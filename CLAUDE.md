@@ -71,6 +71,7 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   "Back to page" closes. Mouse moves the scene a little; on phone drag sideways to pan (`--fx`). Don't name a body class `full` (that's the lantern layer: opacity 0).
 - HQ hero text is in normal flow (`.under`), and hero heights scale with `--w`: check 820, 1100, 1536, 1920 and 2560 wide after any hero change.
 - Moments (`slash`, `flyLight`, `sealFx`) are overlays fired by one capture-phase click listener that compares `snap()` before/after. They never touch data. Off with reduced motion.
+- hq-v34: ticking the last habit opens `dayPop()` (stays up): "Review day" (`ddrev` → `finish('')`), then "Write daily review" (`ddj` → today's Daily entry). Works with reduced motion. Not shown once the day is reviewed.
 - `.todayh`/`.libraryh` hide the page's own count line because the hero shows it. New pages need an entry in film()'s list, heroCopy and a `.<route>h` CSS rule (desktop + phone).
 - Pictures: `art/*.webp` (all listed in sw.js ASSETS), Blender renders; how to redo them is in `_source/cinema/README.md`. Changing a picture = bump the version.
 - Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate. He'll tweak it as he uses it.
