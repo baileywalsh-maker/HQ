@@ -1,4 +1,4 @@
-const CACHE = 'hq-v30';
+const CACHE = 'hq-v31';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './favicon-32.png', './favicon-64.png',
   './art/goals_off.webp', './art/goals_on.webp', './art/habits.webp', './art/hq.webp', './art/hq_hot.webp', './art/journal_off.webp', './art/journal_on.webp', './art/library.webp', './art/nunito.woff2', './art/settings.webp', './art/today_off.webp', './art/today_on.webp'];
 self.addEventListener('install', e=>{

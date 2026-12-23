@@ -67,6 +67,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   "CINEMATIC SKIN", at the end of the `<style>` and just before `const commit`. Edit them there directly.
 - `film()` runs at the end of `renderNow()`; it only READS state. `heroCopy(r)` = words, `embers()` = drifting sparks.
   hq: blade heats to the first active milestone goal's % (`mainGoal`). today: 8 lanterns light with habits done. goals: path lights with goal %. journal: candle lit while a review waits.
+- Full view (hq-v31): `fullView(on)` puts `body.wide` on; opens with a fresh scroll-up / pull-down at the very top, the "Full view" button or ArrowUp; scroll down, swipe up, Esc or
+  "Back to page" closes. Mouse moves the scene a little; on phone drag sideways to pan (`--fx`). Don't name a body class `full` (that's the lantern layer: opacity 0).
+- HQ hero text is in normal flow (`.under`), and hero heights scale with `--w`: check 820, 1100, 1536, 1920 and 2560 wide after any hero change.
 - Moments (`slash`, `flyLight`, `sealFx`) are overlays fired by one capture-phase click listener that compares `snap()` before/after. They never touch data. Off with reduced motion.
 - `.todayh`/`.libraryh` hide the page's own count line because the hero shows it. New pages need an entry in film()'s list, heroCopy and a `.<route>h` CSS rule (desktop + phone).
 - Pictures: `art/*.webp` (all listed in sw.js ASSETS), Blender renders; how to redo them is in `_source/cinema/README.md`. Changing a picture = bump the version.
