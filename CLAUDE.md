@@ -87,6 +87,13 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   `HALL.on` = open. It only reads state; `info()` = the live numbers under the signs. If WebGL fails: a toast, and the page stays as it was.
 - Scene source `_source/cinema/hall.py` (52 min render, needs lib.py + scenes.py) and `signs.py` (sign lettering). Adding or renaming a section means rendering the room again.
 
+## The Valley (PREVIEW only, `preview.html` + `preview/v/`, started 23 Dec 2026, waiting for Bailey's yes)
+- Replaces the Hall: ONE cohesive landscape (mountain, torii at its foot, HQ hall, pagoda library, writing hut, bell tower = settings, masked samurai meditating = habits). Click a place, camera flies in.
+- `preview.html` is BUILT: `_source/valley/mkprev.py` takes index.html and swaps in `valley.js` + `grounds.css`. Edit those, not preview.html.
+- Pictures per layout (wide = laptop, tall = phone, its own arrangement): day, over, gold, night (all lamps out) + lamps (added on top) + mask (R depth, G wind, B water). Render `world.py` (Blender, ~4 min a picture), masks in a separate run (memory), then `post.py`.
+- Light = real sun height; weather = open-meteo.com with his place rounded to ~10 km, asked by button, kept in localStorage `hq_sky` on that device only. Never put his location in this repo.
+- He wants (agreed order): 1 this world, 2 a unique menu for every place + different rewards for tick-only goals and milestone goals, 3 gamify it (unlock things by consistency). Signs must never cover a building; must feel smooth like a top game.
+
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
   `a-<date>` alert at 9am (TASK_HOUR) listing them. Words go in cache `hq-rem` ('./hq-rem.json'), which sw.js reads on push (kept across updates).

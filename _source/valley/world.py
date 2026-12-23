@@ -1,0 +1,271 @@
+"""The Valley: one place, seven sections. python world.py outprefix pct spp cam(s) variants
+ cams: wide tall habits goals | variants: day over gold night lamps mask"""
+from land import *
+from land import WIDE
+from skimage import measure
+LAMPS=[]
+def lamp(fn):
+    old=set(D.objects);fn();[LAMPS.append(o) for o in D.objects if o not in old and o.type=='LIGHT']
+HQ=(-5.0,15.);LIB=(-19.5,15.);JR=(-13.6,-7.2);GO=(16.8,20.);GR=-.27;SM=(6.7,-15.6);BL=(27.5,10.5)
+import os
+T=os.environ.get('LAYOUT')=='tall' # the phone gets its own arrangement of the same valley
+PX0=-1.3;PO=(11.5,-.5,10.8,9.2);MX=98;CB=(33,.92)
+if T:HQ=(-3.6,15.);LIB=(-14.2,30.);JR=(-7.6,-5.);GO=(9.6,25.);GR=-.06;SM=(4.7,-13.5);BL=(12.3,9.5);PX0=.1;PO=(5.2,3.2,6.2,7.4);MX=30;CB=(50,.40)
+px=lambda y:PX0+(HQ[0]-PX0)*np.clip((y+27)/36,0,1)**1.25
+LY=(-20.5,-16.5,-11.5,-5.5)
+def gd(x,y):return (x-GO[0])*math.cos(GR)+(y-GO[1])*math.sin(GR),-(x-GO[0])*math.sin(GR)+(y-GO[1])*math.cos(GR)
+rise=lambda v:np.clip(v-1.5,0,60)*.21
+def hf(x,y):
+    n=(fbm(x*.16,y*.16,7,4)-.5);z=n*1.5+.1;u,v=gd(x,y)
+    hill=np.clip((y-24)/40,0,1)**1.2*8.5*(1+.5*n)+np.clip((-x-16)/26,0,1)**1.5*np.clip((y+8)/30,0,1)*9;z=z+hill
+    w=np.clip((abs(u)-2.2)/3.5,0,1);w=np.where(v<-6,1,w);w=w*w*(3-2*w);z=z*w+(rise(v)+.02)*(1-w)
+    p=np.clip((abs(x-px(y))-1.8)/2.2,0,1);p=np.where(y>HQ[1],1,p);p=p*p*(3-2*p);z=z*p
+    for a,b,r,zz in((*HQ,8.2,.0),(*LIB,5.6,1.3),(*JR,4.0,0),(*BL,3.4,.5),(*SM,1.5,.35)):q=np.clip((np.hypot(x-a,y-b)-r)/3.0,0,1);q=q*q*(3-2*q);z=z*q+zz*(1-q)
+    # the pond
+    d=np.hypot((x-PO[0])/PO[2],(y-PO[1])/PO[3])+.16*(fbm(x*.13+3,y*.13,4,11)-.5)*2;k=np.clip((1.12-d)/.24,0,1);k=k*k*(3-2*k);return z*(1-k)-1.5*k
+H1=lambda x,y:float(hf(np.array([float(x)]),np.array([float(y)]))[0])
+def smin(a,b,k):h=np.clip(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h)
+def sdfmesh(fn,lo,hi,s,mat,name):
+    ax=[np.arange(a,b,s) for a,b in zip(lo,hi)];X,Y,Z=np.meshgrid(*ax,indexing='ij');V=fn(X,Y,Z);v,f,_,_=measure.marching_cubes(V,0,spacing=(s,)*3);v=v+np.array(lo);return obj(name,mesh(name,v,f[:,::-1].astype(np.int32)),mat,smooth=True)
+def cap(X,Y,Z,a,b,r,r2=None):
+    a=np.array(a,float);b=np.array(b,float);d=b-a;t=np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1]+(Z-a[2])*d[2])/(d@d),0,1);return np.sqrt((X-a[0]-t*d[0])**2+(Y-a[1]-t*d[1])**2+(Z-a[2]-t*d[2])**2)-(r+((r2 or r)-r)*t)
+def ell(X,Y,Z,c,r):q=np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2);return (q-1)*min(r)
+def monk():
+    """masked swordsman meditating, faces -y, sits on z=0"""
+    def fab(nm,c1,c2,sh=.4):
+        n=N(nm);w=n.n('TexWave',i={'Scale':190.,'Distortion':1.}).outputs[1];b=n.noise(7,8,.7);b2=n.noise(90,6,.7);return n.pbr(Base_Color=n.mix(b,c1,c2),Roughness=.88,Sheen_Weight=sh,Sheen_Roughness=.4,Normal=n.bump(n.math('ADD',w,b2),.35,.002))
+    kim=fab('kim',(.010,.014,.026),(.034,.042,.064));hak=fab('hakm',(.020,.018,.018),(.060,.054,.050));msk=fab('msk',(.20,.012,.008),(.36,.030,.014));dk=fab('dkc',(.008,.008,.010),(.025,.024,.028));sk=plain('skn',(.32,.17,.10),.5)
+    nz=lambda X,Y,Z,s,q:np.sin(X*s[0]+Y*s[1]+Z*s[2]+2.2*np.sin(X*q+1.3)*np.cos(Z*q*.8+Y*q*.6))
+    def legs(X,Y,Z):
+        d=ell(X,Y,Z,(0,.05,.14),(.22,.20,.17))
+        for s in(-1,1):d=smin(d,cap(X,Y,Z,(s*.10,.0,.14),(s*.41,-.23,.115),.125,.105),.08);d=smin(d,cap(X,Y,Z,(s*.41,-.23,.10),(-s*.04,-.37,.075),.10,.075),.07)
+        d=smin(d,ell(X,Y,Z,(0,-.10,.03),(.52,.40,.07)),.07);r=np.hypot(X,Y);a=np.arctan2(Y-.1,X);return d+.020*np.abs(np.sin(a*13+1.6*np.sin(a*5)+Z*6+r*3))**.55*np.clip(r/.42,0,1)-.010+.003*nz(X,Y,Z,(28,44,34),17)
+    def top(X,Y,Z):
+        d=cap(X,Y,Z,(0,.05,.22),(0,.02,.56),.150,.155);d=smin(d,cap(X,Y,Z,(-.17,.02,.615),(.17,.02,.615),.080),.09);d=smin(d,cap(X,Y,Z,(0,.02,.60),(0,.005,.71),.075,.055),.05)
+        for s in(-1,1):d=smin(d,cap(X,Y,Z,(s*.20,.02,.60),(s*.315,-.03,.36),.072,.068),.045);d=smin(d,cap(X,Y,Z,(s*.315,-.03,.35),(s*.10,-.255,.235),.068,.082),.035);d=smin(d,cap(X,Y,Z,(s*.27,-.10,.27),(s*.13,-.23,.17),.05,.055),.04)
+        e=np.hypot(np.abs(X)-.31,(Z-.36)*.8);return d+.013*np.abs(np.sin(e*46+3*np.sin(Y*13)))**.5*np.exp(-(e/.17)**2)+.010*np.abs(np.sin(X*26+Z*9*np.sign(X)+2*np.sin(Z*10)))**.6*np.clip((.58-Z)/.2,0,1)-.006+.0025*nz(X,Y,Z,(30,38,50),15)
+    sdfmesh(legs,(-.62,-.60,-.02),(.62,.36,.40),.009,hak,'legs');sdfmesh(top,(-.46,-.42,.08),(.46,.26,.80),.0085,kim,'top')
+    sdfmesh(lambda X,Y,Z:ell(X,Y,Z,(0,.03,.265),(.182,.176,.05))+.004*np.sin(Z*150),(-.24,-.2,.18),(.24,.26,.35),.008,msk,'obi')
+    for s in(-1,1): # crossed collar + hands resting in the lap
+        tube([(s*.055*(1-t)-s*.075*t,-.062-.095*math.sin(t*2.0),.70-.32*t) for t in np.linspace(0,1,14)],.0145,dk,10)
+        sdfmesh(lambda X,Y,Z,s=s:smin(ell(X,Y,Z,(s*.035,-.335,.215),(.065,.045,.024)),cap(X,Y,Z,(s*.075,-.29,.225),(s*.03,-.34,.215),.034,.028),.02),(-.14,-.41,.16),(.14,-.24,.28),.005,sk if 0 else dk,'hand')
+    sdfmesh(lambda X,Y,Z:ell(X,Y,Z,(0,-.02,.815),(.080,.098,.118)),(-.1,-.14,.68),(.1,.1,.95),.006,sk,'head')
+    sdfmesh(lambda X,Y,Z:smin(ell(X,Y,Z,(0,-.026,.785),(.088,.108,.092)),ell(X,Y,Z,(0,-.01,.705),(.125,.120,.050)),.05)+.0045*np.sin(Z*95+X*20+2*np.sin(X*22))+.003*np.sin(Y*60+Z*40),(-.16,-.17,.63),(.16,.15,.845),.005,msk,'mask')
+    tube([(.06,.10,.73),(.13,.17,.66),(.17,.21,.54),(.16,.23,.40),(.21,.25,.27)],.021,msk,12);tube([(.05,.10,.72),(.09,.18,.62),(.10,.22,.47),(.07,.24,.33)],.018,msk,12)
+    n=N('straw2');g=n.co('Object');sep=n.n('SeparateXYZ',i={0:g});an=n.math('ARCTAN2',sep.outputs[1],sep.outputs[0]);cv=n.n('CombineXYZ',i={0:n.math('MULTIPLY',an,42),1:n.math('MULTIPLY',sep.outputs[2],9)}).outputs[0];st=n.noise(1.6,8,.75,cv);rg=n.n('TexWave',bands_direction='Z',i={'Vector':g,'Scale':22.,'Distortion':.6}).outputs[1]
+    straw=n.pbr(Base_Color=n.mix(st,(.09,.055,.024),(.40,.27,.13)),Roughness=.75,Normal=n.bump(n.math('ADD',st,n.math('MULTIPLY',rg,.5)),.8,.006))
+    H=[(.0,.168),(.012,.167),(.03,.158),(.10,.118),(.18,.072),(.265,.022),(.325,-.018),(.330,-.024),(.320,-.024),(.26,.010),(.10,.100),(0,.14)];lathe(H,straw,(0,-.015,.862),(math.radians(-7),0,0),110,fn=lambda a,r,z,t:r*(1+.012*math.sin(5*a+1)+.006*math.sin(23*a)))
+    pl=lacquer('sode',(.05,.012,.010),.4);gd_=plain('sg',(.55,.28,.08),.3,1) # laced shoulder guards
+    for s in(-1,1):
+        for k in range(6):
+            t=k/5;o=box((.175+.012*k,.012,.052),pl,(s*(.262+.050*t),.015-.01*t,.625-.044*k),(0,s*math.radians(-68+26*t+90-90),0),.004);o.rotation_euler=Euler((0,s*math.radians(24-8*t),math.radians(90)),'XYZ')
+            for q in(-.06,0,.06):box((.010,.016,.040),msk,(s*(.268+.050*t),.015-.01*t+q,.600-.044*k),(0,s*.3,0),.002)
+        lathe([(0,0),(.010,0),(.012,.006),(0,.010)],gd_,(s*.255,.0,.660),seg=16)
+    saya=plain('saya2',(.012,.007,.007),.14);P=[(-.52+1.04*t,-.60+.05*math.sin(math.pi*t),.030+.012*math.sin(math.pi*t)) for t in np.linspace(.27,1,30)];tube(P,.0185,saya,16);tube([(-.52+1.04*t,-.60+.05*math.sin(math.pi*t),.032+.012*math.sin(math.pi*t)) for t in np.linspace(0,.255,12)],.0165,dk,12)
+    lathe([(.004,0),(.040,0),(.041,.003),(.040,.006),(.004,.006)],plain('ts',(.10,.08,.07),.35,1),(-.52+1.04*.262,-.565,.038),(0,math.pi/2,.1),40);tube([(-.25,-.568,.052),(-.20,-.60,.052),(-.15,-.545,.054),(-.08,-.60,.034)],.007,msk,8)
+def pampas(seed,mat,n=70,h=1.15):
+    r=np.random.default_rng(seed);v=[];f=[];K=6
+    for i in range(n):
+        x,y=r.normal(0,.36,2);a=r.uniform(0,6.283);b=r.uniform(.1,.45);L=h*r.uniform(.6,1.2);d=np.array([math.cos(a),math.sin(a)])*b+np.array([.30,.05]);s0=len(v);w=.0045
+        for k in range(K):
+            t=k/(K-1);q=w*(1-t*.5);p=(x+d[0]*L*t*t*.7,y+d[1]*L*t*t*.7,L*(t-.15*b*t*t));v+=[(p[0]-q*math.sin(a),p[1]+q*math.cos(a),p[2]),(p[0]+q*math.sin(a),p[1]-q*math.cos(a),p[2])]
+        f+=[(s0+2*k,s0+2*k+1,s0+2*k+3,s0+2*k+2) for k in range(K-1)]
+        if i%2==0:
+            tip=np.array(p);dr=np.array([d[0]*.8+.35,d[1]*.8,.55]);dr/=np.linalg.norm(dr)
+            for q in range(16):
+                t=q/16;c=tip+dr*(.20*t-.05);e=r.normal(0,1,3);e[2]=abs(e[2])*.3;e/=np.linalg.norm(e);e=dr*.7+e*.6;e*=.055*(1-.5*t);s=np.cross(e,r.normal(0,1,3));s/=np.linalg.norm(s)+1e-9;s*=.006;b0=len(v);v+=[tuple(c-s),tuple(c+s),tuple(c+e+s*.4),tuple(c+e-s*.4)];f.append((b0,b0+1,b0+2,b0+3))
+    me=mesh('pam%d'%seed,v,np.array(f));me.materials.append(mat);return me
+def leafmat(nm,c1,c2,tr=.45):
+    n=N(nm);g=n.n('NewGeometry').outputs['Random Per Island'];o=n.n('ObjectInfo').outputs['Random'];c=n.mix(n.math('MULTIPLY_ADD',o,.4,n.math('MULTIPLY',g,.6)),c1,c2);d=n.n('BsdfDiffuse',i={0:c});t=n.n('BsdfTranslucent',i={0:c});return n.surf(n.n('MixShader',i={0:tr,1:d.outputs[0],2:t.outputs[0]}).outputs[0])
+def valley(q=1.):
+    reset();sc=bpy.context.scene
+    pv=wood('pv',(.018,.009,.006),(.085,.036,.020),2,.42,.15,1);ph=wood('ph',(.018,.009,.006),(.085,.036,.020),0,.42,.15,1);fl=wood('fl',(.03,.016,.010),(.15,.075,.038),0,.35,.3,.55);st=stone('stone',(.17,.165,.155),.65);tl=tiles();red=lacquer('lac',(.50,.040,.014),.35);blk=plain('blk',(.016,.014,.015),.4);pl=plain('plaster',(.62,.56,.47),.9)
+    n=N('gr');a=n.noise(.35,10,.65);b=n.noise(18,8,.75);g_=n.pbr(Base_Color=n.mix(n.ramp(a,[(.36,0),(.62,1)]),(.045,.052,.016),(.135,.105,.038)),Roughness=.95,Normal=n.bump(n.math('ADD',a,b),.9,.08))
+    terrain(150,112,640,480,hf,g_,(0,20,0),'grass_t')
+    n=N('lakew');w=n.noise(1.1,6,.55,n.co('Object',(1,2.4,1)));lk=n.pbr(Base_Color=(.010,.016,.018),Roughness=.035,Normal=n.bump(w,.10,.05));terrain(60,40,2,2,lambda x,y:x*0-.55,lk,(11,0,0),'water') if 0 else None;terrain(60,40,2,2,lambda x,y:x*0-.55,lk,(PO[0],PO[1],0),'water')
+    # the mountain
+    n=N('mtn');ge=n.n('NewGeometry');z_=n.n('SeparateXYZ',i={0:ge.outputs['Position']}).outputs[2];up=n.n('SeparateXYZ',i={0:ge.outputs['Normal']}).outputs[2];a=n.noise(.07,12,.7);b=n.noise(.6,10,.75);alt=n.math('MULTIPLY_ADD',a,26,z_)
+    rock=n.mix(b,(.055,.050,.050),(.16,.145,.135));wd=n.mix(b,(.020,.034,.016),(.075,.070,.024));c=n.mix(n.ramp(n.math('DIVIDE',alt,100.),[(.30,0),(.46,1)]),wd,rock);sn=n.math('MULTIPLY',n.ramp(n.math('DIVIDE',alt,100.),[(.60,0),(.72,1)]),n.ramp(up,[(.50,0),(.72,1)]));mm=n.pbr(Base_Color=n.mix(sn,c,(.80,.83,.88)),Roughness=.9,Normal=n.bump(n.math('ADD',a,b),1.,1.6))
+    def mt(x,y):
+        wx=x+14*(fbm(x*.02+9,y*.02,4,51)-.5);wy=y+14*(fbm(x*.02,y*.02+5,4,52)-.5);dx=(wx-MX)/1.15;dy=wy-268;r=np.hypot(dx,dy);th=np.arctan2(dy,dx);rd=fbm(x*.022+4,y*.022+2,11,21,True);gul=np.abs(np.sin(th*7+2.2*np.sin(th*3)+r*.018))**.7
+        v=104*np.clip(1-r/222,0,1)**2.15*(.93+.12*rd)+np.clip(r/45,0,1)*np.clip(1-r/190,0,1)*(15*rd-9*gul+2)
+        for cx_,cy_,h_,R_ in((-120,250,34,150),(238,230,36,140),(-30,330,34,150),(-240,300,44,170)):q=np.hypot(x-cx_,y-cy_);v=np.maximum(v,h_*np.clip(1-q/R_,0,1)**1.15*(.5+.85*rd)+5*rd)
+        return v*np.clip((y-62)/80,0,1)**.8-6+np.clip((y-62)/70,0,1)*3
+    terrain(760,330,int(900*q),int(420*q),mt,mm,(20,226,0),'mount')
+    # forests
+    nd=leafmat('needle',(.020,.040,.020),(.095,.120,.045),.35);ms=[conifer(40+i,12,nd,dens=.9*q) for i in range(4)];ml=leafmat('maple',(.42,.030,.010),(.80,.16,.025),.5);bk=wood('bk',(.020,.014,.010),(.09,.060,.040),2,.8,0,1)
+    def busy(x,y,pad=0):
+        u,v=gd(x,y);return (abs(u)<4.5+pad and -10<v<46) or math.hypot(x-HQ[0],y-HQ[1])<9+pad or math.hypot(x-LIB[0],y-LIB[1])<6+pad or math.hypot(x-JR[0],y-JR[1])<4.6+pad or math.hypot(x-BL[0],y-BL[1])<4.5+pad or abs(x-px(y))<2.6+pad and y<HQ[1] or H1(x,y)<-.35 or math.hypot(x-SM[0],y-SM[1])<3.5+pad
+    c=k=0
+    while c<430 and k<9000:
+        k+=1;x=R.uniform(-66,70);y=R.uniform(22,72)
+        if R.random()<.25:x=R.choice((-1,1))*R.uniform(27,60);y=R.uniform(-4,40)
+        az=math.degrees(math.atan2(x,y+CB[0]));low=(-12<az<16) if T else 1<az<36
+        if busy(x,y,1) or (y<33 and 1<x<34) or (low and R.random()<.45):continue
+        inst(ms[c%4],[(x,y,H1(x,y)-.3,(R.uniform(4.5,8) if low else R.uniform(7,11) if -17<az<=1 else R.uniform(9,15))/12,R.uniform(0,6.28))]);c+=1
+    trees=[]
+    def mtree(x,y,h,seed,cnt):
+        old=set(D.objects);tree(seed,h,ml,bk,(0,0,0),int(cnt*q));e=D.objects.new('mt',None);link(e)
+        for o in D.objects:
+            if o not in old and o is not e and o.parent is None:o.parent=e;o.location=(0,0,0)
+        e.location=(x,y,H1(x,y)-.1)
+    for i,(x,y,h,cnt) in enumerate(((7.4,-10.6,4.8,22000),(-9.4,7.5,5.6,14000),(3.2,24,6.5,14000),(14.5,17,5.0,12000),(-10.8,-1.5,4.6,12000)) if T else ((9.6,-13.2,5.6,26000),(-12.4,10.5,6.5,16000),(3.6,21.5,7.5,16000),(23.0,15.0,5.5,12000),(-18.2,-3.0,5.4,16000),(9.8,26,7,12000),(-27,8,7,12000))):mtree(x,y,h,60+i,cnt)
+    # grass: golden pampas in drifts, low meadow everywhere
+    pm=leafmat('susuki',(.30,.19,.075),(.72,.56,.33),.5);gm=leafmat('fern',(.050,.066,.018),(.21,.17,.060),.4);P=[pampas(70+i,pm) for i in range(5)];G=[grass(i,230,.30,.42,gm) for i in range(5)]
+    c=0
+    while c<int(6800*q):
+        y=-28.5+R.random()**1.6*52;x=R.uniform(-1,1)*(y+CB[0])*CB[1]
+        if abs(x-px(y))<1.55 or H1(x,y)<-.42 or math.hypot(x-HQ[0],y-HQ[1])<6.5 or math.hypot(x-JR[0],y-JR[1])<3.1 or (abs(gd(x,y)[0])<1.8 and gd(x,y)[1]>-7) or math.hypot(x-SM[0],y-SM[1])<1.2 or math.hypot(x-BL[0],y-BL[1])<2.4 or math.hypot(x-LIB[0],y-LIB[1])<3.6:continue
+        inst(G[c%5],[(x,y,H1(x,y)-.03,R.uniform(.6,1.4),R.uniform(0,6.28))]);c+=1
+    c=k=0
+    while c<int(2300*q) and k<40000:
+        k+=1;y=-27+R.random()**1.5*48;x=R.uniform(-1,1)*(y+CB[0])*CB[1];d=float(fbm(np.array([x*.10+7]),np.array([y*.10]),4,33)[0])
+        if d<.50 or abs(x-px(y))<2.5 or H1(x,y)<-.30 or busy(x,y,-.6) or (abs(x-SM[0])<2.6 and -21<y-0<SM[1]+1) or (y<-23):continue
+        inst(P[c%5],[(x,y,H1(x,y)-.04,R.uniform(.7,1.2),R.uniform(-.5,.5))]);c+=1
+    # stone path
+    n=N('wet');a=n.noise(1.1,8,.6);b=n.noise(14,10,.7);wet=n.pbr(Base_Color=n.mix(b,(.075,.072,.068),(.23,.215,.195)),Roughness=n.ramp(a,[(.42,.16),(.6,.6)]),Normal=n.bump(b,n.ramp(a,[(.44,.1),(.62,.7)]),.02))
+    def slabs(fx,fz,y0,y1,w0=1.25,sp=.76):
+        y=y0
+        while y<y1:
+            x=-w0
+            while x<w0-.1:w=min(R.uniform(.5,.95),w0+.05-x);cx,cy_=fx(x+w/2,y);box((w-.04,sp-.06,.2),wet,(cx,cy_,fz(cx,cy_)-.06+R.uniform(-.008,.012)),(R.uniform(-.012,.012),R.uniform(-.012,.012),R.uniform(-.02,.02)),.02);x+=w
+            y+=sp
+    slabs(lambda x,y:(float(px(y))+x,y),lambda x,y:.03,-30,HQ[1]-5)
+    for i in range(34): # branch path round the pond to the gate
+        t=i/33;x=(HQ[0]+3)*(1-t)**2+2*(1-t)*t*6+GO[0]*t*t;y=9.8*(1-t)**2+2*(1-t)*t*12.5+(GO[1]-3)*t*t;lathe([(0,0),(.42,0),(.45,.06),(.40,.10),(0,.11)],wet,(x,y,H1(x,y)-.02),(0,0,i),seg=9,sc=(1.25,.8,1))
+    # ---- Today
+    pon=paper('pon',(1,.43,.13),2.0,(.80,.74,.62));keep=paper('keep',(1,.43,.13),2.3,(.80,.74,.62));slo=paper('slo',(1,.40,.11),4.2,(.7,.62,.5));shj=paper('shj',(1,.40,.14),1.0,(.82,.76,.64))
+    lamp(lambda:[andon(float(px(y))+s*1.95,y,.0,1.15,.22,pv,pon,3.2) for y in LY for s in(-1,1)])
+    # ---- HQ: the great hall, two storeys
+    def hq():
+        for w,d,z,h in((13.4,9.2,.0,.55),(12.2,8.0,.55,.55)):box((w,d,h),st,(0,0,z+h/2),bev=.06)
+        grp(lambda:house(9.6,5.6,3.3,pv,ph,tl,2.1,.55,None,6,1.35,False,fl,st),(0,0,1.0));box((9.4,.05,2.9),shj,(0,2.5,3.1),bev=0)
+        for i in range(-15,16):box((.035,.03,2.9),pv,(i*.31,2.46,3.1),bev=.002)
+        for z in np.linspace(1.7,4.5,8):box((9.4,.03,.026),ph,(0,2.46,z),bev=.002)
+        for s in(-1,1):box((.05,5.4,3.2),pl,(s*4.78,0,3.15),bev=0);andon(s*3.7,-2.4,1.62,.85,.19,pv,keep,2.2)
+        box((6.4,3.7,1.9),pl,(0,0,7.0),bev=.02);box((5.6,.04,.95),shj,(0,-1.87,7.05),bev=0)
+        for i in range(-13,14):box((.03,.04,.98),pv,(i*.215,-1.90,7.05),bev=.001)
+        for s in(-1,1):
+            for y in(-1.86,1.86):box((.16,.16,2.0),pv,(s*3.2,y,7.0),bev=.01)
+        roof(9.0,6.4,1.9,8.0,tl,.17,.5);box((8.4,5.8,.06),ph,(0,0,7.96),bev=0)
+        for s in(-1,1):lathe([(0,0),(.17,.0),(.20,.25),(.10,.55),(.16,.85),(.03,1.1),(0,1.12)],plain('shachi',(.55,.32,.10),.35,1),(s*2.55,0,10.0),(0,s*.35,0),20)
+        for k in range(6):box((3.4,.42,.19*(6-k)),st,(0,-4.75-k*.40,.19*(6-k)/2),bev=.02)
+        box((4.6,1.0,.62),ph,(0,.9,1.95),bev=.02);o=light('AREA',(0,-1.9,4.4),110,(1,.70,.46),1.6);aim(o,(0,.9,2.4));light('AREA',(0,2.2,3.2),110,(1,.36,.14),3,(math.radians(-90),0,0));light('POINT',(0,0,7.1),60,HOT,.3)
+        for s in(-1,1):box((.03,.75,3.4),leafmat('ban%d'%s,(.42,.03,.012),(.52,.05,.02),.3),(s*6.4,-4.6,2.6),(0,0,.35*s),.0);cyl(.035,4.7,pv,(s*6.4,-4.2,0))
+    lamp(lambda:grp(hq,(*HQ,0)));grp(lambda:exec(src(SC.hq,"k=katana_parts(hot,frac)","    for i in range(-9,10)",(("hot,frac","1.6,.8"),)),{**SC.__dict__}),(HQ[0],HQ[1]+.7,2.26-.084*4.0),0,4.0)
+    # ---- Journal
+    def jh():
+        house(3.3,2.6,2.15,pv,ph,tl,1.5,.42,pl,2,.75,True,fl,st);box((.62,.02,1.35),plain('hs',(.70,.60,.44),.85),(.95,1.12,1.75),bev=0);ik=plain('ink1',(.012,.010,.010),.7);text('日',.34,ik,.95,1.10,1.92,True,.001);text('記',.34,ik,.95,1.10,1.48,True,.001);light('AREA',(.0,-.9,2.3),44,(1,.50,.22),1.0)
+    J=src(SC.journal,"dw=wood(","    moon(",((";desk_window()",""),("fl=wood('fl',(.010,.006,.004),(.04,.018,.010),0,.4,.2,1);",""),("box((4.8,5,.03),fl,(0,1,-.015),bev=0)","pass")))
+    lamp(lambda:(grp(jh,(*JR,0),.42,1.12),grp(lambda:exec(J,{**SC.__dict__,'lit':1}),(*JR,.52),.42,1.96)))
+    # ---- Library
+    def lb():
+        house(4.6,3.8,2.75,pv,ph,tl,1.25,.5,ph,2,.95,True,fl,st)
+        for k,(w,z) in enumerate(((3.6,4.6),(3.0,6.75),(2.4,8.9))):
+            box((w,w*.85,1.4),pl,(0,0,z+.45),bev=.01);box((w*.62,.03,.72),shj,(0,-w*.425-.01,z+.5),bev=0)
+            for i in range(-4,5):box((.022,.03,.74),pv,(i*w*.072,-w*.425-.03,z+.5),bev=.001)
+            for s in(-1,1):box((.12,.12,1.5),pv,(s*w/2,-w*.425,z+.45),bev=.01)
+            roof(w+1.9,w*.85+1.9,1.35 if k==2 else 1.0,z+1.15,tl,.16,.34);box((w+1.4,w*.85+1.4,.05),ph,(0,0,z+1.12),bev=0);light('POINT',(0,-.3,z+.5),14,HOT,.2)
+        tube([(0,0,11.3),(0,0,13.4)],.05,blk);[lathe([(0,-.02),(.24-.02*i,-.02),(.24-.02*i,.02),(0,.02)],blk,(0,0,11.9+i*.20),seg=20) for i in range(6)];o=light('AREA',(0,-1.3,2.9),70,(1,.55,.27),1.4);aim(o,(0,1.2,1.5));[andon(s*1.75,-1.6,.56,.62,.14,pv,keep,1.4) for s in(-1,1)]
+    lamp(lambda:grp(lb,(*LIB,1.3),.34));grp(lambda:exec(src(SC.library,"w=wood('sh'","    fl=wood(",(("nx,nz=9,5","nx,nz=9,7"),)),{**SC.__dict__}),(LIB[0],LIB[1],1.75),.34)
+    # ---- Goals: the gate at the foot of the mountain, then steps and lanterns all the way up
+    def goal():
+        y=-7.
+        while y<40:
+            x=-1.6;z=float(rise(y))
+            while x<1.5:w=min(R.uniform(.55,.95),1.65-x);box((w-.035,.72,.26),wet,(x+w/2,y,z-.05),(R.uniform(-.01,.01),R.uniform(-.01,.01),0),.02);x+=w
+            y+=.76
+        torii(0,-.05,2.0,red,blk,st)
+        for yy in(13,23,33):torii(yy,float(rise(yy))-.05,1.25,red,blk,st)
+        for i in range(8):
+            yy=-3.2+i*4.6
+            for s in(-1,1):lantern_stone(s*(3.0 if i else 4.6),yy,float(rise(yy))-.04,1.25,1.5,st,slo)
+    lamp(lambda:grp(goal,(*GO,0),GR))
+    tr=[];sm=emit('trail',(1,.42,.12),26) # lamps up the mountain itself
+    for i in range(16):
+        t=i/15;x=(12+t*(MX-26)) if T else 24+t*60+math.sin(t*15)*(15*(1-t)+3);y=74+t*176;z=float(mt(np.array([x]),np.array([y]))[0])+1.4;o=lathe([(0,-.55),(.3,-.45),(.42,0),(.3,.45),(0,.55)],sm,(x,y,z),seg=14,name='trail');o.visible_shadow=False;o['trail']=1;tr.append((x,y,z))
+    sc['trail']=[v for p in tr for v in p]
+    # ---- Settings: the bell tower
+    def bell():
+        house(2.7,2.7,2.7,pv,ph,tl,1.5,.7,None,2,.95,False,fl,st);br=plain('bronze',(.17,.20,.13),.45,.85)
+        lathe([(0,1.62),(.12,1.62),(.34,1.50),(.44,1.28),(.48,.70),(.56,.30),(.60,.18),(.60,.10),(.54,.10),(.42,.70),(.36,1.3),(0,1.45)],br,(0,0,1.45),seg=64,fn=lambda a,r,z,t:r*(1+.012*(abs(math.cos(4*a))>.96)));tube([(0,0,3.05),(0,0,3.4)],.05,br);cyl(.09,1.7,pv,(-1.35,-.75,2.15),(0,math.pi/2,.5));light('POINT',(0,-.6,2.95),30,HOT,.15);andon(1.0,-1.0,.78,.55,.13,pv,keep,1.3)
+    lamp(lambda:grp(bell,(*BL,.5),-.35))
+    # ---- Habits
+    z=H1(*SM);bo=lathe([(0,0),(1.25,.0),(1.32,.22),(1.12,.42),(.75,.47),(0,.48)],st,(*SM,z-.12),seg=90,fn=lambda a,r,z,t:r*(1+.16*noise.noise(Vector((math.cos(a)*1.4,math.sin(a)*1.4,z*2+3)))),sc=(1.3,1.2,1.08));grp(monk,(SM[0],SM[1],z+.40),-.42,1.5)
+    lamp(lambda:[lantern_stone(SM[0]+a,SM[1]+b,H1(SM[0]+a,SM[1]+b)-.05,.95,1,st,slo) for a,b in((-2.0,1.5),(1.9 if T else 2.3,-.6 if T else -.3))])
+    for x,y,s in(((0.6,-3.4,.6),(9.6,-3.6,.7),(-.6,6,.6),(11.4,3.5,.7)) if T else ((3.0,-7.2,.7),(3.6,-8.6,.45),(10.6,-10.0,.8),(18.5,-8.6,.9),(1.6,3.6,.8),(20.5,6.8,.7),(-6.8,-14,.6),(-3.9,-22,.45),(12.4,-9.2,.5))):lathe([(0,0),(.9,.0),(1.0,.3),(.75,.7),(.3,.95),(0,1)],st,(x,y,H1(x,y)-.25),seg=60,fn=lambda a,r,z,t:r*(1+.35*noise.noise(Vector((math.cos(a)*1.3+x,math.sin(a)*1.3,z*2)))),sc=(s,s*.8,s*.8))
+    for i,(x,y,w,d,c) in enumerate(((SM[0]+1.5,SM[1]+1,7,6,700),(-15,-4,8,7,260),(1,-18,14,18,260),(-9,9,8,6,200))):
+        L=leaves(20+i,c,(w,d,0),.045,ml,(0,0,0));me=L.data;n_=len(me.vertices);co=np.empty(n_*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3);co[:,2]+=np.maximum(hf(co[:,0]+x,co[:,1]+y),-.54)+.05;me.vertices.foreach_set('co',co.ravel());L.location=(x,y,0)
+CAMS=dict(wide=((0,-33,7.6),(1.2,6,4.9),25,(2048,1152)),tall=((0,-50,22),(0,4,10.4),33,(936,1998)),habits=((3.9,-19.6,1.75),(8.6,-9,2.05),30,(1600,900)),goals=((11.2,1.2,2.0),(17.9,23.5,6.6),25,(1600,900)))
+def setcam(k):
+    c,t,l,r=CAMS[k];cam(c,t,l,*((3.2,(SM[0],SM[1],1.2)) if k=='habits' else ()));return r
+BASE={};EXPO=dict(day=.55,over=.9,gold=1.05,night=2.3,lamps=.8)
+def sky(v):
+    s=bpy.context.scene;w=s.world;w.use_nodes=True;t=w.node_tree;t.nodes.clear();L=t.links.new;nn=lambda ty:t.nodes.new('ShaderNode'+ty)
+    for o in list(D.objects):
+        if o.get('sky'):D.objects.remove(o)
+    out=nn('OutputWorld');bg=nn('Background');L(bg.outputs[0],out.inputs[0])
+    def sun(az,el,e,c,size=.01):
+        a=math.radians(az);b=math.radians(el);o=light('SUN',(0,0,0),e,c,size);o.data.angle=size;o.rotation_euler=Vector((-math.sin(a)*math.cos(b),-math.cos(a)*math.cos(b),-math.sin(b))).to_track_quat('-Z','Y').to_euler();o['sky']=1
+    if v=='lamps':bg.inputs[1].default_value=0
+    else:
+        co=nn('TexCoord');sx=nn('SeparateXYZ');L(co.outputs['Generated'],sx.inputs[0])
+        def m(op,a,b=0.,c=0.):
+            x=nn('Math');x.operation=op
+            for i,q in enumerate((a,b,c)):
+                if isinstance(q,(int,float)):x.inputs[i].default_value=q
+                else:L(q,x.inputs[i])
+            return x.outputs[0]
+        z=m('MAXIMUM',sx.outputs[2],.035);cv=nn('CombineXYZ');L(m('DIVIDE',sx.outputs[0],m('ADD',z,.12)),cv.inputs[0]);L(m('DIVIDE',sx.outputs[1],m('ADD',z,.12)),cv.inputs[1]);nz=nn('TexNoise');nz.inputs['Scale'].default_value=.55;nz.inputs['Detail'].default_value=12;nz.inputs['Roughness'].default_value=.58;nz.inputs['Distortion'].default_value=.4;L(cv.outputs[0],nz.inputs[0])
+        G=dict(day=[(0,(.62,.72,.80)),(.10,(.34,.52,.74)),(.5,(.10,.23,.50))],over=[(0,(.55,.58,.60)),(.25,(.42,.45,.48)),(1,(.30,.33,.37))],gold=[(0,(1.0,.40,.13)),(.07,(.92,.36,.15)),(.20,(.45,.24,.22)),(.5,(.10,.12,.22))],night=[(0,(.060,.045,.060)),(.08,(.024,.028,.055)),(.5,(.005,.009,.024))])[v]
+        def ramp(f,S):
+            r=nn('ValToRGB');e=r.color_ramp.elements;e[0].position,e[0].color=S[0][0],(*S[0][1],1);e[1].position,e[1].color=S[-1][0],(*S[-1][1],1)
+            for p,c in S[1:-1]:q=e.new(p);q.color=(*c,1)
+            L(f,r.inputs[0]);return r.outputs[0]
+        base=ramp(sx.outputs[2],G);cl=ramp(nz.outputs[0],[(dict(day=.50,over=.28,gold=.47,night=.52)[v],(0,0,0)),(dict(day=.68,over=.75,gold=.70,night=.78)[v],(1,1,1))]);mx=nn('Mix');mx.data_type='RGBA';L(cl,mx.inputs[0]);L(base,mx.inputs[6]);cc=dict(day=(.95,.95,.96),over=(.66,.68,.70),gold=(1.25,.42,.17),night=(.050,.050,.070))[v];mx.inputs[7].default_value=(*cc,1);L(mx.outputs[2],bg.inputs[0]);bg.inputs[1].default_value=1.
+        if v=='day':sun(-128,34,3.6,(1,.93,.82))
+        if v=='over':sun(-100,55,.5,(.9,.95,1),.6)
+        if v=='gold':
+            sun(-17,12,6.5,(1,.50,.20));sun(150,30,.35,(.6,.7,1),1.)
+        if v=='night':
+            sun(-15,17,.75,(.62,.74,1),.02);o=moon((33*0+900*math.sin(math.radians(-11)),900*math.cos(math.radians(-11)),900*math.tan(math.radians(15.5))),34,.62,(1,.90,.74),(.50,.44,.38));o['sky']=1;o.visible_diffuse=False
+        if v=='gold':
+            a=math.radians(-17);n=N('sunm');n.surf(n.n('Emission',i={'Color':(1,.62,.28,1),'Strength':9.}).outputs[0]);o=lathe([(0,-1),(.5,-.87),(.87,-.5),(1,0),(.87,.5),(.5,.87),(0,1)],n.m,(900*math.sin(a),900*math.cos(a),900*math.tan(math.radians(11.5))),seg=60,sc=(17,17,17));o['sky']=1;o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
+    on=v in('lamps',)
+    for o in D.objects:
+        if o.get('trail'):o.hide_render=not on
+    for o in LAMPS:
+        o['e']=o.get('e',o.data.energy);o.data.energy=o['e'] if on else 0
+    for m_ in D.materials:
+        if m_.name.split('.')[0] in('pon','slo','flm','keep','shj','trail'):
+            for x in m_.node_tree.nodes:
+                if x.type=='EMISSION':
+                    s_=x.inputs['Strength'];key=(m_.name,x.name)
+                    if key not in BASE:BASE[key]=(s_.links[0].from_socket if s_.is_linked else None,s_.default_value)
+                    src_,val=BASE[key]
+                    for l in list(s_.links):m_.node_tree.links.remove(l)
+                    if on:
+                        if src_:m_.node_tree.links.new(src_,s_)
+                        else:s_.default_value=val
+                    else:s_.default_value=0
+def passes(path,w,h):
+    """R depth (log 2-400 m), G things the wind moves, B water"""
+    s=bpy.context.scene;mats={};s.render.engine='CYCLES';s.render.use_persistent_data=False
+    for nm,g,b in(('o',0,0),('w',1,0),('l',0,1)):
+        n=N('pass'+nm);d=n.n('CameraData').outputs['View Distance'];q=n.math('DIVIDE',n.math('LOGARITHM',n.math('MAXIMUM',d,2.),math.e),math.log(400.),0,True);cv=n.n('CombineColor',i={0:q,1:float(g),2:float(b)});n.surf(n.n('Emission',i={'Color':cv.outputs[0],'Strength':1.}).outputs[0]);mats[nm]=n.m
+    for me in list(D.meshes)+list(D.curves):
+        for i,m_ in enumerate(me.materials):
+            b=m_.name.split('.')[0] if m_ else '';me.materials[i]=mats['w' if b in('susuki','fern','maple','needle') or b.startswith('ban') else 'l' if b=='lakew' else 'o']
+    for o in list(D.objects):
+        if o.get('sky'):D.objects.remove(o)
+    world((1,0,0),(1,0,0),1);s.cycles.samples=12;s.cycles.use_denoising=False;s.cycles.max_bounces=0;s.render.resolution_x=w;s.render.resolution_y=h;s.render.resolution_percentage=100;s.view_settings.view_transform='Raw';s.view_settings.look='None';s.view_settings.exposure=0;s.render.image_settings.color_mode='RGB';s.render.image_settings.color_depth='16';s.render.filepath=path;bpy.ops.render.render(write_still=True)
+if __name__=='__main__':
+    a=sys.argv;t=time.time();valley(float(a[6]) if len(a)>6 else 1.);print('BUILT',round(time.time()-t),len(D.objects),flush=True)
+    V=a[5].split(',')
+    for k in a[4].split(','):
+        W,H=setcam(k)
+        for v in V:
+            if v!='mask':sky(v);render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
+    if 'mask' in V:
+        for k in a[4].split(','):W,H=setcam(k);p=int(a[2]);passes(f'{a[1]}_{k}_mask.png',W*p//200,H*p//200)
+    print('DONE',flush=True)
