@@ -9,7 +9,7 @@ def refine(o,n=3):
     for _ in range(n):
         s_=np.zeros_like(v);d=np.zeros(len(v));np.add.at(s_,u[:,0],v[u[:,1]]);np.add.at(s_,u[:,1],v[u[:,0]]);np.add.at(d,u.ravel(),1);w=v+.45*(s_/d[:,None]-v);w[bd]=v[bd];v=w
     mt=me.materials[0];o.modifiers.clear();n_=mesh('r',v,F.astype(np.int32));n_.materials.append(mt);n_.polygons.foreach_set('use_smooth',[True]*len(F));o.data=n_
-for q in('kimono','hakama'):refine(D.objects[q])
+for q in('kimono',):refine(D.objects[q])
 dg=bpy.context.evaluated_depsgraph_get();G={};R=[]
 for o in list(D.objects):
     if o.type not in('MESH','CURVE'):continue

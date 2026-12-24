@@ -62,31 +62,22 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - `g.type==='Tick'` (missing = milestone goal). `recalc` leaves them alone; `goaltick` flips Active/Achieved + `achievedOn`.
   Type can only be changed while the goal has no milestones.
 
-## Cinematic look (hq-v30, approved by Bailey 23 Dec 2026)
-- The pages (`#app`) are unchanged. `#hero` sits above them: a rendered film scene per page + title + key numbers. All of it is in two marked blocks,
-  "CINEMATIC SKIN", at the end of the `<style>` and just before `const commit`. Edit them there directly.
-- `film()` runs at the end of `renderNow()`; it only READS state. `heroCopy(r)` = words, `embers()` = drifting sparks.
-  hq: blade heats to the first active milestone goal's % (`mainGoal`). today: 8 lanterns light with habits done. goals: path lights with goal %. journal: candle lit while a review waits.
-- Full view (hq-v31): `fullView(on)` puts `body.wide` on; opens with a fresh scroll-up / pull-down at the very top, the "Full view" button or ArrowUp; scroll down, swipe up, Esc or
-  "Back to page" closes. Mouse moves the scene a little; on phone drag sideways to pan (`--fx`). Don't name a body class `full` (that's the lantern layer: opacity 0).
-- HQ hero text is in normal flow (`.under`), and hero heights scale with `--w`: check 820, 1100, 1536, 1920 and 2560 wide after any hero change.
-- Moments (`slash`, `flyLight`, `sealFx`) are overlays fired by one capture-phase click listener that compares `snap()` before/after. They never touch data. Off with reduced motion.
-- hq-v34: ticking the last habit opens `dayPop()` (stays up): "Review day" (`ddrev` → `finish('')`), then "Write daily review" (`ddj` → today's Daily entry). Works with reduced motion. Not shown once the day is reviewed.
-- `.todayh`/`.libraryh` hide the page's own count line because the hero shows it. New pages need an entry in film()'s list, heroCopy and a `.<route>h` CSS rule (desktop + phone).
-- Pictures: `art/*.webp` (all listed in sw.js ASSETS), Blender renders; how to redo them is in `_source/cinema/README.md`. Changing a picture = bump the version.
-- Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate. He'll tweak it as he uses it.
-- An earlier 3D mountain page (hq-v27/28) was dropped as hard to navigate.
-
-## The Valley (live since hq-v35, approved by Bailey 24 Dec 2026; replaced the Hall)
-- ONE cohesive landscape: mountain, torii at its foot = Goals, great hall = HQ, lantern path = Today, pagoda = Library, writing hut = Journal, bell tower = Settings, masked samurai meditating = Habits.
-- HQ opens in it (launch with no hash or `#hq`; `body.boothall` = dark cover while it loads, 7s limit). `#today`, `#journal` etc. (alerts) go straight to the page. No data yet, no WebGL, or a picture fails = the normal page.
-- Code: blocks "THE SKY" + "THE VALLEY" in index.html (still called `HALL`/`#hall` inside) and "THE VALLEY" in the style; edit them there directly. It only reads state. `MAPS` = click shapes, lamp spots and sign places per layout.
-- Pictures in `art/v/` per layout (wide = laptop, tall = phone, its own arrangement): day, over, gold, night (all lamps out) + lamps (added on top) + mask (R depth, G wind, B water). Close-ups `habits_*`, `goals_*` are those pages' top scenes (`closeUp`).
-- Redo a picture: `_source/valley/`. `world.py` (Blender, ~4 min each; masks in a separate run because of memory), then `post.py`. `BOX=x0,x1,y0,y1` renders just a window to patch one thing (`patch.py`). Any picture change = bump the version.
-- The samurai: `mhbody.py` poses the CC0 MakeHuman body, `monk2.py` simulates the cloth and builds armour/mask/hat, `mjoin.py` merges it to `monk_j.blend`, which world.py loads. Bailey rejected the first one as "looks like clay": keep real cloth and fine detail.
-- Light = real sun height; weather = open-meteo.com with his place rounded to ~10 km, asked by button, kept in localStorage `hq_sky` on that device only. Never put his location in this repo.
-- Frames too slow = it lowers its own resolution (`q`).
-- Next (agreed order): a unique menu for every place + different rewards for tick-only goals and milestone goals; close-ups for the other five places; then gamify it (unlock things by consistency). Signs must never cover a building; must feel smooth like a top game.
+## Cinematic look + the Valley (hq-v30 to v36, approved by Bailey)
+- HQ opens in ONE cohesive landscape: mountain, torii at its foot = Goals, great hall = HQ, lantern path = Today, pagoda = Library, writing hut = Journal, bell tower = Settings, black ronin standing on a rock = Habits.
+  Launch with no hash or `#hq` opens it (`body.boothall` = dark cover while it loads, 7s limit). `#today` etc. (alerts) go straight to the page. No data yet, no WebGL, or a picture fails = the normal page.
+- Code: blocks "PLACES" and "THE VALLEY" (style), "HONOUR", "CINEMATIC SKIN", "THE SKY", "THE VALLEY" (script; still called `HALL`/`#hall` inside). Edit index.html directly. They only read state, except `gameCheck` and the unlock on/off switch.
+- Each page's top scene = `closeUp(page)`: `art/v/<page>_{day,gold,night}.webp` + `_lamps.webp` (light alone, added on top). Live state: hq blade heats to the main goal's % (`.blade`), today's 8 lanterns light with habits done (`LAN` = where they are), goals path, journal lamp dim unless a review waits. The library pictures are mirrored so the title sits clear.
+- **The flight (v36, his words: "clean and uninterrupted all the way"):** `enter(k)` renders the page behind the valley first, then `flyView(e)` moves the valley picture and the page's own picture together about the same spot (`anc` in `MAPS` and `CL` = centre + size of a metre in each), melts one into the other and ends exactly on the page's picture; `land()` then shows the page. Back to the valley = the same in reverse. Never add a fade to black, a jump or a scale animation at the end (`body.flown` stops the slow push). If a scene moves on its page (`--ty`, `--fx`, `--sh`), nothing else needs changing: it is measured.
+- Every place has its own table: Today = lantern ticks + tasks as path stones, Habits = `dojo()` name plates, Goals = `climb()` mountain trail, Journal = `openBook()`, Library = `shelves()` (area filter), Settings = `bellTower()` (ring = Sync now), HQ = banners + `record()`.
+- Rewards (`REWQ`/`rewNext`, one at a time, never over a pop-up or while typing): milestone = you climb to the next lantern; goal with milestones = summit + sunrise; goal you tick = wooden wish plaque stamped and carried off with petals; unlock / new rank = seal + what is new.
+- **Honour (v36):** points from what is already saved (`facts`, `honourOf`, `HON`), ranks `RANKS`, unlocks `UNL`. Stored in `S.game={top,got,off}` only; `top` and `got` never go down (merge = max / union). To add an unlock: one line in `UNL`, plus either drawing in `earned()` / the aurora in the shader, or a cut-out picture (`UB` = its place).
+- Pictures in `art/v/` per layout (wide = laptop, tall = phone): day, over, gold, night (lamps out) + lamps + mask (R depth, G wind, B water) + cut-outs of unlocks (`wide_day_banners.webp` ...). Any picture change = bump the version and list new files in sw.js.
+- Redo a picture: `_source/valley/` (README there). Bailey rejected a clay-looking samurai and a seated one: keep real cloth, black lacquer, fine detail.
+- Light = real sun height; weather = open-meteo.com with his place rounded to ~10 km, asked by button, kept in localStorage `hq_sky` on that device only. Never put his location in this repo. Frames too slow = it lowers its own resolution (`q`).
+- Full view: `fullView(on)` puts `body.wide` on; fresh scroll-up / pull-down at the very top, the button or ArrowUp. Don't name a body class `full`. After any hero change check 820, 1100, 1536, 1920, 2560 wide and phone.
+- hq-v34: ticking the last habit opens `dayPop()`: "Review day", then "Write daily review". Not shown once the day is reviewed.
+- Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate, Ghost of Tsushima feel, no lag. Signs must never cover a building.
+- Ideas for later: more unlocks and ranks, sound, seasons.
 
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one

@@ -63,6 +63,26 @@ def seated():
             for q in('1','2','3'):
                 k_=f'finger{f_}-{q}.{s}';ax=nrm(P.at(i_)-P.at(l_))*(1 if s=='L' else -1);a_=(10 if q=='1' else 14)*d;K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);P.rot(k_,np.eye(3)+np.sin(a_)*K+(1-np.cos(a_))*K@K)
     return P.skin(),F,P
+def standing():
+    """on his feet, arms relaxed, head turned a little to his left"""
+    V,F,B,W=load();P=Pose(V,B,W);d=np.pi/180;rz=lambda a:np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1.]])
+    P.rot('neck01',rx(5*d));P.rot('head',rz(16*d)@rx(7*d))
+    for s,sg in(('L',1),('R',-1)):
+        m=lambda x,y,z:np.array([sg*x,y,z],float)
+        P.rot('upperleg01.'+s,rx((-7 if s=='L' else 7)*d));P.rot('lowerleg01.'+s,rx(5*d));P.rot('foot.'+s,rx((2 if s=='L' else -12)*d))
+        ua,la,ha='upperarm01.'+s,'lowerarm01.'+s,'wrist.'+s;h=P.at(ua);k=P.at(la);a=P.at(ha);p0,q0=k-h,a-k
+        p1,q1=(m(.30,.06,-.95),m(.12,-.30,-.94)) if s=='L' else (m(.30,.10,-.95),m(.14,-.22,-.96))
+        P.rot(ua,fr(p1,perp(q1,p1))@fr(p0,perp(q0,p0)).T);cur=fr(P.at(ha)-P.at(la),perp(P.at(la)-P.at(ua),P.at(ha)-P.at(la)));P.rot(la,fr(q1,perp(p1,q1))@cur.T)
+        i_='finger2-1.'+s;l_='finger5-1.'+s # palm to the thigh, fingers gently curled
+        hd=P.at('finger3-1.'+s)-P.at(ha);ac=P.at(i_)-P.at(l_);P.rot(ha,fr(m(.06,-.20,-.97),m(.0,-1,.18))@fr(hd,ac).T);ax=nrm(P.at(i_)-P.at(l_))
+        n_=nrm(np.cross(P.at('finger3-1.'+s)-P.at(ha),ax));sgn=1 if (n_@m(-1,0,0))>0 else -1
+        for f_ in '2345':
+            for q in '123':
+                a_=(9+5*(int(f_)-2)+4*int(q))*d*sgn*(1);ax=nrm(P.at(i_)-P.at(l_));K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);M=np.eye(3)+np.sin(a_)*K+(1-np.cos(a_))*K@K
+                v0=P.at(f'finger{f_}-{q}.{s}','t')-P.at(f'finger{f_}-{q}.{s}')
+                if (M@v0-v0)@m(-1,0,0)<0:M=M.T
+                P.rot(f'finger{f_}-{q}.{s}',M)
+    return P.skin(),F,P
 if __name__=='__main__':
     from lib import *
     v,F,P=seated();reset();world((.5,.55,.6),(.5,.5,.5),1);u=sorted({i for f in F for i in f});ix={a:i for i,a in enumerate(u)};bm=v[u];print('z',bm.min(0),bm.max(0),len(u))
