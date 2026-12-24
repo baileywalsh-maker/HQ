@@ -1,6 +1,6 @@
-const CACHE = 'hq-v34';
-const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './favicon-32.png', './favicon-64.png',
-  './art/goals_off.webp', './art/goals_on.webp', './art/habits.webp', './art/hall.webp', './art/hall-depth.png', './art/hq.webp', './art/hq_hot.webp', './art/journal_off.webp', './art/journal_on.webp', './art/library.webp', './art/nunito.woff2', './art/settings.webp', './art/today_off.webp', './art/today_on.webp'];
+const CACHE = 'hq-v35';
+const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './favicon-32.png', './favicon-64.png', './art/hq.webp', './art/hq_hot.webp', './art/journal_off.webp', './art/journal_on.webp', './art/library.webp', './art/nunito.woff2', './art/settings.webp', './art/today_off.webp', './art/today_on.webp',
+  './art/v/goals_day.webp', './art/v/goals_gold.webp', './art/v/goals_lamps.webp', './art/v/goals_night.webp', './art/v/habits_day.webp', './art/v/habits_gold.webp', './art/v/habits_lamps.webp', './art/v/habits_night.webp', './art/v/tall_day.webp', './art/v/tall_gold.webp', './art/v/tall_lamps.webp', './art/v/tall_mask.png', './art/v/tall_night.webp', './art/v/tall_over.webp', './art/v/wide_day.webp', './art/v/wide_gold.webp', './art/v/wide_lamps.webp', './art/v/wide_mask.png', './art/v/wide_night.webp', './art/v/wide_over.webp'];
 self.addEventListener('install', e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });

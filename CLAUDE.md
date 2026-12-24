@@ -77,22 +77,16 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate. He'll tweak it as he uses it.
 - An earlier 3D mountain page (hq-v27/28) was dropped as hard to navigate.
 
-## The Hall (hq-v32, approved by Bailey 23 Dec 2026)
-- `HALL` in index.html ("THE HALL" blocks in the style and script; edit them there). One rendered 360 room (`art/hall.webp`, 6144x1365, latitude +-40) with a depth map
-  (`art/hall-depth.png`, log scale 1-60 m) so the camera really moves. Seven bays, 51.4 degrees apart, in menu order, HQ at 0. Loaded only when opened.
-- hq-v33: HQ opens in the Hall (launch with no hash or `#hq`; `body.boothall` = dark cover while it loads, 7s limit). `#today`, `#journal` etc. (alerts) go straight to the page.
-  No data yet, no WebGL, or the picture fails = the normal page. Also opens from the Hall button or a second scroll-up / pull-down in full view.
-- Framing (hq-v33): `vf()` = lens, `BW()` = how far in you stand, `P0()` = resting tilt (keeps signs clear of the menu). `foc`/`ff` + shader `Z,B` dim the neighbours once settled; they come back while turning.
-- Drag/arrow keys look, tap a bay/its number/Open/menu name walks in.
-  `HALL.on` = open. It only reads state; `info()` = the live numbers under the signs. If WebGL fails: a toast, and the page stays as it was.
-- Scene source `_source/cinema/hall.py` (52 min render, needs lib.py + scenes.py) and `signs.py` (sign lettering). Adding or renaming a section means rendering the room again.
-
-## The Valley (PREVIEW only, `preview.html` + `preview/v/`, started 23 Dec 2026, waiting for Bailey's yes)
-- Replaces the Hall: ONE cohesive landscape (mountain, torii at its foot, HQ hall, pagoda library, writing hut, bell tower = settings, masked samurai meditating = habits). Click a place, camera flies in.
-- `preview.html` is BUILT: `_source/valley/mkprev.py` takes index.html and swaps in `valley.js` + `grounds.css`. Edit those, not preview.html.
-- Pictures per layout (wide = laptop, tall = phone, its own arrangement): day, over, gold, night (all lamps out) + lamps (added on top) + mask (R depth, G wind, B water). Render `world.py` (Blender, ~4 min a picture), masks in a separate run (memory), then `post.py`.
+## The Valley (live since hq-v35, approved by Bailey 24 Dec 2026; replaced the Hall)
+- ONE cohesive landscape: mountain, torii at its foot = Goals, great hall = HQ, lantern path = Today, pagoda = Library, writing hut = Journal, bell tower = Settings, masked samurai meditating = Habits.
+- HQ opens in it (launch with no hash or `#hq`; `body.boothall` = dark cover while it loads, 7s limit). `#today`, `#journal` etc. (alerts) go straight to the page. No data yet, no WebGL, or a picture fails = the normal page.
+- Code: blocks "THE SKY" + "THE VALLEY" in index.html (still called `HALL`/`#hall` inside) and "THE VALLEY" in the style; edit them there directly. It only reads state. `MAPS` = click shapes, lamp spots and sign places per layout.
+- Pictures in `art/v/` per layout (wide = laptop, tall = phone, its own arrangement): day, over, gold, night (all lamps out) + lamps (added on top) + mask (R depth, G wind, B water). Close-ups `habits_*`, `goals_*` are those pages' top scenes (`closeUp`).
+- Redo a picture: `_source/valley/`. `world.py` (Blender, ~4 min each; masks in a separate run because of memory), then `post.py`. `BOX=x0,x1,y0,y1` renders just a window to patch one thing (`patch.py`). Any picture change = bump the version.
+- The samurai: `mhbody.py` poses the CC0 MakeHuman body, `monk2.py` simulates the cloth and builds armour/mask/hat, `mjoin.py` merges it to `monk_j.blend`, which world.py loads. Bailey rejected the first one as "looks like clay": keep real cloth and fine detail.
 - Light = real sun height; weather = open-meteo.com with his place rounded to ~10 km, asked by button, kept in localStorage `hq_sky` on that device only. Never put his location in this repo.
-- He wants (agreed order): 1 this world, 2 a unique menu for every place + different rewards for tick-only goals and milestone goals, 3 gamify it (unlock things by consistency). Signs must never cover a building; must feel smooth like a top game.
+- Frames too slow = it lowers its own resolution (`q`).
+- Next (agreed order): a unique menu for every place + different rewards for tick-only goals and milestone goals; close-ups for the other five places; then gamify it (unlock things by consistency). Signs must never cover a building; must feel smooth like a top game.
 
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
