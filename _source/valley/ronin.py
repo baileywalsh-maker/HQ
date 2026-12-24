@@ -1,5 +1,6 @@
 """The masked swordsman, seated. python monk2.py [frames] -> monk.blend (all parts, ground at z=0, faces -y)"""
 import sys,time
+import os
 from lib import *
 from mhbody import *
 from skimage import measure
@@ -121,7 +122,7 @@ def build():
         t=j/(mv-1)
         for i in range(mu):
             u_=i/(mu-1);q_=2*u_-1;w_=.205+.47*t**.8;v.append((w_*q_+.010*math.sin(u_*40)*min(1,t*4),nk[1]+.105-.075*q_*q_+.62*t+.018*math.cos(u_*40)*min(1,t*4),nk[2]-.012-.045*q_*q_-.80*t));uv.append((u_*3,t))
-    f=np.array([(j*mu+i,j*mu+i+1,(j+1)*mu+i+1,(j+1)*mu+i) for j in range(mv-1) for i in range(mu-1)],np.int32);v=np.array(v);uv=np.array(uv);pinned=np.arange(len(v))<mu*3;ids=np.arange(len(v));v2,f2=tatter(np.concatenate([v,ids[:,None]],1),f,uv,.13,8);CP=obj('cape',mesh('cape',v2[:,:3],f2.astype(np.int32)),cape,smooth=True);pinc=pinned[v2[:,3].astype(int)]
+    f=np.array([(j*mu+i,j*mu+i+1,(j+1)*mu+i+1,(j+1)*mu+i) for j in range(mv-1) for i in range(mu-1)],np.int32);v=np.array(v);uv=np.array(uv);pinned=np.arange(len(v))<mu*3;ids=np.arange(len(v));v2,f2=tatter(np.concatenate([v,ids[:,None]],1),f,uv,.13,8);capefly=cape.copy();capefly.name='capefly';CP=obj('cape',mesh('cape',v2[:,:3],f2.astype(np.int32)),capefly,smooth=True);pinc=pinned[v2[:,3].astype(int)]
     for o in(B,):o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.012;o.collision.cloth_friction=10
     sim(K,pin,.045,.20,.16,9,45);sim(H,pinh,.015,.25,.30,6);CP.hide_viewport=True
     for ty,st_,dr,loc_ in(('WIND',WIND,(math.radians(-90),0,math.radians(0)),(0,-3,1)),('TURBULENCE',9.,(0,0,0),(.3,.6,.7))):
@@ -258,7 +259,7 @@ def build():
             a=2*np.pi*i/nu;fr_=.5-.5*math.sin(a);R_=.066+.105*math.sin(t*math.pi*.62)**1.0+.012*fr_;w1=t*4.4+.45*math.sin(a+1)+.16*math.sin(3*a);R_+=.0100*abs(math.sin(w1*math.pi))**.5+.0025*math.sin(a*13+t*22);z=nk[2]+.075-.018*fr_-.150*t**1.35-.020*fr_*t;v.append((R_*math.cos(a)*1.10,nk[1]+.004+R_*math.sin(a),z))
     f=np.array([(j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i) for j in range(nv-1) for i in range(nu)],np.int32);fin(obj('cowl',mesh('cowl',v,f),cape,smooth=True),.003,1)
     # ---- face: lacquered half mask taken from his own face, throat plates, wrapped head
-    Rh=P.R['head'];Th=P.T['head'];ez=J('eye.L')if 'eye.L' in P.B else None;er=P.B['eye.L']['h'];hr=W0;chin=hr[(isin('jaw')|head)&(hr[:,1]<er[1]+.02)][:,2];fm=head&(hr[:,2]<er[2]-.013+.020*np.exp(-(hr[:,0]/.012)**2))&(hr[:,1]<er[1]+.062)&(hr[:,2]>er[2]-.118)&(np.abs(hr[:,0])<.09);fs=[q for q in Fa if fm[q].all()];hb=[i for i,q in enumerate(Fa) if head[q].all()];B.data.materials.append(D.materials['dark'])
+    Rh=P.R['head'];Th=P.T['head'];ez=J('eye.L')if 'eye.L' in P.B else None;er=P.B['eye.L']['h'];hr=W0;chin=hr[(isin('jaw')|head)&(hr[:,1]<er[1]+.02)][:,2];fm=head&(hr[:,2]<er[2]-.013+.020*np.exp(-(hr[:,0]/.012)**2))&(hr[:,1]<er[1]+.062)&(hr[:,2]>er[2]-.118)&(np.abs(hr[:,0])<.09);fs=[q for q in Fa if fm[q].all()];hb=[i for i,q in enumerate(Fa) if head[q].all()];B.data.materials.append(plain('void',(.0015,.0012,.0012),1.))
     for i in hb:B.data.polygons[i].material_index=1
     uu=np.unique(np.concatenate(fs));i2=-np.ones(len(V),int);i2[uu]=np.arange(len(uu));me=mesh('mempo',hr[uu],[tuple(int(i2[i]) for i in q) for q in fs]);nr=np.empty(len(uu)*3,np.float32);me.vertices.foreach_get('normal',nr) if hasattr(me.vertices[0],'normal') else None;nr=nr.reshape(-1,3);q=hr[uu];tf=tris(D.objects.new('x',me));q=q+nr*.0085
     # designed on a smooth shell round his face, not on his own features
@@ -290,18 +291,15 @@ def build():
     # keep his own nose, lips and chin behind the mask
     pp=hr[hu];th_=np.arctan2(pp[:,0],ya-pp[:,1]);r_=np.hypot(pp[:,0],ya-pp[:,1]);zz_=pp[:,2]-mz;lim=Rf(np.stack([np.clip(zz_,-.062,.070),np.clip(th_,-1.36,1.36)],1))-.016;ok=(np.abs(th_)<1.2)&(zz_>-.060)&(zz_<.074)&(r_>lim);nr_=np.where(ok,lim,r_);pp=np.stack([nr_*np.sin(th_),ya-nr_*np.cos(th_),pp[:,2]],1)
     for a,b in zip(hu[ok],pp[ok]):B.data.vertices[int(ix[a])].co=hw(*b)
-    oni=lacquer('oni',(.013,.0125,.0145),.12);pr=[x for x in oni.node_tree.nodes if x.type=='BSDF_PRINCIPLED'][0]
-    for l_ in list(pr.inputs['Roughness'].links)+list(pr.inputs['Normal'].links):oni.node_tree.links.remove(l_)
-    pr.inputs['Roughness'].default_value=.27;pr.inputs['Coat Weight'].default_value=.5;pr.inputs['Coat Roughness'].default_value=.12
-    obj('mempo',mesh('mempo',vv3,qf[~im].reshape(-1,4).astype(np.int32)),oni,smooth=True);obj('mouth',mesh('mouth',vv3,qf[im].reshape(-1,4).astype(np.int32)),plain('gum',(.004,.0035,.0035),.4),smooth=True)
-    rim=[vv3[id_[-1,k_]] for k_ in range(0,NA,3)]+[vv3[id_[k_,-1]] for k_ in range(NZ-1,-1,-6)]+[vv3[id_[0,k_]] for k_ in range(NA-1,-1,-3)]+[vv3[id_[k_,0]] for k_ in range(0,NZ,6)];tube([tuple(a) for a in rim]+[tuple(rim[0])],.0017,gold,10)
-    ivory=plain('ivory',(.42,.40,.37),.30,.6)
-    for up in(1,-1):
-        for i in range(8):
-            x=(i-3.5)*.0072;fg=i in(1,6);t_=x/.092;mc_=-.0035-.0085*(x/.031)**2;hh_=.0098*math.sqrt(max(0,1-(x/.0315)**2));L_=min(2*hh_*.92,.0135) if fg else hh_*.80;rb=float(Rf([[mc_,t_]])[0])+.0015
-            o=lathe([(0,-.002),(.0031,-.002),(.0033,L_*.4),(.0016 if fg else .0027,L_*.86),(0,L_)],ivory,hw(rb*math.sin(t_),ya-rb*math.cos(t_),mz+mc_+up*hh_),(math.pi if up>0 else 0,0,0),16)
-    for s in(-1,1):
-        for t_,z_ in((1.22,.030),(1.18,-.006)):rb=float(Rf([[z_,t_]])[0])+.0015;lathe([(0,.004),(.0036,.0035),(.0052,0),(.0036,-.0035),(0,-.004)],gold,hw(s*rb*math.sin(t_),ya-rb*math.cos(t_),mz+z_),seg=18)
+    # ---- cloth face wrap: over the nose, falling in folds into the cowl
+    NC,MC=241,120;tc=np.linspace(-1.55,1.55,NC);sg_=np.linspace(0,1,MC);T,Sg=np.meshgrid(tc,sg_);at=np.abs(T);au=np.abs(T*.092)
+    top_=.0600+.0050*np.exp(-(T/.17)**2)+.010*sm(.45,1.2,at);bot=-.088;vv=bot+(top_-bot)*Sg
+    R_=Rf(np.stack([np.clip(vv,-.050,.070).ravel(),np.clip(T,-1.36,1.36).ravel()],1)).reshape(T.shape)
+    nose_=.0145*sm(.066,.030,vv)*sm(-.004,.022,vv)*np.clip(1-(au/(.008+.016*sm(.060,.015,vv)))**2,0,1)
+    drop=top_-vv;fold=.0030*np.abs(np.sin(drop*150+2.6*np.cos(T*1.7)+.5*np.sin(T*5)))**.6+.0016*np.abs(np.sin(drop*310+T*9+2*np.sin(T*3)))**.7
+    R_=R_+.0050+nose_+fold*sm(.004,.020,drop)+.0022*np.clip(1-np.abs(drop-.004)/.004,0,1)+.016*sm(-.030,-.088,vv)
+    pc=np.stack([R_*np.sin(T),ya-R_*np.cos(T),mz+vv],-1);vc=np.array([hw(*q_) for q_ in pc.reshape(-1,3)]);id_=np.arange(NC*MC).reshape(MC,NC);qc=np.stack([id_[:-1,:-1],id_[:-1,1:],id_[1:,1:],id_[1:,:-1]],-1).reshape(-1,4).astype(np.int32)
+    fin(obj('facecloth',mesh('facecloth',vc,qc),cape,smooth=True),.0022,1)
     ct=er+np.array([0,.055,-.115]) # throat guard
     for row in range(4):
         R_=.066+.011*row;L=[];
@@ -311,26 +309,24 @@ def build():
             for th in np.linspace(-1.08,1.08,13):
                 for dt in(-.022,.022):
                     A_=[hw((R_+q_[0])*np.sin(th+dt),ct[1]-.012-(R_+q_[0])*np.cos(th+dt)*1.12,ct[2]-.0195*row+.010*(1-np.cos(th+dt))+q_[1]) for q_ in((.0036,-.0035),(.0046,-.0095),(.0100,-.0135))];tube(A_,.0013,cord,6)
-    for s in 'LR':
-        c=J('eye.'+s);lathe([(0,-.012),(.0085,-.0085),(.012,0),(.0085,.0085),(0,.012)],plain('eyeb',(.02,.015,.012),.15),tuple(c),seg=24)
-    hp=dens(V,[q for q in Fa if (head[q]&((hr[q][:,2]>er[2]+.016)|(hr[q][:,1]>er[1]+.070))&(hr[q][:,2]>er[2]-.13)).all()]);v,f=shell(hp,.010,.0065,1.0);v=smooth(v,f,4);loc_=(v+np.array([0,0,gz])-Th)@Rh;m=~((loc_[:,1]<er[1]+.055)&(loc_[:,2]<er[2]+.010));v,f=keep(v,f,m);l2=loc_[m][:0];v=v+0;w_=np.sin(v[:,2]*210+3*np.sin(v[:,0]*30)+v[:,1]*40);c=v.mean(0);v=v+(v-c)/np.linalg.norm(v-c,axis=1)[:,None]*(.0022*np.abs(w_)**.6)[:,None];fin(tris2(v,f,'wrap',drk),.002,1)
+    hairm=plain('hair',(.008,.006,.005),.32)
+    hz_=hr[:,2]-er[2];hy_=hr[:,1]-er[1];hm=head&(((hz_>.040)&(hy_>.012))|((hy_>.070)&(hz_>-.070)))
+    hp=dens(V,[q for q in Fa if hm[q].all()]);v,f=shell(hp,.0075,.0055,1.0);tris2(smooth(v,f,4),f,'hairbase',hairm)
+    hg=np.random.default_rng(11)
+    for s_ in(-1,1):
+        for k_ in range(130):
+            x0=s_*hg.uniform(.058,.092);y0=hg.uniform(.004,.085);L_=hg.uniform(.11,.27);ph_=hg.uniform(0,6.28);fw=hg.uniform(-.030,.010);out=hg.uniform(.004,.050)
+            pts=[hw(x0+s_*(out*t**1.4+.006*math.sin(t*7+ph_)),er[1]+y0+fw*t+.020*t*t,er[2]+.040-L_*t) for t in np.linspace(0,1,14)]
+            tube(pts,hg.uniform(.00045,.0010),hairm,3)
     # ---- black woven hat: thick braided rings laid in steps
-    HR=.300;HH=.205;hz=lambda r:HH*max(0,1-r/HR)**.95-.012*(max(0,r)/HR)**5;blk=plain('hatreed',(.022,.020,.019),.62);n=N('hatfibre');g=n.co('Object');b=n.noise(120,8,.75);b2=n.noise(14,8,.7);rd=n.pbr(Base_Color=n.mix(n.math('MULTIPLY',b,b2),(.0055,.0052,.0055),(.036,.033,.032)),Roughness=.68,Normal=n.bump(b,.8,.0015));hat=[]
-    rings=30
-    for k in range(rings):
-        r=.010+(HR-.010)*(k/(rings-1))**.96;m_=max(8,int(r*2*np.pi/.030))
-        for ph in(0,np.pi):
-            L=[]
-            for a in np.linspace(0,2*np.pi,max(40,m_*8)):
-                w1=math.sin(a*m_/1.0+ph+k*1.7);L.append(((r+.0030*math.cos(a*m_+ph))*math.cos(a),(r+.0030*math.cos(a*m_+ph))*math.sin(a),hz(r)+.0042*w1+rg.normal(0,.0005)))
-            hat.append(tube(L,.0054,rd,6))
-    v=[];f=[]
-    for i in range(420): # ends of reed poking out of the weave
-        a=rg.uniform(0,6.283);k=rg.integers(3,rings);r=.010+(HR-.010)*(k/(rings-1))**.96;L=rg.uniform(.012,.034);w_=rg.uniform(.0018,.0036);d=np.array([math.cos(a),math.sin(a),-.42+rg.uniform(-.25,.30)]);t_=np.array([-math.sin(a),math.cos(a),0])*rg.uniform(-.5,.5);d=nrm(d+t_);c=np.array([r*math.cos(a),r*math.sin(a),hz(r)+.006]);sd_=nrm(np.cross(d,[0,0,1]));b0=len(v);v+=[c-sd_*w_,c+sd_*w_,c+d*L+sd_*w_*.5,c+d*L-sd_*w_*.5];f.append((b0,b0+1,b0+2,b0+3))
-    o=obj('hatends',mesh('he',v,f),rd);fin(o,.0012,0);hat.append(o);hat.append(lathe([(r,hz(r)-.0070) for r in np.linspace(.001,HR*.985,24)],drk,seg=90));hat.append(lathe([(0,.030),(.006,.028),(.013,.018),(.017,.004),(.022,-.010)],rd,(0,0,HH-.004),seg=18))
-    he=D.objects.new('hat',None);link(he);top=hw(0,er[1]+.075,er[2]+.040)
+    HR=.335;HH=.118;hz=lambda r:HH*max(0,1-r/HR)**1.08
+    wet=plain('hatwet',(.010,.011,.013),.24,.35);hat=[lathe([(r,hz(r)) for r in np.linspace(.001,HR,48)],wet,seg=140),lathe([(r,hz(r)-.008) for r in np.linspace(.001,HR*.995,32)],drk,seg=140)]
+    for a in np.linspace(0,2*np.pi,97)[:-1]:hat.append(tube([(r*math.cos(a),r*math.sin(a),hz(r)+.0012) for r in np.linspace(.03,HR,20)],.0016,wet,5))
+    for r_ in(HR,HR*.985,.045):hat.append(tube([(r_*math.cos(a),r_*math.sin(a),hz(r_)-.001) for a in np.linspace(0,2*np.pi,140)],.0042 if r_==HR else .0022,wet,6))
+    hat.append(lathe([(0,.028),(.010,.024),(.016,.012),(.026,-.008)],wet,(0,0,HH-.004),seg=24))
+    he=D.objects.new('hat',None);link(he);top=hw(0,er[1]+.070,er[2]+.012)
     for o in hat:o.parent=he
-    he.location=top;he.rotation_euler=(Matrix.Rotation(math.radians(16),4,'Z')@Matrix.Rotation(math.radians(9),4,'X')).to_euler()
+    he.location=top;he.rotation_euler=(Matrix.Rotation(math.radians(16),4,'Z')@Matrix.Rotation(math.radians(7),4,'X')).to_euler()
     # ---- two swords through the sash on his left
     def sword(p0,dr,up_,L,nm):
         """p0 = guard, dr = towards the hilt"""
@@ -358,4 +354,4 @@ def build():
     print('BUILT',round(time.time()-t0),flush=True)
 WIND=float(sys.argv[2]) if len(sys.argv)>2 else 900
 if __name__=='__main__':
-    build();bpy.ops.wm.save_as_mainfile(filepath='/home/claude/ren/monk.blend',compress=True)
+    build();bpy.ops.wm.save_as_mainfile(filepath=os.environ.get('OUT','/home/claude/ren/monk.blend'),compress=True)

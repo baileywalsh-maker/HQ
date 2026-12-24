@@ -271,7 +271,7 @@ def sky(v):
 def passes(path,w,h):
     """R depth (log 2-400 m), G things the wind moves, B water. Read from the renderer's own depth and material passes, so it needs no more memory than a picture"""
     s=bpy.context.scene;s.render.engine='CYCLES'
-    for m in D.materials:b=m.name.split('.')[0];m.pass_index=1 if b in('susuki','fern','maple','needle') or b.startswith('ban') else 2 if b=='lakew' else 0
+    for m in D.materials:b=m.name.split('.')[0];m.pass_index=1 if b in('susuki','fern','maple','needle','monk_capefly','monk_hakama') or b.startswith('ban') else 2 if b=='lakew' else 0
     for o in list(D.objects):
         if o.get('sky'):D.objects.remove(o)
     vl=s.view_layers[0];vl.use_pass_z=True;vl.use_pass_material_index=True;vl.cycles.denoising_store_passes=False
@@ -279,6 +279,15 @@ def passes(path,w,h):
     if hasattr(r.image_settings,'media_type'):r.image_settings.media_type='MULTI_LAYER_IMAGE'
     r.image_settings.file_format='OPEN_EXR_MULTILAYER';r.image_settings.color_depth='32';r.filepath=path[:-4]+'.exr';bpy.ops.render.render(write_still=True)
     import json;json.dump(dict(w=w,h=h,lens=s.camera.data.lens,x0=r.border_min_x if r.use_border else 0,y0=1-r.border_max_y if r.use_border else 0),open(path[:-4]+'.json','w'));print('EXR',path,flush=True)
+def capemode():
+    mode=os.environ.get('CAPE')
+    if not mode:return
+    sc=bpy.context.scene
+    for o in D.objects:
+        cp=o.name.startswith('monk_capefly')
+        if mode=='hide':o.hide_render=o.hide_render or cp
+        elif o.type!='LIGHT':o.visible_camera=cp if mode=='only' else (o.name.startswith('monk_') and not cp)
+    if mode in('only','front'):sc.render.film_transparent=True;sc.render.image_settings.color_mode='RGBA'
 if __name__=='__main__':
     if os.environ.get('BOX'):
         x0,x1,y0,y1=[float(q) for q in os.environ['BOX'].split(',')];_r=bpy.app.handlers
@@ -290,7 +299,7 @@ if __name__=='__main__':
     for k in a[4].split(','):
         W,H=setcam(k)
         for v in V:
-            if v!='mask':sky(v);render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
+            if v!='mask':sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
     if 'mask' in V:
         for k in a[4].split(','):W,H=setcam(k);p=int(a[2]);passes(f'{a[1]}_{k}_mask.png',W*p//200,H*p//200)
     print('DONE',flush=True)

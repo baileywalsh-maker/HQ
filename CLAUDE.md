@@ -79,6 +79,12 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Style he likes: dark, orange/red, Japanese/samurai, realistic, rounded fonts (Nunito), easy to navigate, Ghost of Tsushima feel, no lag. Signs must never cover a building.
 - Ideas for later: more unlocks and ranks, sound, seasons.
 
+## Samurai on the Habits page (hq-v37)
+- Design (his words: "keep it simple"): flat low hat, face in black shadow (no eyes or features), thin cloth mask over nose and mouth. Don't add a detailed face or hard mask; he rejected several.
+- Cape moves with the real weather: `ronin()` + `blow()` draw `art/v/habits_<day|gold|night>_{cape,man}.webp` on a canvas over the page picture. In the valley the cape and hakama are wind-moved through mask G.
+- War banner cut-outs (`*_banners.webp`): the outer pairs were erased so they don't sit behind the signs. If re-rendered, erase them again.
+- Source: `_source/valley/` (`ref2.py` builds the samurai, `compose.py <pages...> valley` pastes into art/v; restore the webps with git before re-running valley mode).
+
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one
   `a-<date>` alert at 9am (TASK_HOUR) listing them. Words go in cache `hq-rem` ('./hq-rem.json'), which sw.js reads on push (kept across updates).
