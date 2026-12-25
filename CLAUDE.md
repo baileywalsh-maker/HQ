@@ -66,12 +66,12 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - HQ opens in ONE cohesive landscape: mountain, torii at its foot = Goals, great hall = HQ, lantern path = Today, pagoda = Library, writing hut = Journal, bell tower = Settings, black ronin standing on a rock = Habits.
   Launch with no hash or `#hq` opens it (`body.boothall` = dark cover while it loads, 7s limit). `#today` etc. (alerts) go straight to the page. No data yet, no WebGL, or a picture fails = the normal page.
 - Code: blocks "PLACES" and "THE VALLEY" (style), "HONOUR", "CINEMATIC SKIN", "THE SKY", "THE VALLEY" (script; still called `HALL`/`#hall` inside). Edit index.html directly. They only read state, except `gameCheck` and the unlock on/off switch.
-- Each page's top scene = `closeUp(page)`: `art/w/<page>_{day,gold,night}.webp` + `_lamps.webp` (light alone, added on top). Live state: hq blade heats to the main goal's % (`.blade`), today's 8 lanterns light with habits done (`LAN` = where they are), goals path, journal lamp dim unless a review waits. The library pictures are mirrored so the title sits clear.
+- Each page's top scene = `closeUp(page)`: `art/x/<page>_{day,gold,night}.webp` + `_lamps.webp` (light alone, added on top). Live state: hq blade heats to the main goal's % (`.blade`), today's 8 lanterns light with habits done (`LAN` = where they are), goals path, journal lamp dim unless a review waits. The library pictures are mirrored so the title sits clear.
 - **The flight (v36, his words: "clean and uninterrupted all the way"):** `enter(k)` renders the page behind the valley first, then `flyView(e)` moves the valley picture and the page's own picture together about the same spot (`anc` in `MAPS` and `CL` = centre + size of a metre in each), melts one into the other and ends exactly on the page's picture; `land()` then shows the page. Back to the valley = the same in reverse. Never add a fade to black, a jump or a scale animation at the end (`body.flown` stops the slow push). If a scene moves on its page (`--ty`, `--fx`, `--sh`), nothing else needs changing: it is measured.
 - Every place has its own table: Today = lantern ticks + tasks as path stones, Habits = `dojo()` name plates, Goals = `climb()` mountain trail, Journal = `openBook()`, Library = `shelves()` (area filter), Settings = `bellTower()` (ring = Sync now), HQ = banners + `record()`.
 - Rewards (`REWQ`/`rewNext`, one at a time, never over a pop-up or while typing): milestone = you climb to the next lantern; goal with milestones = summit + sunrise; goal you tick = wooden wish plaque stamped and carried off with petals; unlock / new rank = seal + what is new.
 - **Honour (v36):** points from what is already saved (`facts`, `honourOf`, `HON`), ranks `RANKS`, unlocks `UNL`. Stored in `S.game={top,got,off,hi}` only; `top` and `got` never go down (merge = max / union). To add an unlock: one line in `UNL`, plus either drawing in `earned()` / the aurora in the shader, or a cut-out picture (`UB` = its place).
-- Pictures in `art/w/` per layout (wide = laptop, tall = phone): day, over, gold, night (lamps out) + lamps + mask (R depth, G wind, B water) + cut-outs of unlocks (`wide_day_banners.webp` ...). Any picture change = bump the version and list new files in sw.js.
+- Pictures in `art/x/` per layout (wide = laptop, tall = phone): day, over, gold, night (lamps out) + lamps + mask (R depth, G wind, B water) + cut-outs of unlocks (`wide_day_banners.webp` ...). Any picture change = bump the version and list new files in sw.js.
 - Redo a picture: `_source/valley/` (README there). Bailey rejected a clay-looking samurai and a seated one: keep real cloth, black lacquer, fine detail.
 - Light = real sun height; weather = open-meteo.com with his place rounded to ~10 km, asked by button, kept in localStorage `hq_sky` on that device only. Never put his location in this repo. Frames too slow = it lowers its own resolution (`q`).
 - Full view: `fullView(on)` puts `body.wide` on; fresh scroll-up / pull-down at the very top, the button or ArrowUp. Don't name a body class `full`. After any hero change check 820, 1100, 1536, 1920, 2560 wide and phone.
@@ -81,12 +81,12 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 
 ## Samurai on the Habits page (hq-v37)
 - Design (his words: "keep it simple"): flat low hat, face in black shadow (no eyes or features), thin cloth mask over nose and mouth. Don't add a detailed face or hard mask; he rejected several.
-- Cape moves with the real weather: `ronin()` + `blow()` draw `art/w/habits_<day|gold|night>_{cape,man}.webp` on a canvas over the page picture. In the valley the cape and hakama are wind-moved through mask G.
+- Cape moves with the real weather: `ronin()` + `blow()` (replaced in hq-v39 by `LIVE`). In the valley the cape and hakama are wind-moved through mask G.
 - War banner cut-outs (`*_banners.webp`): the outer pairs were erased so they don't sit behind the signs. If re-rendered, erase them again.
 - Source: `_source/valley/` (`ref2.py` builds the samurai, `compose.py <pages...> valley` pastes into art/v; restore the webps with git before re-running valley mode).
 
 ## Richer valley, weather and unlocks (hq-v38)
-- **Pictures now live in `art/w/`** (new folder = an old saved copy can never mix with new pictures). Changing pictures again: new folder name + `VDIR` + run `_source/valley/swlist.py` (writes the lists in sw.js). sw.js: `CORE` must save or the update waits; `ART` is saved one by one and can never block an update.
+- **Pictures now live in `art/x/`** (new folder = an old saved copy can never mix with new pictures). Changing pictures again: new folder name + `VDIR` + run `_source/valley/swlist.py` (writes the lists in sw.js). sw.js: `CORE` must save or the update waits; `ART` is saved one by one and can never block an update.
 - Each place has its own look: Today = kanji lanterns + spider lilies, Habits = samurai + maple, Goals = rope and paper streamers on the gate + wish rack, Journal = bamboo + raked stone garden, Library = golden ginkgo, Settings = blue hydrangea, HQ = red curtain with the house mark, pond = lily pads. `AIR` = what drifts through each page.
 - Shader: cloud shadows, stars, real moon phase, sun rays, water glints, rings on touch (`rip`), rain rings, wet ground, lightning, settled snow. `*_snow.webp` = where snow lies (valley: grey map; pages: white cut-out via `snowOn`). `SKY.now().cover` = real snow depth from open-meteo, falls back if that field is refused.
 - `film()` rebuilds the page scene by itself when the light or snow changes (`HLK`).
@@ -95,6 +95,14 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - A new unlock: line in `UNL`, picture `un_<id>.webp` (`_source/valley/thumbs.py` takes them), drawing in `earned()` or a cut-out (`UB`, `UNL=a|b|c` in world.py, `finish38.py unlock`), place in `SPT` if not a cut-out. The tests check the pictures exist.
 - Class names already used elsewhere in the app: `ring`, `peek`, `sw`, `full`. Check before naming.
 - Render: `full2.sh` then `finish38.py valley|unlock|close|snow`. About 4 hours on 2 cores.
+
+## Real wind + the living samurai (hq-v39)
+- Pictures are in `art/x/` now. `*_move.webp` = wind map (R how far it can travel, from its own root or hanging point; G one number per plant; B kind: .125 body, .25 leaves, .3125 trunk, .5 grass, .75 hanging cloth, 1 banner). Made by `motion` in world.py, then `move.py`. Keep them lossless. Unlock cut-outs have their own (`wide_move_banners.webp`).
+- `WINDGL` = one wind function used by the valley and by every page (`LIVE`). Tune wind there only.
+- `LIVE` draws each page's scene on `canvas.ronin` (one shared WebGL canvas, copied). The normal pictures sit underneath, so with no WebGL the page still looks right. It pauses while the valley covers it or the page is scrolled away, and lowers its own sharpness (`q`) if slow.
+- Samurai: `body()` = breathing, weight shift, head turns (`mind`), hand; `Cloth` = cape and hakama, chains that keep their length. `habits_<light>.webp` has no man in it (`plate.py`); he is `habits_<light>_{man,cape}.webp` on top.
+- Living unlocks (koi, cranes, lanterns) are drawn through the same camera as the picture (`VW`, `MP`) and melt with it in the flight. Never fade them separately. `front()` cuts out what stands in front of the pond.
+- `film.py` = steps the clock and films it frame by frame.
 
 ## Alerts (reviews + tasks)
 - hq-v26: tasks too. `taskTimes()`: open tasks with a HH:MM time → `t-<yyyymmddhhmm>-<taskId>` at that time; dated tasks without a time → one

@@ -379,6 +379,31 @@ def passes(path,w,h):
     if hasattr(r.image_settings,'media_type'):r.image_settings.media_type='MULTI_LAYER_IMAGE'
     r.image_settings.file_format='OPEN_EXR_MULTILAYER';r.image_settings.color_depth='32';r.filepath=path[:-4]+'.exr';bpy.ops.render.render(write_still=True)
     import json;json.dump(dict(w=w,h=h,lens=s.camera.data.lens,x0=r.border_min_x if r.use_border else 0,y0=1-r.border_max_y if r.use_border else 0),open(path[:-4]+'.json','w'));print('EXR',path,flush=True)
+def motion(path,w_,h_):
+    """how each thing moves in the wind: R metres it can travel (grows from its own root, or from where it hangs), G one number per plant, B kind (.25 tree .5 grass .75 hanging cloth 1 banner)"""
+    s=bpy.context.scene
+    for o in list(D.objects):
+        if o.get('sky'):D.objects.remove(o)
+        elif o.type=='LIGHT':o.hide_render=True
+    t=s.world.node_tree;t.nodes.clear();BODY={x for o in D.objects if o.name.startswith('monk_') for x in o.data.materials}
+    for m in list(D.materials):
+        if not m.node_tree:continue
+        b=m.name.split('.')[0];m.node_tree.nodes.clear();n=N.__new__(N);n.m=m;n.t=m.node_tree;n.out=n.t.nodes.new('ShaderNodeOutputMaterial');M=n.math;P=n.n('SeparateXYZ',i={0:n.n('NewGeometry').outputs['Position']}).outputs;ol=n.n('ObjectInfo').outputs['Location'];L=n.n('SeparateXYZ',i={0:ol}).outputs;G=n.n('SeparateXYZ',i={0:n.n('TexCoord').outputs['Generated']}).outputs;h=M('MAXIMUM',M('SUBTRACT',P[2],L[2]),0.);hang=M('SUBTRACT',1.,G[2]);k=0.;w=0.
+        pw=lambda a,e:M('MULTIPLY',a,M('POWER',h,e))
+        if b in('maple','bk','culm'):k,w=(.25 if b=='maple' else .3125),M('MINIMUM',pw(.034,1.5),.40)
+        elif b=='norw':k,w=.75,.085
+        
+        elif b=='needle':k,w=.25,pw(.0105,1.5)
+        elif b in('susuki','fern'):k,w=.5,M('MINIMUM',pw(.30,1.4),.55)
+        elif b.startswith('ban') and b not in('banp','banq') and not b.startswith('bankoi'):k,w=1.,M('MULTIPLY_ADD',hang,.20,.05)
+        elif b.startswith('bankoi'):k,w=1.,M('MULTIPLY',G[0],.34)
+        elif b.startswith('ban'):k,w=.75,M('MULTIPLY',hang,.17)
+        elif b=='capefly':k,w=1.,M('MULTIPLY',hang,.24)
+        elif b=='hakama':k,w=.75,M('MULTIPLY',hang,.035)
+        elif m in BODY:k,w=.125,M('MULTIPLY',G[2],.014)
+        r=n.n('TexWhiteNoise',noise_dimensions='3D',i={'Vector':ol}).outputs[0];c=n.n('CombineXYZ',i={0:w,1:r,2:k}).outputs[0];e=n.n('Emission',i={'Color':c,'Strength':1.});n.surf(e.outputs[0]);m.cycles.emission_sampling='NONE'
+    print('MATS',sorted({m.name.split('.')[0] for m in D.materials if not m.name.startswith('mv_')}),flush=True)
+    keep={m.name:m.pass_index for m in D.materials};s.render.filter_size=.01;passes(path,w_//2,h_//2)
 def above(path,w,h,pct):
     sc=bpy.context.scene
     for o in list(D.objects):
@@ -402,6 +427,8 @@ def capemode():
     for o in D.objects:
         cp=o.name.startswith('monk_capefly')
         if mode=='hide':o.hide_render=o.hide_render or cp
+        elif mode=='nobody':
+            if o.name.startswith('monk_'):o.visible_camera=False
         elif o.type!='LIGHT':o.visible_camera=cp if mode=='only' else (o.name.startswith('monk_') and not cp)
     if mode in('only','front'):sc.render.film_transparent=True;sc.render.image_settings.color_mode='RGBA'
 if __name__=='__main__':
@@ -416,9 +443,11 @@ if __name__=='__main__':
         W,H=setcam(k)
         if SET:_q=bpy.context.scene.render;_q.resolution_x,_q.resolution_y=W,H;boxes(f'{a[1]}_{k}_box.json');setcam(k)
         for v in V:
-            if v not in('mask','snow'):sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
+            if v not in('mask','snow','motion'):sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
     if 'mask' in V:
         for k in a[4].split(','):W,H=setcam(k);p=int(a[2]);passes(f'{a[1]}_{k}_mask.png',W*p//200,H*p//200)
     if 'snow' in V:
         for k in a[4].split(','):W,H=setcam(k);above(f'{a[1]}_{k}_snow.png',W,H,int(a[2]))
+    if 'motion' in V:
+        for k in a[4].split(','):W,H=setcam(k);capemode();motion(f'{a[1]}_{k}_motion.png',W*int(a[2])//100,H*int(a[2])//100)
     print('DONE',flush=True)

@@ -12,7 +12,7 @@ ok(/function migrate\(\)/.test(js), 'upgrade step present');
 ok(/function coachDue\(/.test(js) && /const hDue=/.test(js) && !/h\.days\.includes\(DOW\[parse\(d\)/.test(js), 'Gym habit: every due check goes through hDue (follows the COACH plan)');
 ok(/weeks=\{\.\.\.\(old\.weeks/.test(js), 'COACH plan: older weeks are kept, never dropped');
 ok(/if\(isTick\(g\)\)return;/.test(js), 'Tick-only goals: recalc never un-achieves them');
-ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).concat(fs.readdirSync(new URL('../art/w/', import.meta.url)).map(f=>'w/'+f)).filter(f=>f!=='w').every(f=>sw.includes("'./art/"+f+"'")), 'Every scene picture is saved for offline');
+ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).concat(fs.readdirSync(new URL('../art/x/', import.meta.url)).map(f=>'x/'+f)).filter(f=>f!=='x').every(f=>sw.includes("'./art/"+f+"'")), 'Every scene picture is saved for offline');
 { // honour record: repaired, only ever goes up, survives two devices
   const pick=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
   const fix=new Function(pick('function gameFix(','\n/* best count')+';return gameFix')();
@@ -24,6 +24,6 @@ ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta
   const g=mg(fix,m3,tA,tO,{game:{top:5,got:{},off:{}}},{game:{top:50,got:{koi:{on:'2026-12-02'}},off:{koi:1},hi:{tasks:9}}},{game:{top:70,got:{koi:{on:'2026-12-01'},fire:{on:'2026-12-03'}},off:{},hi:{tasks:4,ms:2}}});
   ok(g.top===70&&g.got.fire&&g.got.koi.on==='2026-12-01'&&g.hi.tasks===9&&g.hi.ms===2&&g.off.koi, 'Unlocks: laptop and phone join up, best of both kept');
   const ids=[...js.slice(js.indexOf('const UNL=['),js.indexOf('const NIGHT')).matchAll(/^\s*(?:const UNL=\[)?\['(\w+)'/gm)].map(m=>m[1]);
-  ok(ids.length===15&&ids.every(k=>fs.existsSync(new URL(`../art/w/un_${k}.webp`,import.meta.url))), 'Unlocks: all 15 have their picture');
+  ok(ids.length===15&&ids.every(k=>fs.existsSync(new URL(`../art/x/un_${k}.webp`,import.meta.url))), 'Unlocks: all 15 have their picture');
 }
 process.exit(fail ? 1 : 0);
