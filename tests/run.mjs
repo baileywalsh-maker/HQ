@@ -12,5 +12,18 @@ ok(/function migrate\(\)/.test(js), 'upgrade step present');
 ok(/function coachDue\(/.test(js) && /const hDue=/.test(js) && !/h\.days\.includes\(DOW\[parse\(d\)/.test(js), 'Gym habit: every due check goes through hDue (follows the COACH plan)');
 ok(/weeks=\{\.\.\.\(old\.weeks/.test(js), 'COACH plan: older weeks are kept, never dropped');
 ok(/if\(isTick\(g\)\)return;/.test(js), 'Tick-only goals: recalc never un-achieves them');
-ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).concat(fs.readdirSync(new URL('../art/v/', import.meta.url)).map(f=>'v/'+f)).filter(f=>f!=='v').every(f=>sw.includes("'./art/"+f+"'")), 'Every scene picture is saved for offline');
+ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).concat(fs.readdirSync(new URL('../art/w/', import.meta.url)).map(f=>'w/'+f)).filter(f=>f!=='w').every(f=>sw.includes("'./art/"+f+"'")), 'Every scene picture is saved for offline');
+{ // honour record: repaired, only ever goes up, survives two devices
+  const pick=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
+  const fix=new Function(pick('function gameFix(','\n/* best count')+';return gameFix')();
+  const a=fix({top:'900',got:['koi'],off:null,hi:{tasks:5,x:'bad'}});
+  ok(a.top===900&&a.got.koi&&a.hi.tasks===5&&!('x' in a.hi)&&fix(undefined).top===0&&fix([]).got&&fix('x').top===0, 'Unlocks: a damaged record is repaired, nothing earned is lost');
+  const line=js.split('\n').findIndex(l=>l.includes('const lg=gameFix(l.game)')),blk=js.split('\n').slice(line,line+2).join('\n');
+  const mg=new Function('gameFix','merge3','toArr','toObj','b','l','r','const o={};'+blk+';return o.game');
+  const m3=new Function(pick('function merge3(','\nconst toArr')+';return merge3')(),tA=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),tO=x=>Object.fromEntries(x.map(({id,...v})=>[id,v]));
+  const g=mg(fix,m3,tA,tO,{game:{top:5,got:{},off:{}}},{game:{top:50,got:{koi:{on:'2026-12-02'}},off:{koi:1},hi:{tasks:9}}},{game:{top:70,got:{koi:{on:'2026-12-01'},fire:{on:'2026-12-03'}},off:{},hi:{tasks:4,ms:2}}});
+  ok(g.top===70&&g.got.fire&&g.got.koi.on==='2026-12-01'&&g.hi.tasks===9&&g.hi.ms===2&&g.off.koi, 'Unlocks: laptop and phone join up, best of both kept');
+  const ids=[...js.slice(js.indexOf('const UNL=['),js.indexOf('const NIGHT')).matchAll(/^\s*(?:const UNL=\[)?\['(\w+)'/gm)].map(m=>m[1]);
+  ok(ids.length===15&&ids.every(k=>fs.existsSync(new URL(`../art/w/un_${k}.webp`,import.meta.url))), 'Unlocks: all 15 have their picture');
+}
 process.exit(fail ? 1 : 0);

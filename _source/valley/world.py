@@ -3,6 +3,8 @@
 from land import *
 from land import WIDE
 from skimage import measure
+import lush
+from lush import *
 LAMPS=[]
 def lamp(fn):
     old=set(D.objects);fn();[LAMPS.append(o) for o in D.objects if o not in old and o.type=='LIGHT']
@@ -86,20 +88,20 @@ def leafmat(nm,c1,c2,tr=.45):
 def valley(q=1.):
     reset();sc=bpy.context.scene
     pv=wood('pv',(.018,.009,.006),(.085,.036,.020),2,.42,.15,1);ph=wood('ph',(.018,.009,.006),(.085,.036,.020),0,.42,.15,1);fl=wood('fl',(.03,.016,.010),(.15,.075,.038),0,.35,.3,.55);st=stone('stone',(.17,.165,.155),.65);tl=tiles();red=lacquer('lac',(.50,.040,.014),.35);blk=plain('blk',(.016,.014,.015),.4);pl=plain('plaster',(.62,.56,.47),.9)
-    n=N('gr');a=n.noise(.35,10,.65);b=n.noise(18,8,.75);g_=n.pbr(Base_Color=n.mix(n.ramp(a,[(.36,0),(.62,1)]),(.045,.052,.016),(.135,.105,.038)),Roughness=.95,Normal=n.bump(n.math('ADD',a,b),.9,.08))
-    terrain(150,112,640,480,hf,g_,(0,20,0),'grass_t')
+    g_=ground()
+    terrain(150,112,900,680,hf,g_,(0,20,0),'grass_t')
     n=N('lakew');w=n.noise(1.1,6,.55,n.co('Object',(1,2.4,1)));lk=n.pbr(Base_Color=(.010,.016,.018),Roughness=.035,Normal=n.bump(w,.10,.05));terrain(60,40,2,2,lambda x,y:x*0-.55,lk,(11,0,0),'water') if 0 else None;terrain(60,40,2,2,lambda x,y:x*0-.55,lk,(PO[0],PO[1],0),'water')
     # the mountain
     n=N('mtn');ge=n.n('NewGeometry');z_=n.n('SeparateXYZ',i={0:ge.outputs['Position']}).outputs[2];up=n.n('SeparateXYZ',i={0:ge.outputs['Normal']}).outputs[2];a=n.noise(.07,12,.7);b=n.noise(.6,10,.75);alt=n.math('MULTIPLY_ADD',a,26,z_)
-    rock=n.mix(b,(.055,.050,.050),(.16,.145,.135));wd=n.mix(b,(.020,.034,.016),(.075,.070,.024));c=n.mix(n.ramp(n.math('DIVIDE',alt,100.),[(.30,0),(.46,1)]),wd,rock);sn=n.math('MULTIPLY',n.ramp(n.math('DIVIDE',alt,100.),[(.60,0),(.72,1)]),n.ramp(up,[(.50,0),(.72,1)]));mm=n.pbr(Base_Color=n.mix(sn,c,(.80,.83,.88)),Roughness=.9,Normal=n.bump(n.math('ADD',a,b),1.,1.6))
+    d_=n.noise(2.4,12,.78);stt=n.noise(.5,10,.72,n.co('Object',(.25,.25,3.2)));rock=n.mix(n.math('MULTIPLY_ADD',stt,.6,n.math('MULTIPLY',b,.4)),(.030,.028,.032),(.215,.190,.170));rock=n.mix(n.ramp(d_,[(.52,0),(.62,.6)]),rock,(.030,.030,.034));wd=n.mix(n.ramp(d_,[(.40,0),(.62,1)]),(.010,.020,.010),(.085,.080,.026));c=n.mix(n.ramp(n.math('DIVIDE',alt,100.),[(.30,0),(.46,1)]),wd,rock);sn=n.math('MULTIPLY',n.ramp(n.math('DIVIDE',alt,100.),[(.60,0),(.72,1)]),n.ramp(n.math('MULTIPLY_ADD',d_,.35,n.math('SUBTRACT',up,.17)),[(.50,0),(.64,1)]));mm=n.pbr(Base_Color=n.mix(sn,c,(.80,.83,.88)),Roughness=.9,Normal=n.bump(n.math('ADD',n.math('ADD',a,b),n.math('MULTIPLY',d_,.35)),1.,2.2))
     def mt(x,y):
         wx=x+14*(fbm(x*.02+9,y*.02,4,51)-.5);wy=y+14*(fbm(x*.02,y*.02+5,4,52)-.5);dx=(wx-MX)/1.15;dy=wy-268;r=np.hypot(dx,dy);th=np.arctan2(dy,dx);rd=fbm(x*.022+4,y*.022+2,11,21,True);gul=np.abs(np.sin(th*7+2.2*np.sin(th*3)+r*.018))**.7
         v=104*np.clip(1-r/222,0,1)**2.15*(.93+.12*rd)+np.clip(r/45,0,1)*np.clip(1-r/190,0,1)*(15*rd-9*gul+2)
         for cx_,cy_,h_,R_ in((-120,250,34,150),(238,230,36,140),(-30,330,34,150),(-240,300,44,170)):q=np.hypot(x-cx_,y-cy_);v=np.maximum(v,h_*np.clip(1-q/R_,0,1)**1.15*(.5+.85*rd)+5*rd)
         return v*np.clip((y-62)/80,0,1)**.8-6+np.clip((y-62)/70,0,1)*3
-    terrain(760,330,int(900*q),int(420*q),mt,mm,(20,226,0),'mount')
+    terrain(760,330,int(1300*q),int(620*q),mt,mm,(20,226,0),'mount')
     # forests
-    nd=leafmat('needle',(.020,.040,.020),(.095,.120,.045),.35);ms=[conifer(40+i,12,nd,dens=.9*q) for i in range(4)];ml=leafmat('maple',(.42,.030,.010),(.80,.16,.025),.5);bk=wood('bk',(.020,.014,.010),(.09,.060,.040),2,.8,0,1)
+    nd=leafy('needle',NEEDLE,.30);ms=[conifer(40+i,12,nd,dens=.9*q) for i in range(4)];ml=leafy('maple',MAPLE,.42);bk=wood('bk',(.020,.014,.010),(.09,.060,.040),2,.8,0,1)
     def busy(x,y,pad=0):
         u,v=gd(x,y);return (abs(u)<4.5+pad and -10<v<46) or math.hypot(x-HQ[0],y-HQ[1])<9+pad or math.hypot(x-LIB[0],y-LIB[1])<6+pad or math.hypot(x-JR[0],y-JR[1])<4.6+pad or math.hypot(x-BL[0],y-BL[1])<4.5+pad or abs(x-px(y))<2.6+pad and y<HQ[1] or H1(x,y)<-.35 or math.hypot(x-SM[0],y-SM[1])<3.5+pad
     c=k=0
@@ -110,14 +112,15 @@ def valley(q=1.):
         if busy(x,y,1) or (y<33 and 1<x<34) or (low and R.random()<.45):continue
         inst(ms[c%4],[(x,y,H1(x,y)-.3,(R.uniform(4.5,8) if low else R.uniform(7,11) if -17<az<=1 else R.uniform(9,15))/12,R.uniform(0,6.28))]);c+=1
     trees=[]
+    gk=leafy('maple',GINKGO,.5)
     def mtree(x,y,h,seed,cnt):
-        old=set(D.objects);tree(seed,h,ml,bk,(0,0,0),int(cnt*q));e=D.objects.new('mt',None);link(e)
+        old=set(D.objects);tree(seed,h,gk if seed in((61,) if T else (61,66,67)) else ml,bk,(0,0,0),int(cnt*1.9*q));e=D.objects.new('mt',None);link(e)
         for o in D.objects:
             if o not in old and o is not e and o.parent is None:o.parent=e;o.location=(0,0,0)
         e.location=(x,y,H1(x,y)-.1)
-    for i,(x,y,h,cnt) in enumerate(((7.4,-10.6,4.8,22000),(-9.4,7.5,5.6,14000),(3.2,24,6.5,14000),(14.5,17,5.0,12000),(-10.8,-1.5,4.6,12000)) if T else ((9.6,-13.2,5.6,26000),(-12.4,10.5,6.5,16000),(3.6,21.5,7.5,16000),(23.0,15.0,5.5,12000),(-18.2,-3.0,5.4,16000),(9.8,26,7,12000),(-27,8,7,12000))):mtree(x,y,h,60+i,cnt)
+    for i,(x,y,h,cnt) in enumerate(((7.4,-10.6,4.8,22000),(-9.4,7.5,5.6,14000),(3.2,24,6.5,14000),(14.5,17,5.0,12000),(-10.8,-1.5,4.6,12000)) if T else ((9.6,-13.2,5.6,26000),(-12.4,10.5,6.5,16000),(3.6,21.5,7.5,16000),(23.0,15.0,5.5,12000),(-18.2,-3.0,5.4,16000),(9.8,26,7,12000),(-27,8,7,12000),(-12.9,20.5,7,16000))):mtree(x,y,h,60+i,cnt)
     # grass: golden pampas in drifts, low meadow everywhere
-    pm=leafmat('susuki',(.30,.19,.075),(.72,.56,.33),.5);gm=leafmat('fern',(.050,.066,.018),(.21,.17,.060),.4);P=[pampas(70+i,pm) for i in range(5)];G=[grass(i,230,.30,.42,gm) for i in range(5)]
+    pm=leafy('susuki',SUSUKI,.45);gm=leafy('fern',MEADOW,.38);P=[pampas(70+i,pm) for i in range(5)];G=[grass(i,230,.30,.42,gm) for i in range(5)]
     c=0
     while c<int(6800*q):
         y=-28.5+R.random()**1.6*52;x=R.uniform(-1,1)*(y+CB[0])*CB[1]
@@ -130,7 +133,7 @@ def valley(q=1.):
         if any(math.hypot(x-a_,y-b_)<r_ for a_,b_,r_ in NOPAM) or d<.50 or abs(x-px(y))<2.5 or H1(x,y)<-.30 or busy(x,y,-.6) or (abs(x-SM[0])<2.6 and (-26 if CL else -21)<y-0<SM[1]+1) or (y<-23):continue
         inst(P[c%5],[(x,y,H1(x,y)-.04,R.uniform(.7,1.2),R.uniform(-.5,.5))]);c+=1
     # stone path
-    n=N('wet');a=n.noise(1.1,8,.6);b=n.noise(14,10,.7);wet=n.pbr(Base_Color=n.mix(b,(.075,.072,.068),(.23,.215,.195)),Roughness=n.ramp(a,[(.42,.16),(.6,.6)]),Normal=n.bump(b,n.ramp(a,[(.44,.1),(.62,.7)]),.02))
+    wet=paving()
     def slabs(fx,fz,y0,y1,w0=1.25,sp=.76):
         y=y0
         while y<y1:
@@ -142,7 +145,13 @@ def valley(q=1.):
         t=i/33;x=(HQ[0]+3)*(1-t)**2+2*(1-t)*t*6+GO[0]*t*t;y=9.8*(1-t)**2+2*(1-t)*t*12.5+(GO[1]-3)*t*t;lathe([(0,0),(.42,0),(.45,.06),(.40,.10),(0,.11)],wet,(x,y,H1(x,y)-.02),(0,0,i),seg=9,sc=(1.25,.8,1))
     # ---- Today
     pon=paper('pon',(1,.43,.13),2.0,(.80,.74,.62));keep=paper('keep',(1,.43,.13),2.3,(.80,.74,.62));slo=paper('slo',(1,.40,.11),4.2,(.7,.62,.5));shj=paper('shj',(1,.40,.14),1.0,(.82,.76,.64))
-    lamp(lambda:[andon(float(px(y))+s*1.95,y,.0,1.15,.22,pv,pon,3.2) for y in LY for s in(-1,1)])
+    def daylamp(x,y,k):
+        andon(x,y,.0,1.15,.22,pv,pon,3.2);w=.232;TXT=LTX;kj_=plain('sumi',(.030,.022,.020),.9)
+        for a in(-1,1):
+            for b in(-1,1):box((.030,.030,1.24),pv,(x+a*w,y+b*w,.62),bev=.004)
+            for z_ in(.05,.32,1.16):box((2*w,.022,.026),pv,(x,y+a*w,z_),bev=.003);box((.022,2*w,.026),pv,(x+a*w,y,z_),bev=.003)
+        text(TXT[k],.34,kj_,x,y-w-.004,.74,True,.0008);lathe([(0,0),(.40,0),(.42,.05),(.36,.09),(0,.10)],st,(x,y,-.06),(0,0,k),seg=9)
+    lamp(lambda:[daylamp(float(px(y))+s*1.95,y,i*2+(s>0)) for i,y in enumerate(LY) for s in(-1,1)])
     # ---- HQ: the great hall, two storeys
     def hq():
         for w,d,z,h in((13.4,9.2,.0,.55),(12.2,8.0,.55,.55)):box((w,d,h),st,(0,0,z+h/2),bev=.06)
@@ -158,8 +167,8 @@ def valley(q=1.):
         for s in(-1,1):lathe([(0,0),(.17,.0),(.20,.25),(.10,.55),(.16,.85),(.03,1.1),(0,1.12)],plain('shachi',(.55,.32,.10),.35,1),(s*2.55,0,10.0),(0,s*.35,0),20)
         for k in range(6):box((3.4,.42,.19*(6-k)),st,(0,-4.75-k*.40,.19*(6-k)/2),bev=.02)
         box((4.6,1.0,.62),ph,(0,.9,1.95),bev=.02);o=light('AREA',(0,-1.9,4.4),110,(1,.70,.46),1.6);aim(o,(0,.9,2.4));light('AREA',(0,2.2,3.2),110,(1,.36,.14),3,(math.radians(-90),0,0));light('POINT',(0,0,7.1),60,HOT,.3)
-        for s in(-1,1):box((.03,.75,3.4),leafmat('ban%d'%s,(.42,.03,.012),(.52,.05,.02),.3),(s*6.4,-4.6,2.6),(0,0,.35*s),.0);cyl(.035,4.7,pv,(s*6.4,-4.2,0))
-    lamp(lambda:grp(hq,(*HQ,0)));grp(lambda:exec(src(SC.hq,"k=katana_parts(hot,frac)","    for i in range(-9,10)",(("hot,frac","1.6,.8"),)),{**SC.__dict__}),(HQ[0],HQ[1]+.7,2.26-.084*4.0),0,4.0)
+        pass
+    grp(lambda:noren(pv),(*HQ,0));lamp(lambda:grp(hq,(*HQ,0)));grp(lambda:exec(src(SC.hq,"k=katana_parts(hot,frac)","    for i in range(-9,10)",(("hot,frac","1.6,.8"),)),{**SC.__dict__}),(HQ[0],HQ[1]+.7,2.26-.084*4.0),0,4.0)
     # ---- Journal
     def jh():
         house(3.3,2.6,2.15,pv,ph,tl,1.5,.42,pl,2,.75,True,fl,st);box((.62,.02,1.35),plain('hs',(.70,.60,.44),.85),(.95,1.12,1.75),bev=0);ik=plain('ink1',(.012,.010,.010),.7);text('日',.34,ik,.95,1.10,1.92,True,.001);text('記',.34,ik,.95,1.10,1.48,True,.001);light('AREA',(.0,-.9,2.3),44,(1,.50,.22),1.0)
@@ -187,7 +196,7 @@ def valley(q=1.):
         for i in range(8):
             yy=-3.2+i*4.6
             for s in(-1,1):lantern_stone(s*(3.0 if i else 4.6),yy,float(rise(yy))-.04,1.25,1.5,st,slo)
-    lamp(lambda:grp(goal,(*GO,0),GR))
+    lamp(lambda:grp(goal,(*GO,0),GR));grp(lambda:sacred(pv),(*GO,0),GR)
     tr=[];sm=emit('trail',(1,.42,.12),26) # lamps up the mountain itself
     for i in range(16):
         t=i/15;x=(12+t*(MX-26)) if T else 24+t*60+math.sin(t*15)*(15*(1-t)+3);y=74+t*176;z=float(mt(np.array([x]),np.array([y]))[0])+1.4;o=lathe([(0,-.55),(.3,-.45),(.42,0),(.3,.45),(0,.55)],sm,(x,y,z),seg=14,name='trail');o.visible_shadow=False;o['trail']=1;tr.append((x,y,z))
@@ -212,6 +221,97 @@ def valley(q=1.):
     for x,y,s in(((0.6,-3.4,.6),(9.6,-3.6,.7),(-.6,6,.6),(11.4,3.5,.7)) if T else ((3.0,-7.2,.7),(3.6,-8.6,.45),(10.6,-10.0,.8),(18.5,-8.6,.9),(1.6,3.6,.8),(20.5,6.8,.7),(-6.8,-14,.6),(-3.9,-22,.45),(12.4,-9.2,.5))):lathe([(0,0),(.9,.0),(1.0,.3),(.75,.7),(.3,.95),(0,1)],st,(x,y,H1(x,y)-.25),seg=60,fn=lambda a,r,z,t:r*(1+.35*noise.noise(Vector((math.cos(a)*1.3+x,math.sin(a)*1.3,z*2)))),sc=(s,s*.8,s*.8))
     for i,(x,y,w,d,c) in enumerate(((SM[0]+1.5,SM[1]+1,7,6,700),(-15,-4,8,7,260),(1,-18,14,18,260),(-9,9,8,6,200))):
         L=leaves(20+i,c,(w,d,0),.045,ml,(0,0,0));me=L.data;n_=len(me.vertices);co=np.empty(n_*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3);co[:,2]+=np.maximum(hf(co[:,0]+x,co[:,1]+y),-.54)+.05;me.vertices.foreach_set('co',co.ravel());L.location=(x,y,0)
+    dress({**globals(),**locals()})
+    if os.environ.get('UNL'):extras()
+SET=os.environ.get('UNL','');GRP={}
+XT=dict(ban=[(s_,y) for y in((-14.0,-8.6,-2.4) if T else (-8.6,-2.4)) for s_ in(-1,1)],boat=(4.0,3.6) if T else (8.2,1.6),cher=(6.6,14.6) if T else (2.3,7.4))
+LTX='今日習慣目標記今'
+def extras():
+    """things he unlocks: banners, a cherry tree, a lantern boat, fire baskets"""
+    def rec(k,fn):
+        old=set(D.objects);fn();GRP[k]=[o for o in D.objects if o not in old and o.type in('MESH','CURVE')]
+    C_=SET in('c','all') or (T and SET=='a');A=SET in('a','c','all');B_=SET in('b','all')
+    pv=D.materials['pv'];pon=D.materials['pon'];cl=leafmat('ban',(.27,.016,.008),(.38,.028,.011),.30);wh=leafmat('banw',(.60,.52,.42),(.72,.64,.52),.3)
+    def bans():
+        for i,(s_,y) in enumerate(XT['ban']):
+            x=float(px(y))+s_*3.05;z=H1(x,y);cyl(.030,3.7,pv,(x,y,z),seg=16);cyl(.018,.66,pv,(x,y,z+3.55),(0,math.pi/2,0));v=[];n,m=12,40
+            for j in range(m):
+                for k in range(n):u=k/(n-1);t=j/(m-1);v.append((x+.03+.58*u,y+.10*math.sin(u*3.2+t*7+i)*u+.05*math.sin(t*11+i*2)*u,z+3.53-2.55*t))
+            f=np.array([(j*n+k,j*n+k+1,(j+1)*n+k+1,(j+1)*n+k) for j in range(m-1) for k in range(n-1)],np.int32);obj('nobori',mesh('nobori',v,f),cl,smooth=True)
+            def em(a,b,r):return [(x+.32+r*math.cos(q),y-.115,z+2.72+r*math.sin(q)) for q in np.linspace(a,b,30)]
+            tube(em(0,6.283,.17),.020,wh,8);tube([(x+.17,y-.115,z+2.72),(x+.47,y-.115,z+2.72)],.016,wh,6)
+            for t in np.linspace(.03,.97,8):cyl(.006,.05,pv,(x,y,z+3.53-2.55*t),(0,math.pi/2,0))
+    if B_:rec('banners',bans)
+    bx,by=XT['boat'];wb=wood('boat',(.05,.026,.016),(.17,.095,.055),0,.5,.1,1);v=[];n,m=17,30
+    for j in range(m):
+        t=j/(m-1)*2-1;w=.46*(1-abs(t)**3.0)+.05;sh=.34*abs(t)**2.6
+        for k in range(n):q=k/(n-1)*2-1;v.append((t*1.75,q*w,-.10+.36*abs(q)**2.2+sh))
+    f=np.array([(j*n+k,j*n+k+1,(j+1)*n+k+1,(j+1)*n+k) for j in range(m-1) for k in range(n-1)],np.int32)
+    def boat():
+        o=obj('hull',mesh('hull',v,f),wb,smooth=True);q=o.modifiers.new('s','SOLIDIFY');q.thickness=.035
+        for t in(-.95,0,.85):box((.16,.80*(1-abs(t/1.75)**3),.035),wb,(t,0,.14),bev=.006)
+        cyl(.022,1.55,pv,(1.05,0,.10));tube([(1.05,0,1.63),(1.25,0,1.70),(1.45,0,1.62)],.014,pv,8);lathe([(0,-.20),(.11,-.19),(.15,-.10),(.16,0),(.15,.10),(.11,.19),(0,.20)],pon,(1.45,0,1.36),seg=28);light('POINT',(1.45,0,1.36),26,HOT,.16)
+        for z_ in(-.2,.2):lathe([(0,-.018),(.075,-.018),(.075,.018),(0,.018)],D.materials['blk'],(1.45,0,1.36+z_),seg=20)
+        tube([(-1.3,-.5,.55),(.2,.1,.20)],.018,pv,8)
+    if B_:rec('boat',lambda:lamp(lambda:grp(boat,(bx,by,-.50),.55,1.25)))
+    if not A:return
+    # carp streamers
+    KX,KY=(-13.2,11.) if T else (-9.0,-7.6);kz=H1(KX,KY)
+    def carp():
+        cyl(.055,7.0,pv,(KX,KY,kz-.1),r2=.035,seg=20);gd2=plain('shachi',(.55,.32,.10),.35,1)
+        for k in range(8):a=k/8*6.283;tube([(KX,KY,kz+6.98),(KX+.26*math.cos(a),KY,kz+6.98+.26*math.sin(a))],.014,gd2,6)
+        tube([(KX+.26*math.cos(a),KY,kz+6.98+.26*math.sin(a)) for a in np.linspace(0,6.283,24)],.016,gd2,6)
+        for i,(zc,L,c1,c2) in enumerate(((6.15,2.3,(.018,.020,.030),(.42,.40,.38)),(5.25,1.95,(.52,.022,.010),(.80,.52,.36)),(4.45,1.6,(.030,.10,.34),(.40,.56,.74)))):
+            n=N('bankoi%d'%i);uv=n.n('UVMap').outputs[0];S_=n.n('SeparateXYZ',i={0:uv});u,w=S_.outputs[0],S_.outputs[1];m=n.math
+            row=m('MULTIPLY',u,15.);odd=m('MULTIPLY',m('MODULO',m('FLOOR',row),2.),.5);fx=m('SUBTRACT',m('FRACT',row),.0);fy=m('SUBTRACT',m('FRACT',m('ADD',m('MULTIPLY',w,10.),odd)),.5);dd=m('SQRT',m('ADD',m('MULTIPLY',fx,fx),m('MULTIPLY',m('MULTIPLY',fy,fy),3.2)));sc_=n.ramp(dd,[(.68,0),(.74,1),(.90,1),(.96,0)]);body=n.mix(sc_,c1,c2);belly=n.ramp(m('ABSOLUTE',m('SUBTRACT',w,.75)),[(.07,1),(.12,0)]);body=n.mix(m('MULTIPLY',belly,.8),body,(.80,.74,.64));head=n.ramp(u,[(.17,1),(.185,0)]);body=n.mix(head,body,c1);band=m('SUBTRACT',n.ramp(u,[(.17,1),(.185,0)]),n.ramp(u,[(.145,1),(.16,0)]));body=n.mix(band,body,(.72,.45,.12))
+            ey=n.n('Combine'+'XYZ',i={0:m('MULTIPLY',m('SUBTRACT',u,.085),L),1:m('MULTIPLY',m('SUBTRACT',m('ABSOLUTE',m('SUBTRACT',w,.25)),.20),1.5)}).outputs[0];ed=n.n('VectorMath',operation='LENGTH',i={0:ey}).outputs['Value'];body=n.mix(n.ramp(ed,[(.085,1),(.092,0)]),body,(.86,.83,.76));body=n.mix(n.ramp(ed,[(.045,1),(.050,0)]),body,(.008,.008,.010));d_=n.n('BsdfDiffuse',i={0:body});t_=n.n('BsdfTranslucent',i={0:body});mt_=n.surf(n.n('MixShader',i={0:.4,1:d_.outputs[0],2:t_.outputs[0]}).outputs[0])
+            nu,nv=70,32;v=[];f=[];U=[]
+            for a in range(nu):
+                t=a/(nu-1);r0=.235*(L/2.3)**.6*(1-.62*t**1.6)*(.86+.14*min(1,t*6));fl=max(0,(t-.84)/.16);cx=KX+.07+L*t;cz=kz+zc-.30*t*t+.09*math.sin(t*8+i*2)*t;cy_=KY-.05+.10*math.sin(t*6+i*1.7)*t
+                for b in range(nv):q=b/nv*6.283;sq=1-.35*t;notch=.34*fl*abs(math.sin(q));v.append((cx-(.20*L*fl*(1-abs(math.sin(q))**.7)),cy_+r0*sq*math.cos(q)*(1-.7*fl),cz+r0*math.sin(q)*(1+1.3*fl)));U.append((t,b/nv))
+            for a in range(nu-1):
+                for b in range(nv):f.append((a*nv+b,a*nv+(b+1)%nv,(a+1)*nv+(b+1)%nv,(a+1)*nv+b))
+            me=mesh('koi',v,np.array(f));me.materials.append(mt_);lay=me.uv_layers.new(name='UVMap');vi=np.empty(len(me.loops),np.int32);me.loops.foreach_get('vertex_index',vi);Ua=np.array(U)[vi];big=np.repeat(np.arange(len(f)),4)%nv==nv-1;Ua[big&(Ua[:,1]<.01),1]=1.;lay.data.foreach_set('uv',Ua.astype(np.float32).ravel());obj('koi',me,None,smooth=True)
+            for q in(0,1.57,3.14,4.71):tube([(KX,KY,kz+zc+.16),(KX+.08,KY-.05+.22*math.cos(q),kz+zc+.22*math.sin(q))],.006,gd2,4)
+    C_ and rec('streamers',carp)
+    if SET=='c':return
+    ch=leafmat('maple',(.72,.34,.42),(.95,.66,.72),.5);ch.name='maple_cherry';bk=D.materials['bk'];cx_,cy_=XT['cher'];old=set(D.objects);old0=set(old);tree(91,5.6,ch,bk,(0,0,0),26000);e=D.objects.new('cher',None);link(e)
+    for o in D.objects:
+        if o not in old and o is not e and o.parent is None:o.parent=e;o.location=(0,0,0)
+    e.location=(cx_,cy_,H1(cx_,cy_)-.1);L=leaves(77,420,(5.2,4.4,0),.040,ch,(0,0,0));me=L.data;n_=len(me.vertices);co_=np.empty(n_*3,np.float32);me.vertices.foreach_get('co',co_);co_=co_.reshape(-1,3);co_[:,2]+=np.maximum(hf(co_[:,0]+cx_,co_[:,1]+cy_),-.54)+.06;me.vertices.foreach_set('co',co_.ravel());L.location=(cx_,cy_,0);GRP['blossom']=[o for o in D.objects if o not in old0 and o.type in('MESH','CURVE')]
+    ir=plain('ironb',(.035,.033,.033),.5,.9);coal=emit('flm',(1,.33,.07),20)
+    def basket():
+        for a in range(3):q=a*2.094;tube([(.42*math.cos(q),.42*math.sin(q),0),(.10*math.cos(q+3.14),.10*math.sin(q+3.14),1.55)],.022,ir,8)
+        for a in np.linspace(0,6.283,11)[:-1]:tube([(.14*math.cos(a),.14*math.sin(a),1.42),(.30*math.cos(a),.30*math.sin(a),1.62),(.36*math.cos(a),.36*math.sin(a),1.95)],.013,ir,6)
+        for z_,r_ in((1.42,.14),(1.66,.31),(1.95,.36)):tube([(r_*math.cos(a),r_*math.sin(a),z_) for a in np.linspace(0,6.283,30)],.014,ir,6)
+        for k in range(9):a=k*2.4;cyl(.040,.5,D.materials['bk'],(.10*math.cos(a),.10*math.sin(a),1.60),(1.1,0,a),seg=8)
+        for k in range(13):
+            a=k*2.4;r_=.045*math.sqrt(k);h=R.uniform(.35,.85)*(1.15-r_*2.5);o=lathe([(0,0),(.060,.05),(.085,.16*h+.04),(.062,.45*h),(.022,.80*h),(0,h)],coal,(r_*math.cos(a),r_*math.sin(a),1.72),(R.uniform(-.2,.2),R.uniform(-.2,.2),a),12,fn=lambda q,r,z,t:r*(1+.18*math.sin(3*q+z*14)));o['trail']=1
+        light('POINT',(0,0,2.25),150,(1,.42,.13),.25)
+    def fires():
+        for s_ in(-1,1):grp(basket,(s_*6.6,-2.0,H1(GO[0]+s_*6.6*math.cos(GR)+2.0*math.sin(GR),GO[1]+s_*6.6*math.sin(GR)-2.0*math.cos(GR))),0,1.25)
+    rec('fire',lambda:lamp(lambda:grp(fires,(*GO,0),GR)))
+    # the moon bridge
+    red=D.materials['lac'];st=D.materials['stone'];wd=wood('deck',(.05,.028,.018),(.20,.12,.07),1,.5,0,1);BX,BY,BA,BL_=(3.0,5.6,.10,4.6) if T else (5.4,5.0,.16,6.4)
+    def bridge():
+        L=BL_;zz=lambda x:.10+1.25*(1-(2*x/L)**2);K=int(L/.17)
+        for k in range(K+1):x=-L/2+L*k/K;a=math.atan(-1.25*8*x/L/L);box((.155,1.7,.06),wd,(x,0,zz(x)),(0,-a,0),.01)
+        for sd in(-1,1):
+            tube([(x,sd*.78,zz(x)-.13) for x in np.linspace(-L/2,L/2,30)],.10,red,12);tube([(x,sd*.80,zz(x)+.78) for x in np.linspace(-L/2,L/2,30)],.052,red,12);tube([(x,sd*.80,zz(x)+.42) for x in np.linspace(-L/2,L/2,30)],.030,red,10)
+            for x in np.linspace(-L/2,L/2,9):end=abs(x)>L/2-.01;cyl(.085 if end else .055,1.15 if end else .82,red,(x,sd*.80,zz(x)-.02),seg=20);(end or abs(x)<.01 or abs(abs(x)-L/4)<.01) and lathe([(0,0),(.075,0),(.095,.05),(.06,.11),(.085,.17),(.05,.25),(0,.32)],plain('shachi',(.55,.32,.10),.35,1),(x,sd*.80,zz(x)+(1.12 if end else .80)),seg=20)
+            for x in(-L/5,L/5):cyl(.11,2.6,red,(x,sd*.62,-1.5+zz(x)-1.2+.0),seg=20)
+        for sd in(-1,1):box((1.0,2.3,.5),st,(sd*(L/2+.25),0,-.10),bev=.05)
+    rec('bridge',lambda:grp(bridge,(BX,BY,-.16),BA))
+    CAPEM={m.name.split('.')[0] for o in D.objects if o.name.startswith('monk_capefly') for m in o.data.materials if m};print('CAPE',CAPEM,[[x.type for x in m.node_tree.nodes] for o in D.objects if o.name.startswith('monk_capefly') for m in o.data.materials])
+    # the swordsman's crimson cape
+    for m_ in D.materials:
+        if m_.name.split('.')[0] in CAPEM:
+            for x in m_.node_tree.nodes:
+                if x.type=='BSDF_PRINCIPLED':
+                    s_=x.inputs['Base Color'];l_=s_.links[0].from_socket if s_.is_linked else None;mx=m_.node_tree.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='ADD';mx.inputs[0].default_value=1.
+                    if l_:m_.node_tree.links.new(l_,mx.inputs[6])
+                    mx.inputs[7].default_value=(.44,.010,.006,1);m_.node_tree.links.new(mx.outputs[2],s_)
+    GRP['cape']=[o for o in D.objects if o.name.startswith('monk_capefly')]
 CAMS=dict(wide=((0,-33,7.6),(1.2,6,4.9),25,(2048,1152)),tall=((0,-50,22),(0,4,10.4),33,(936,1998)),today=((-2.35,-25.6,.95),(-2.2,-8,1.75),27,(1600,900)),hq=((-5.35,12.28,2.72),(-4.95,16,2.36),20,(1600,900)),
  journal=((-13.35,-11.6,1.95),(-13.15,-6,1.12),32,(1600,900)),library=((-17.9,7.7,2.75),(-18.55,16,2.75),27,(1600,900)),settings=((25.6,3.4,2.1),(27.0,12,2.85),27,(1600,900)),
  habits=((4.0,-20.75,2.05),(7.35,-9,1.80),32,(1600,900)),goals=((11.2,1.2,2.0),(17.9,23.5,6.6),25,(1600,900)))
@@ -250,7 +350,7 @@ def sky(v):
         if v=='gold':
             a=math.radians(-17);n=N('sunm');n.surf(n.n('Emission',i={'Color':(1,.62,.28,1),'Strength':9.}).outputs[0]);o=lathe([(0,-1),(.5,-.87),(.87,-.5),(1,0),(.87,.5),(.5,.87),(0,1)],n.m,(900*math.sin(a),900*math.cos(a),900*math.tan(math.radians(11.5))),seg=60,sc=(17,17,17));o['sky']=1;o.visible_shadow=o.visible_diffuse=o.visible_glossy=False
     if v!='lamps': # soft light on the swordsman's face, so the mask reads under the hat
-        z=H1(*SM);fw=(-math.sin(1.02),-math.cos(1.02));e,c,rm,rc=dict(day=(34,(1,.96,.90),60,(1,.95,.88)),over=(30,(.92,.96,1),46,(.92,.96,1)),gold=(13,(1,.66,.40),85,(1,.52,.24)),night=(4.5,(.55,.70,1),34,(.50,.66,1)))[v];o=light('AREA',(SM[0]+fw[0]*2.4-.2,SM[1]+fw[1]*2.4-1.3,z+2.2),e,c,1.3);o['sky']=1;aim(o,(SM[0],SM[1],z+2.2));o=light('AREA',(SM[0]+2.6,SM[1]+2.6,z+3.6),rm,rc,.9);o['sky']=1;aim(o,(SM[0],SM[1],z+1.9))
+        z=H1(*SM);fw=(-math.sin(1.02),-math.cos(1.02));e,c,rm,rc=dict(day=(34,(1,.96,.90),60,(1,.95,.88)),over=(30,(.92,.96,1),46,(.92,.96,1)),gold=(13,(1,.66,.40),85,(1,.52,.24)),night=(4.5,(.55,.70,1),34,(.50,.66,1)))[v];o=light('AREA',(SM[0]+fw[0]*2.4-.2,SM[1]+fw[1]*2.4-1.3,z+2.2),e,c,1.3);o['sky']=1;only_on(o,('monk_',));aim(o,(SM[0],SM[1],z+2.2));o=light('AREA',(SM[0]+2.6,SM[1]+2.6,z+3.6),rm,rc,.9);o['sky']=1;only_on(o,('monk_',));aim(o,(SM[0],SM[1],z+1.9))
     on=v in('lamps',)
     for o in D.objects:
         if o.get('trail'):o.hide_render=not on
@@ -279,6 +379,22 @@ def passes(path,w,h):
     if hasattr(r.image_settings,'media_type'):r.image_settings.media_type='MULTI_LAYER_IMAGE'
     r.image_settings.file_format='OPEN_EXR_MULTILAYER';r.image_settings.color_depth='32';r.filepath=path[:-4]+'.exr';bpy.ops.render.render(write_still=True)
     import json;json.dump(dict(w=w,h=h,lens=s.camera.data.lens,x0=r.border_min_x if r.use_border else 0,y0=1-r.border_max_y if r.use_border else 0),open(path[:-4]+'.json','w'));print('EXR',path,flush=True)
+def above(path,w,h,pct):
+    sc=bpy.context.scene
+    for o in list(D.objects):
+        if o.get('sky'):D.objects.remove(o)
+        elif o.type=='LIGHT':o.hide_render=True
+    n=N('white');n.surf(n.n('BsdfDiffuse',i={0:(1,1,1,1)}).outputs[0]);t=sc.world.node_tree;t.nodes.clear();sc.view_layers[0].material_override=n.m
+    ims=sc.render.image_settings
+    if hasattr(ims,'media_type'):ims.media_type='IMAGE'
+    ims.file_format='PNG';ims.color_depth='8';sc.render.use_border=False
+    o=light('SUN',(0,0,0),math.pi,(1,1,1),.7);o.data.angle=.7;sc.view_layers[0].use_pass_z=False;render(path,w,h,pct,24,0,'None',0);sc.view_layers[0].material_override=None
+def boxes(path):
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    import json;sc=bpy.context.scene;bpy.context.view_layer.update();sc.render.use_border=False;out={}
+    for k,os_ in GRP.items():
+        P=[wc(sc,sc.camera,o.matrix_world@Vector(c)) for o in os_ for c in o.bound_box];x=[p[0] for p in P];y=[1-p[1] for p in P];out[k]=[min(x),max(x),min(y),max(y)]
+    json.dump(out,open(path,'w'));print('BOX',out,flush=True)
 def capemode():
     mode=os.environ.get('CAPE')
     if not mode:return
@@ -298,8 +414,11 @@ if __name__=='__main__':
     V=a[5].split(',')
     for k in a[4].split(','):
         W,H=setcam(k)
+        if SET:_q=bpy.context.scene.render;_q.resolution_x,_q.resolution_y=W,H;boxes(f'{a[1]}_{k}_box.json');setcam(k)
         for v in V:
-            if v!='mask':sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
+            if v not in('mask','snow'):sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
     if 'mask' in V:
         for k in a[4].split(','):W,H=setcam(k);p=int(a[2]);passes(f'{a[1]}_{k}_mask.png',W*p//200,H*p//200)
+    if 'snow' in V:
+        for k in a[4].split(','):W,H=setcam(k);above(f'{a[1]}_{k}_snow.png',W,H,int(a[2]))
     print('DONE',flush=True)
