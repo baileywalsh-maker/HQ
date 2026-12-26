@@ -1,11 +1,16 @@
 """The valley's rich surfaces and planting (hq-v38). Overrides the plain materials of lib/land and adds dress()."""
 from lib import *
-import land,hall
+import land,hall,os
+WIN=os.environ.get('SEASON')=='winter'
 def wn(n,vec): # one random number per cell / object
     return n.n('TexWhiteNoise',noise_dimensions='3D',i={'Vector':vec}).outputs[0]
 def upz(n):return n.n('SeparateXYZ',i={0:n.n('NewGeometry').outputs['Normal']}).outputs[2]
 def pos(n,s=(1,1,1)):return n.n('Mapping',i={'Vector':n.n('NewGeometry').outputs['Position'],'Scale':s}).outputs[0]
 def hz(n):return n.n('SeparateXYZ',i={0:n.co('Object')}).outputs[2]
+def snowed(n,c,lo=.45,amt=.95,sc=1.,edge=.10,thin=.5):
+    """lying snow on whatever faces up, broken by patches"""
+    if not WIN:return c
+    P=pos(n);p=n.math('ADD',n.math('MULTIPLY',n.noise(1.1*sc,12,.72,P,.4),.65),n.math('MULTIPLY',n.noise(9*sc,10,.75,P),.35));k=n.math('MULTIPLY',n.ramp(upz(n),[(lo,0),(min(.99,lo+.25),1)]),n.ramp(p,[(thin,0),(thin+edge,amt)]));return n.mix(k,c,n.mix(n.noise(3.,8,.6,P),(.62,.68,.78),(.86,.89,.93)))
 def wood(name='wood',c1=(.018,.009,.006),c2=(.075,.035,.018),ax=0,rough=.42,gloss=0,sc=1):
     n=N(name);S=[16*sc]*3;S[ax]=.6*sc;v=n.co('Object',tuple(S));g=n.noise(2.2,12,.66,v,1.4);f=n.noise(9,8,.74,n.co('Object',tuple(x*2.6 for x in S)));big=n.noise(1.1,7,.65,pos(n));r=n.n('ObjectInfo').outputs['Random']
     c=n.mix(n.ramp(g,[(.30,0),(.70,1)]),c1,c2);c=n.mix(n.ramp(f,[(.42,0),(.66,.8)]),c,tuple(x*.25 for x in c1));c=n.mix(n.math('MULTIPLY',r,.45),c,tuple(x*1.9 for x in c2))
@@ -21,7 +26,7 @@ def stone(name='stone',c=(.075,.075,.08),moss=.5,sc=1):
     c0=n.mix(n.ramp(a,[(.30,0),(.70,1)]),tuple(x*.34 for x in c),tuple(x*1.15 for x in c));c0=n.mix(n.math('MULTIPLY',r,.35),c0,(c[0]*.8,c[1]*.66,c[2]*.5));c0=n.mix(n.ramp(dr,[(.52,0),(.68,.65)]),c0,tuple(x*.22 for x in c));c0=n.mix(n.ramp(g,[(.58,0),(.68,.6)]),c0,(.04,.04,.042))
     c0=n.mix(n.ramp(li,[(.575,0),(.61,.75)]),c0,(.34,.35,.27));c0=n.mix(n.ramp(n.noise(6.5*sc,10,.8,P,.9),[(.645,0),(.665,.8)]),c0,(.40,.20,.045)) # pale + orange lichen
     ms=n.math('MULTIPLY',n.ramp(up,[(.25,.25),(.80,1)]),n.ramp(n.math('ADD',n.math('MULTIPLY',n.noise(3.4*sc,11,.74,P),.75),n.math('MULTIPLY',b,.25)),[(.46,0),(.55,min(1,moss*1.5))]))
-    return n.pbr(Base_Color=n.mix(ms,c0,n.mix(b,(.022,.040,.007),(.105,.135,.024))),Roughness=n.math('MULTIPLY_ADD',b,.35,.55),Normal=n.bump(n.math('ADD',n.math('ADD',a,n.math('MULTIPLY',b,.55)),n.math('MULTIPLY',ms,.5)),.95,.035/sc))
+    return n.pbr(Base_Color=snowed(n,n.mix(ms,c0,n.mix(b,(.022,.040,.007),(.105,.135,.024))),.55,.96,1.,.07,.43),Roughness=n.math('MULTIPLY_ADD',b,.35,.55),Normal=n.bump(n.math('ADD',n.math('ADD',a,n.math('MULTIPLY',b,.55)),n.math('MULTIPLY',ms,.5)),.95,.035/sc))
 def plain(name,c,rough=.5,metal=0,**k):
     n=N(name)
     if name!='plaster':
@@ -31,7 +36,7 @@ def plain(name,c,rough=.5,metal=0,**k):
 def tiles():
     n=N('tiles');P=pos(n);cell=n.n('VectorMath',operation='FLOOR',i={0:n.co('Object',(1/.17,1/.17,1/.13))}).outputs[0];r=wn(n,cell);a=n.noise(1.6,11,.72,P);b=n.noise(34,9,.74,P)
     c=n.mix(r,(.022,.025,.031),(.098,.104,.118));c=n.mix(n.ramp(a,[(.44,0),(.66,.55)]),c,(.135,.120,.100));ms=n.ramp(n.math('ADD',n.math('MULTIPLY',n.noise(1.0,12,.76,P),.75),n.math('MULTIPLY',b,.28)),[(.555,0),(.625,.85)])
-    c=n.mix(ms,c,n.mix(b,(.030,.042,.010),(.120,.125,.036)));c=n.mix(n.ramp(n.noise(8,10,.8,P),[(.63,0),(.66,.5)]),c,(.27,.28,.23));return n.pbr(Base_Color=c,Roughness=n.math('MULTIPLY_ADD',n.math('ADD',a,ms),.35,.20),Normal=n.bump(n.math('ADD',b,ms),.5,.012))
+    c=n.mix(ms,c,n.mix(b,(.030,.042,.010),(.120,.125,.036)));c=n.mix(n.ramp(n.noise(8,10,.8,P),[(.63,0),(.66,.5)]),c,(.27,.28,.23));c=snowed(n,c,.38,.97,.8,.09,.435);return n.pbr(Base_Color=c,Roughness=n.math('MULTIPLY_ADD',n.math('ADD',a,ms),.35,.20),Normal=n.bump(n.math('ADD',b,ms),.5,.012))
 _box=box
 def roof(w,d,h,z,mat,rib=.17,lift=.34,gab=.62,ridge=True,dk=None):
     """as land.roof, with overlapping rows of tiles and round end caps along the eaves"""
@@ -81,20 +86,45 @@ def ground():
     """meadow floor: earth, moss, dry grass and fallen leaves in patches"""
     n=N('gr');P=pos(n);a=n.noise(.30,12,.68,P);m=n.noise(.9,12,.74,P,.5);b=n.noise(9,12,.8,P);f=n.noise(60,6,.8,P);c=n.mix(n.ramp(a,[(.36,0),(.62,1)]),(.030,.044,.010),(.135,.110,.034));c=n.mix(n.ramp(m,[(.50,0),(.62,.85)]),c,(.044,.066,.012));c=n.mix(n.ramp(m,[(.34,.9),(.43,0)]),c,(.070,.044,.024))
     c=n.mix(n.ramp(b,[(.42,.75),(.60,0)]),c,(.014,.016,.006));c=n.mix(n.ramp(f,[(.60,0),(.70,.7)]),c,(.20,.165,.070));cell=n.n('TexVoronoi',i={'Vector':P,'Scale':9.});lf=n.math('MULTIPLY',n.ramp(cell.outputs[0],[(.15,1),(.19,0)]),n.ramp(n.noise(.35,7,.7,P),[(.52,0),(.62,.9)]));c=n.mix(lf,c,(.34,.080,.018))
+    c=snowed(n,c,.30,.97,.55,.08,.40)
     return n.pbr(Base_Color=c,Roughness=.95,Normal=n.bump(n.math('ADD',n.math('ADD',a,m),b),1.,.11))
 def paving():
     n=N('wet');P=pos(n);r=n.n('ObjectInfo').outputs['Random'];a=n.noise(1.1,9,.65,P);b=n.noise(13,12,.76,P);g=n.noise(120,3,.8,P);c=n.mix(n.ramp(b,[(.30,0),(.72,1)]),(.060,.058,.056),(.235,.222,.200));c=n.mix(n.math('MULTIPLY',r,.62),c,n.mix(b,(.055,.050,.047),(.170,.140,.110)));c=n.mix(n.ramp(g,[(.58,0),(.67,.55)]),c,(.035,.034,.035))
     ck=n.ramp(n.n('TexVoronoi',feature='DISTANCE_TO_EDGE',i={'Vector':n.n('Mix',data_type='VECTOR',i={0:.2,4:P,5:n.n('TexNoise',i={'Vector':P,'Scale':3.,'Detail':8.}).outputs[1]}).outputs[1],'Scale':1.0}).outputs[0],[(0,.8),(.007,0)]);c=n.mix(ck,c,(.020,.020,.015))
-    c=n.mix(n.ramp(n.noise(5,12,.8,P),[(.60,0),(.635,.65)]),c,(.30,.31,.235));ms=n.ramp(n.math('ADD',n.math('MULTIPLY',n.noise(2.1,12,.78,P),.75),n.math('MULTIPLY',b,.3)),[(.545,0),(.61,.9)]);c=n.mix(ms,c,n.mix(b,(.022,.038,.007),(.100,.125,.022)))
+    c=n.mix(n.ramp(n.noise(5,12,.8,P),[(.60,0),(.635,.65)]),c,(.30,.31,.235));ms=n.ramp(n.math('ADD',n.math('MULTIPLY',n.noise(2.1,12,.78,P),.75),n.math('MULTIPLY',b,.3)),[(.545,0),(.61,.9)]);c=n.mix(ms,c,n.mix(b,(.022,.038,.007),(.100,.125,.022)));c=snowed(n,c,.5,.9,1.3,.07,.52)
     return n.pbr(Base_Color=c,Roughness=n.math('MAXIMUM',n.ramp(a,[(.42,.20),(.6,.62)]),n.math('MULTIPLY',ms,.9)),Normal=n.bump(n.math('SUBTRACT',n.math('ADD',b,n.math('MULTIPLY',ms,.6)),n.math('MULTIPLY',ck,.6)),.8,.028))
 def leafy(nm,stops,tr=.45,rough=.55):
     """leaves with their own colour each, deeper at the back of the tree, a little shine"""
     n=N(nm);g=n.n('NewGeometry').outputs['Random Per Island'];o=n.n('ObjectInfo').outputs['Random'];v=n.noise(1.1,5,.6,pos(n));k=n.math('ADD',n.math('MULTIPLY',g,.55),n.math('ADD',n.math('MULTIPLY',o,.18),n.math('MULTIPLY',v,.42)));c=n.ramp(k,stops)
+    if WIN and nm in('needle','fern','susuki') and max(q[1][2] for q in stops)>.05:
+        zz=n.math('ABSOLUTE',n.n('SeparateXYZ',i={0:n.n('NewGeometry').outputs['True Normal']}).outputs[2]);c=n.mix(n.math('MULTIPLY',n.ramp(n.math('ADD',n.math('MULTIPLY',zz,.6),n.math('MULTIPLY',g,.4)),[(.46,0),(.70,1)]),.92 if nm=='needle' else .55),c,(.80,.84,.90))
     d=n.n('BsdfPrincipled',i={'Base Color':c,'Roughness':rough,'Specular IOR Level':.25});t=n.n('BsdfTranslucent',i={0:c});return n.surf(n.n('MixShader',i={0:tr,1:d.outputs[0],2:t.outputs[0]}).outputs[0])
 MAPLE=[(.28,(.20,.010,.006)),(.46,(.46,.030,.009)),(.62,(.70,.105,.014)),(.78,(.84,.27,.035)),(.92,(.88,.46,.08))]
 NEEDLE=[(.25,(.010,.024,.013)),(.55,(.034,.062,.026)),(.85,(.105,.130,.045))]
 SUSUKI=[(.22,(.20,.115,.040)),(.5,(.46,.315,.135)),(.72,(.70,.56,.34)),(.9,(.86,.77,.58))]
 MEADOW=[(.22,(.030,.046,.010)),(.48,(.085,.105,.022)),(.68,(.20,.180,.055)),(.88,(.36,.275,.105))]
+if WIN:
+    MAPLE=[(.28,(.075,.026,.012)),(.5,(.17,.060,.022)),(.72,(.30,.115,.040)),(.92,(.42,.20,.08))];GINKGO=[(.3,(.16,.10,.03)),(.8,(.36,.26,.10))]
+    NEEDLE=[(.25,(.012,.024,.018)),(.55,(.040,.064,.046)),(.80,(.12,.150,.125)),(.93,(.42,.47,.50))]
+    SUSUKI=[(.22,(.24,.170,.095)),(.5,(.50,.41,.28)),(.72,(.74,.67,.55)),(.9,(.90,.87,.82))]
+    MEADOW=[(.22,(.050,.048,.024)),(.48,(.145,.125,.066)),(.68,(.29,.255,.165)),(.88,(.55,.53,.48))]
+def twigs(T,seed,h,mat,loc):
+    """bare crown: every branch end splits into fine twigs, one mesh"""
+    r=np.random.default_rng(seed+500);V=[];F=[]
+    def tw(p,d,L,w,lv):
+        P=[p]
+        for k in range(4):d=d+r.normal(0,.17,3)+np.array([0,0,.05]);d=d/np.linalg.norm(d);p=p+d*L/4;P.append(p)
+        a=np.cross(d,[0.,0,1.]);a/=np.linalg.norm(a)+1e-6;b=np.cross(d,a);o=len(V)
+        for k,q in enumerate(P):
+            ww=w*(1-.72*k/4)
+            for t in(0,2.094,4.189):V.append(tuple(q+ww*(a*math.cos(t)+b*math.sin(t))))
+        for k in range(4):
+            for t in range(3):F.append((o+3*k+t,o+3*k+(t+1)%3,o+3*k+3+(t+1)%3,o+3*k+3+t))
+        if lv<3:
+            for k in range(3):q=d*.7+r.normal(0,.55,3)+np.array([0,0,.12]);tw(P[r.integers(1,5)],q/np.linalg.norm(q),L*.66,w*.60,lv+1)
+    c=T.mean(0);S=T[::max(1,len(T)//150)]
+    for p in S:q=(p-c)*np.array([1,1,.7]);q=q/(np.linalg.norm(q)+1e-6)+r.normal(0,.45,3)+np.array([0,0,.25]);tw(p,q/np.linalg.norm(q),h*.105,h*.0016,0)
+    obj('tw',mesh('tw',V,np.array(F)),mat,loc)
 def blades(seed,mat,n=120,h=.5,spread=.4,w=.010,curl=.8):
     """broad arching blades: sedge, iris, reeds"""
     r=np.random.default_rng(seed);v=[];f=[];K=7
@@ -149,8 +179,9 @@ def dress(E):
     sed=leafy('fern',[(.25,(.022,.044,.010)),(.55,(.062,.100,.020)),(.85,(.20,.215,.055))],.35);box_=leafy('fern',[(.25,(.012,.026,.008)),(.6,(.034,.062,.014)),(.88,(.095,.125,.030))],.25,.4);rs=leafy('maple',[(.3,(.24,.012,.010)),(.6,(.48,.035,.014)),(.9,(.66,.13,.03))],.4);stem=leafy('fern',[(.3,(.05,.09,.02)),(.8,(.10,.15,.03))],.2);hig=leafy('fern',[(.3,(.55,.008,.010)),(.8,(.86,.045,.022))],.35);wh=leafy('fern',[(.3,(.62,.58,.48)),(.8,(.85,.82,.74))],.3)
     pad=leafy('pad',[(.3,(.022,.052,.014)),(.6,(.060,.110,.026)),(.9,(.17,.185,.045))],.1,.28);pk=leafy('padf',[(.3,(.80,.42,.48)),(.8,(.92,.74,.76))],.4)
     hyd=leafy('fern',[(.25,(.06,.10,.34)),(.5,(.16,.18,.56)),(.72,(.34,.24,.62)),(.92,(.58,.50,.78))],.3);bam=leafy('fern',[(.25,(.030,.070,.012)),(.6,(.085,.150,.026)),(.9,(.26,.29,.06))],.45);n=N('culm');cm=n.pbr(Base_Color=n.mix(n.noise(3,8,.7,pos(n)),(.055,.105,.022),(.22,.26,.075)),Roughness=.38);gk=leafy('maple',GINKGO,.5)
+    if WIN:hyd=leafy('fern',[(.25,(.10,.085,.075)),(.6,(.26,.22,.19)),(.92,(.48,.46,.46))],.3);pad=leafy('pad',[(.3,(.050,.038,.016)),(.9,(.19,.14,.06))],.1,.4);sed=leafy('fern',[(.25,(.030,.040,.014)),(.6,(.11,.105,.045)),(.9,(.36,.34,.24))],.35)
     HY=[shrub(236+i,hyd,5200,.5,.034) for i in range(2)]
-    S=[blades(200+i,sed,130,.46,.26) for i in range(4)];RD=[blades(210+i,sed,70,1.05,.22,.011,.35) for i in range(4)];B_=[shrub(220+i,box_) for i in range(3)];RB=[shrub(230+i,rs) for i in range(2)];LY=[lily(240+i,stem,hig) for i in range(4)];WD=[shrub(250+i,wh,60,.34,.022) for i in range(3)];PD=[pads(260+i,pad,pk,flowers=i) for i in range(3)]
+    S=[blades(200+i,sed,130,.46,.26) for i in range(4)];RD=[blades(210+i,sed,70,1.05,.22,.011,.35) for i in range(4)];B_=[shrub(220+i,box_) for i in range(3)];RB=[shrub(230+i,rs) for i in range(2)];LY=[shrub(240+i,hig,34,.30,.020) for i in range(4)] if WIN else [lily(240+i,stem,hig) for i in range(4)];WD=[shrub(250+i,wh,60,.34,.022) for i in range(3)];PD=[pads(260+i,pad,pk,flowers=0 if WIN else i) for i in range(3)]
     def rock(x,y,s,dz=-.25,sq=.72):lathe([(0,0),(.9,.0),(1.02,.25),(.92,.55),(.62,.82),(.25,.96),(0,1)],st,(x,y,H1(x,y)+dz*s),(0,0,U(0,6)),seg=72,fn=lambda a,rr,z,t:rr*(1+.30*noise.noise(Vector((math.cos(a)*1.3+x,math.sin(a)*1.3+y,z*2)))+.10*noise.noise(Vector((math.cos(a)*4+x,math.sin(a)*4,z*6+y)))),sc=(s,s*U(.7,1),s*sq))
     # beside the stone path: stones, sedge, moss-green mounds, red spider lilies
     y=-27.

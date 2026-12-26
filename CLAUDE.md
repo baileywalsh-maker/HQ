@@ -117,3 +117,14 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 ## Data source
 - Seeded from Notion on 25 Nov 2026. Library page text (and sub-pages) still to import — best route is a
   Notion export (Markdown & CSV, include sub-pages) uploaded to Claude, converted by script into `body`.
+
+## Seasons, living rooms, self-filling reviews, patterns, goal planning (hq-v40)
+- **Seasons:** `SEASON()` = `S.season` (pinned in Settings, synced) or the month. Winter = its own pictures in `art/x/win/` (`PIC(name)` picks the folder; not saved up front, saved as they are seen).
+  Spring / summer = the autumn picture repainted in the shader (`SEAGL`), using `<place>_sea.webp` (R maple and red flowers, G grass, B ginkgo and shrubs). Tune the colours there only.
+  Changing any valley picture = also redo its winter version (`SEASON=winter` in `_source/valley/world.py`, then `winpost.py`) and its map (`world.py ... season`, then `sea.py`).
+- **Rooms:** `ROOM` draws on `canvas.room`: HQ = bamboo and branch shadows on the paper wall (`hq_paper.webp` = where the paper is, `rooms.py` makes them), a glint on the blade, dust; Journal = live flame, steam from the cup.
+- **Reviews:** `autoPanel(j)` / `draftFor` fill in from the logs; nothing is written into the review unless he taps "Use this". Filing a review stores `j.auto` (goal progress that day) so the next one can say what moved.
+- **Patterns:** `patterns()` only speaks when there are 21+ reviewed days and the difference is far beyond chance (z > 2.4). Keep it that strict.
+- **Goals:** optional fields `start`, `deadline`, `nowat`; `pace(g)` = on track / behind, `goalLine(g)` = the weekly nudge, `yearRoad()` = the year, `openPlan()` = the planning sheet.
+- **Previews, off by default (`TRY`, open with `?try=1`, off with `?try=0`):** the morning brief (`briefHTML`) and ticking from the valley (`quickHTML`, `quick()`). Waiting for Bailey's yes. If yes, drop the `TRY` checks; if no, delete them.
+- He said no to: quick add in the valley, trading numbers in HQ.

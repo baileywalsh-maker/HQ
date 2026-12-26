@@ -52,7 +52,10 @@ def tree(seed,h,mat,bk,loc,n=9000,sp=1):
         if lv>=2:tips.extend(P[2:])
         if lv<4:
             for k in range(3 if lv<2 else 2):a=r.uniform(0,6.28);q=d*.65+np.array([math.cos(a),math.sin(a),r.uniform(-.1,.45)])*.8*sp;br(P[r.integers(3,7)],q/np.linalg.norm(q),L*.68,rad*.58,lv+1)
-    br(np.array([0.,0,0]),np.array([r.uniform(-.25,.25),0,1.]),h*.42,h*.020,0);T=np.array(tips);c=T[r.integers(0,len(T),n)]+r.normal(0,h*.055,(n,3))*np.array([1.3,1.3,.7]);U=r.normal(0,1,(n,3));U/=np.linalg.norm(U,axis=1)[:,None];W=np.cross(U,r.normal(0,1,(n,3)));W/=np.linalg.norm(W,axis=1)[:,None];s=r.uniform(.03,.065,n)[:,None]*(h/5)**.5
+    br(np.array([0.,0,0]),np.array([r.uniform(-.25,.25),0,1.]),h*.42,h*.020,0);T=np.array(tips)
+    if __import__('os').environ.get('SEASON')=='winter' and mat.name.startswith('maple'):
+        import lush;lush.twigs(T,seed,h,bk,loc);n=int(n*.014)
+    c=T[r.integers(0,len(T),n)]+r.normal(0,h*.055,(n,3))*np.array([1.3,1.3,.7]);U=r.normal(0,1,(n,3));U/=np.linalg.norm(U,axis=1)[:,None];W=np.cross(U,r.normal(0,1,(n,3)));W/=np.linalg.norm(W,axis=1)[:,None];s=r.uniform(.03,.065,n)[:,None]*(h/5)**.5
     v,f=quads(c,U*s,W*s*.6);o=obj('lv',mesh('lv',v,f),mat,loc)
     for q in list(D.objects)[-400:]:
         if q.type=='CURVE' and q.parent is None and q.location.length==0 and q.name.startswith('tube') and not q.get('t'):q.location=loc;q['t']=1

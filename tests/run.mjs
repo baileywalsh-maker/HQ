@@ -12,7 +12,7 @@ ok(/function migrate\(\)/.test(js), 'upgrade step present');
 ok(/function coachDue\(/.test(js) && /const hDue=/.test(js) && !/h\.days\.includes\(DOW\[parse\(d\)/.test(js), 'Gym habit: every due check goes through hDue (follows the COACH plan)');
 ok(/weeks=\{\.\.\.\(old\.weeks/.test(js), 'COACH plan: older weeks are kept, never dropped');
 ok(/if\(isTick\(g\)\)return;/.test(js), 'Tick-only goals: recalc never un-achieves them');
-ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).concat(fs.readdirSync(new URL('../art/x/', import.meta.url)).map(f=>'x/'+f)).filter(f=>f!=='x').every(f=>sw.includes("'./art/"+f+"'")), 'Every scene picture is saved for offline');
+ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta.url)).concat(fs.readdirSync(new URL('../art/x/', import.meta.url)).map(f=>'x/'+f)).filter(f=>f!=='x'&&f!=='x/win').every(f=>sw.includes("'./art/"+f+"'")), 'Every scene picture is saved for offline');
 { // honour record: repaired, only ever goes up, survives two devices
   const pick=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)));
   const fix=new Function(pick('function gameFix(','\n/* best count')+';return gameFix')();
@@ -27,3 +27,8 @@ ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta
   ok(ids.length===15&&ids.every(k=>fs.existsSync(new URL(`../art/x/un_${k}.webp`,import.meta.url))), 'Unlocks: all 15 have their picture');
 }
 process.exit(fail ? 1 : 0);
+
+{ const W=['wide','tall','habits','today','goals','settings','library','journal'], base=new URL('../art/x/', import.meta.url), miss=[];
+  for(const k of W){ for(const v of ['day','night','lamps','gold','snow','move', ...(k==='wide'||k==='tall'?['over','mask']:[])]){ if(k==='journal'&&v==='snow')continue; const f='win/'+k+'_'+v+(v==='mask'?'.png':'.webp'); if(!fs.existsSync(new URL(f,base)))miss.push(f); }
+    if(!fs.existsSync(new URL(k+'_sea.webp',base)))miss.push(k+'_sea.webp'); }
+  ok(!miss.length, 'Seasons: every winter picture and every spring/summer map is there'+(miss.length?' ('+miss.slice(0,4).join()+')':'')); }

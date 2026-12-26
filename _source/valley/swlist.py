@@ -5,7 +5,7 @@ core=[x for x in re.findall(r"'(\./[^']+)'",re.search(r"const ASSETS = \[(.*?)\]
 top=lambda l:"["+", ".join(f"'{x}'" for x in l)+"]"
 new=f"const CORE = {top(core)};\nconst ART = {top(['./art/x/'+f for f in fs])};\n"
 s=re.sub(r"const ASSETS = \[.*?\];\n",lambda m:new,s,flags=re.S) if 'const ASSETS' in s else re.sub(r"const CORE = .*?\];\nconst ART = .*?\];\n",lambda m:new,s,flags=re.S)
-s=re.sub(r"const CACHE = '[^']+'","const CACHE = 'hq-v39'",s)
+s=re.sub(r"const CACHE = '[^']+'","const CACHE = 'hq-v40'",s)
 a=s.index("self.addEventListener('install'");b=s.index("self.addEventListener('activate'")
 s=s[:a]+"""// The app itself must be saved for the update to go in. Pictures are saved one by one after it, so one slow picture can never block an update.
 self.addEventListener('install', e=>{

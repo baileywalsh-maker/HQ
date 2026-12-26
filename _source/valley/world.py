@@ -93,7 +93,7 @@ def valley(q=1.):
     n=N('lakew');w=n.noise(1.1,6,.55,n.co('Object',(1,2.4,1)));lk=n.pbr(Base_Color=(.010,.016,.018),Roughness=.035,Normal=n.bump(w,.10,.05));terrain(60,40,2,2,lambda x,y:x*0-.55,lk,(11,0,0),'water') if 0 else None;terrain(60,40,2,2,lambda x,y:x*0-.55,lk,(PO[0],PO[1],0),'water')
     # the mountain
     n=N('mtn');ge=n.n('NewGeometry');z_=n.n('SeparateXYZ',i={0:ge.outputs['Position']}).outputs[2];up=n.n('SeparateXYZ',i={0:ge.outputs['Normal']}).outputs[2];a=n.noise(.07,12,.7);b=n.noise(.6,10,.75);alt=n.math('MULTIPLY_ADD',a,26,z_)
-    d_=n.noise(2.4,12,.78);stt=n.noise(.5,10,.72,n.co('Object',(.25,.25,3.2)));rock=n.mix(n.math('MULTIPLY_ADD',stt,.6,n.math('MULTIPLY',b,.4)),(.030,.028,.032),(.215,.190,.170));rock=n.mix(n.ramp(d_,[(.52,0),(.62,.6)]),rock,(.030,.030,.034));wd=n.mix(n.ramp(d_,[(.40,0),(.62,1)]),(.010,.020,.010),(.085,.080,.026));c=n.mix(n.ramp(n.math('DIVIDE',alt,100.),[(.30,0),(.46,1)]),wd,rock);sn=n.math('MULTIPLY',n.ramp(n.math('DIVIDE',alt,100.),[(.60,0),(.72,1)]),n.ramp(n.math('MULTIPLY_ADD',d_,.35,n.math('SUBTRACT',up,.17)),[(.50,0),(.64,1)]));mm=n.pbr(Base_Color=n.mix(sn,c,(.80,.83,.88)),Roughness=.9,Normal=n.bump(n.math('ADD',n.math('ADD',a,b),n.math('MULTIPLY',d_,.35)),1.,2.2))
+    d_=n.noise(2.4,12,.78);stt=n.noise(.5,10,.72,n.co('Object',(.25,.25,3.2)));rock=n.mix(n.math('MULTIPLY_ADD',stt,.6,n.math('MULTIPLY',b,.4)),(.030,.028,.032),(.215,.190,.170));rock=n.mix(n.ramp(d_,[(.52,0),(.62,.6)]),rock,(.030,.030,.034));wd=n.mix(n.ramp(d_,[(.40,0),(.62,1)]),(.010,.020,.010),(.085,.080,.026));c=n.mix(n.ramp(n.math('DIVIDE',alt,100.),[(.30,0),(.46,1)]),wd,rock);sn=n.math('MULTIPLY',n.ramp(n.math('DIVIDE',alt,100.),[(.24,0),(.50,1)] if WIN else [(.60,0),(.72,1)]),n.ramp(n.math('MULTIPLY_ADD',d_,.35,n.math('SUBTRACT',up,.17)),[(.50,0),(.64,1)]));mm=n.pbr(Base_Color=n.mix(sn,c,(.80,.83,.88)),Roughness=.9,Normal=n.bump(n.math('ADD',n.math('ADD',a,b),n.math('MULTIPLY',d_,.35)),1.,2.2))
     def mt(x,y):
         wx=x+14*(fbm(x*.02+9,y*.02,4,51)-.5);wy=y+14*(fbm(x*.02,y*.02+5,4,52)-.5);dx=(wx-MX)/1.15;dy=wy-268;r=np.hypot(dx,dy);th=np.arctan2(dy,dx);rd=fbm(x*.022+4,y*.022+2,11,21,True);gul=np.abs(np.sin(th*7+2.2*np.sin(th*3)+r*.018))**.7
         v=104*np.clip(1-r/222,0,1)**2.15*(.93+.12*rd)+np.clip(r/45,0,1)*np.clip(1-r/190,0,1)*(15*rd-9*gul+2)
@@ -404,6 +404,24 @@ def motion(path,w_,h_):
         r=n.n('TexWhiteNoise',noise_dimensions='3D',i={'Vector':ol}).outputs[0];c=n.n('CombineXYZ',i={0:w,1:r,2:k}).outputs[0];e=n.n('Emission',i={'Color':c,'Strength':1.});n.surf(e.outputs[0]);m.cycles.emission_sampling='NONE'
     print('MATS',sorted({m.name.split('.')[0] for m in D.materials if not m.name.startswith('mv_')}),flush=True)
     keep={m.name:m.pass_index for m in D.materials};s.render.filter_size=.01;passes(path,w_//2,h_//2)
+def season(path,w,h,pct):
+    """what a season repaints: R maple (and red flowers), G grass and meadow floor, B ginkgo and red shrubs"""
+    s=bpy.context.scene
+    for o in list(D.objects):
+        if o.get('sky'):D.objects.remove(o)
+        elif o.type=='LIGHT':o.hide_render=True
+    s.world.node_tree.nodes.clear()
+    for m in list(D.materials):
+        if not m.node_tree:continue
+        b=m.name.split('.')[0];st=[tuple(e.color)[:3] for x in m.node_tree.nodes if x.type=='VALTORGB' for e in x.color_ramp.elements];red=any(c[0]>.4 and c[1]<.06 for c in st);yel=any(c[0]>.6 and c[1]>.38*1. and c[2]<.06 for c in st)
+        c=(0,0,0)
+        if b=='maple':c=(0,0,1) if (yel and not red) or (st and max(q[0] for q in st)<.70) else (1,0,0)
+        elif b=='fern':c=(1,0,0) if red else (0,0,0) if st and max(q[2] for q in st)>.3 else (0,1,0)
+        elif b in('susuki','gr'):c=(0,1,0)
+        m.node_tree.nodes.clear();n=N.__new__(N);n.m=m;n.t=m.node_tree;n.out=n.t.nodes.new('ShaderNodeOutputMaterial');e=n.n('Emission',i={'Color':(*c,1),'Strength':1.});n.surf(e.outputs[0]);m.cycles.emission_sampling='NONE'
+    ims=s.render.image_settings
+    if hasattr(ims,'media_type'):ims.media_type='IMAGE'
+    ims.file_format='PNG';ims.color_depth='8';s.view_layers[0].use_pass_z=False;render(path,w,h,pct,12,0,'None',0)
 def above(path,w,h,pct):
     sc=bpy.context.scene
     for o in list(D.objects):
@@ -443,11 +461,13 @@ if __name__=='__main__':
         W,H=setcam(k)
         if SET:_q=bpy.context.scene.render;_q.resolution_x,_q.resolution_y=W,H;boxes(f'{a[1]}_{k}_box.json');setcam(k)
         for v in V:
-            if v not in('mask','snow','motion'):sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
+            if v not in('mask','snow','motion','season'):sky(v);capemode();render(f'{a[1]}_{k}_{v}.png',W,H,int(a[2]),int(a[3]),EXPO[v],bounce=6)
     if 'mask' in V:
         for k in a[4].split(','):W,H=setcam(k);p=int(a[2]);passes(f'{a[1]}_{k}_mask.png',W*p//200,H*p//200)
     if 'snow' in V:
         for k in a[4].split(','):W,H=setcam(k);above(f'{a[1]}_{k}_snow.png',W,H,int(a[2]))
+    if 'season' in V:
+        for k in a[4].split(','):W,H=setcam(k);capemode();season(f'{a[1]}_{k}_season.png',W,H,int(a[2]))
     if 'motion' in V:
         for k in a[4].split(','):W,H=setcam(k);capemode();motion(f'{a[1]}_{k}_motion.png',W*int(a[2])//100,H*int(a[2])//100)
     print('DONE',flush=True)
