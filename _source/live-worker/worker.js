@@ -11,6 +11,7 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers
 export default {
   async fetch(req, env){
     if(req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
+    if(new URL(req.url).pathname === '/cal') return cal(req);
     const m = new URL(req.url).pathname.match(/^\/(room|words)\/([a-f0-9]{64})$/);
     if(!m) return json({ok: true, name: 'hq-live'});
     const origin = req.headers.get('origin');
@@ -19,6 +20,18 @@ export default {
     return env.ROOM.get(env.ROOM.idFromName(m[2])).fetch(req);
   }
 };
+// POST /cal {u}: fetches his published Outlook calendar (Outlook refuses web pages) and hands it straight back. Only Outlook .ics links, only for HQ, nothing kept.
+const okCal = s => { try{ const u = new URL(s); return u.protocol === 'https:' && !u.port && !u.username && /^outlook\.(live|office365|office)\.com$/.test(u.hostname) && /\.ics$/i.test(u.pathname) ? u.href : ''; }catch(e){ return ''; } };
+async function cal(req){
+  if(req.method !== 'POST' || req.headers.get('origin') !== ORIGIN) return json({error: 'no'}, 403);
+  let u; try{ const t = await req.text(); if(t.length > 3000) throw 0; u = okCal(JSON.parse(t).u); }catch(e){ u = ''; }
+  if(!u) return json({error: 'link'}, 400);
+  try{ let r; for(let i = 0; i < 3; i++){ r = await fetch(u, {redirect: 'manual', headers: {accept: 'text/calendar'}}); if(r.status < 300 || r.status > 399) break; u = okCal(new URL(r.headers.get('location') || '', u).href); if(!u) return json({error: 'moved'}, 502); }
+    if(!r.ok) return json({error: 'outlook'}, r.status === 404 || r.status === 410 ? 404 : 502);
+    const t = await r.text(); if(t.length > 6000000 || !t.includes('BEGIN:VCALENDAR')) return json({error: 'not a calendar'}, 502);
+    return new Response(t, {headers: {...cors, 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store'}});
+  }catch(e){ return json({error: 'outlook'}, 502); }
+}
 export class Room extends DurableObject {
   constructor(ctx, env){ super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); }
   async fetch(req){
