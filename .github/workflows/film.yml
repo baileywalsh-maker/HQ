@@ -1,0 +1,55 @@
+# Renders HQ's opening film from the real 3D valley on GitHub's free computers. Start it by changing go.txt on this branch.
+name: Opening film
+on:
+  push:
+    branches: [film]
+    paths: ['go.txt']
+permissions:
+  contents: write
+concurrency: film
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        lay: [wide, tall]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 >/dev/null
+          pip install -q bpy==5.3.1 numpy==2.5.5 scikit-image==0.26.0 scipy pillow opencv-python-headless
+      - name: Render
+        run: |
+          . ./go.txt
+          A=$(( ${{ matrix.part }} * FRAMES / 20 )); B=$(( (${{ matrix.part }} + 1) * FRAMES / 20 - 1 ))
+          P=$PCT_WIDE; if [ ${{ matrix.lay }} = tall ]; then P=$PCT_TALL; export LAYOUT=tall; fi
+          export SEASON
+          python shot.py fr/${{ matrix.lay }} ${{ matrix.lay }} $FRAMES $A $B $P $SPP 2>&1 | grep -a "BUILT\|RENDER\|EXR\|Error\|Trace\|line\|DONE" | tee fr_${{ matrix.lay }}_${{ matrix.part }}.log
+          for f in fr/*_mask.exr; do python exr2mask.py $f; done; rm -f fr/*.exr; mv fr_*.log fr/; ls fr | head -30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "fr-${{ matrix.lay }}-${{ matrix.part }}", path: fr, retention-days: 3 }
+  film:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v4
+        with: { path: fr, merge-multiple: true }
+      - run: |
+          . ./go.txt
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q numpy pillow
+          mkdir -p out; (date -u; ls fr/*.png | wc -l; cat fr/*.log | tail -80) > out/log.txt
+          python finish.py wide 1600 900 >> out/log.txt 2>&1; python finish.py tall 840 1792 >> out/log.txt 2>&1
+          for l in wide tall; do for i in 0000 0048 0144; do [ -f done/${l}_$i.png ] && cp done/${l}_$i.png out/; done; done
+          git config user.name "hq-film-bot"; git config user.email "actions@users.noreply.github.com"
+          git add out; git commit -qm "film: $SEASON"; git pull -q --rebase; git push -q
