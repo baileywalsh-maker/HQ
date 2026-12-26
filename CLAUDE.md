@@ -138,3 +138,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Alerts:** `devices.json` in HQ-sync = devices with alerts on. Any HQ device refreshes the list for all (`others` in jot-push `sync`). `a-<date>` at 9am is now the daily morning brief. sw.js reads the newest words from hq-live, then the list saved on the device.
 - **Weekly read:** scheduled task "HQ weekly read" (Sundays) writes `ai-review.json` in HQ-sync: `weeks[<Sunday>]={at,summary,good[],watch[],change}`; `aiCard(j)` shows it in the weekly review.
 - hq-v42: the lamp layer lies over the scene, so `unlit()` cuts the samurai's shape out of it (it shone through him at night).
+
+## Outlook calendar and the opening film (hq-v43)
+- **Calendar (`CAL`):** `S.cal.u` = his published Outlook ICS link (synced, private). hq-live `/cal` fetches it (Outlook links only, only for HQ, nothing kept). `CAL.on(date)` = events for a day; shown by `calList` on Today, tomorrow, week / month, brief and the 9am alert. Read only.
+- **Opening film (`INTRO`):** `art/film/<season>_{wide,tall}.mp4`, played once a day per device, only when already saved on the device (cache `hq-film`), tap = skip. It ends on the valley's own camera and melts into the live valley, so its box comes from `HALL.box()`.
+  Rendered from the real 3D valley on GitHub's free computers: branch **film** (own README, `shot.py` = camera move, change `go.txt` to start). It uses up to 20 machines, so other workflows (Pages, Cloudflare helpers) wait while it runs. A new season = `SEASON=` in go.txt, copy the two mp4s here, add it to `HAVE`.
+- CSS: `.cal` is the habit calendar; Outlook events use `.evs` / `.ce`.
