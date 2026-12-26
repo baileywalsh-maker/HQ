@@ -126,5 +126,14 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Reviews:** `autoPanel(j)` / `draftFor` fill in from the logs; nothing is written into the review unless he taps "Use this". Filing a review stores `j.auto` (goal progress that day) so the next one can say what moved.
 - **Patterns:** `patterns()` only speaks when there are 21+ reviewed days and the difference is far beyond chance (z > 2.4). Keep it that strict.
 - **Goals:** optional fields `start`, `deadline`, `nowat`; `pace(g)` = on track / behind, `goalLine(g)` = the weekly nudge, `yearRoad()` = the year, `openPlan()` = the planning sheet.
-- **Previews, off by default (`TRY`, open with `?try=1`, off with `?try=0`):** the morning brief (`briefHTML`) and ticking from the valley (`quickHTML`, `quick()`). Waiting for Bailey's yes. If yes, drop the `TRY` checks; if no, delete them.
+- The morning brief (`briefHTML`) and ticking from the valley (`quickHTML`, `quick()`): on for everyone since hq-v41.
 - He said no to: quick add in the valley, trading numbers in HQ.
+
+## Live link, dated copies, fault log, weekly read (hq-v41)
+- **Live link (`WIRE`):** worker `hq-live` (code `_source/live-worker/`, deployed by the `HQ live link` workflow in the **jot** repo, which holds the Cloudflare key; bump `hq-live-retry.txt` there, read `hq-live-status.txt`).
+  It passes locked messages between his devices; key = `live.json` in HQ-sync, never in this repo. It stores nothing but the locked alert words. GitHub stays the real copy: if the link is down, sync works as before.
+  Only changed records are sent (`flat` / `flush`). A record with an unsaved change here is skipped (`tag` = fingerprint of the old value lets clean follow-ons through). `fresh` / `over` / `rebase` stop a slow GitHub merge taking a live change away again. Don't simplify these without running the two-device test.
+- **Dated copies:** `bkDaily` keeps the last copy of each day in `HQ-sync/backups/` (60 days, then one a month). `bkBack` saves `undo-…` first, then writes straight up as the agreed copy (a merge would drop old repeating copies).
+- **Fault log:** `faults-phone.json` / `faults-computer.json` in HQ-sync: errors + frames per second per page (`fps`, `q` = own sharpness). Read these first when he says something is slow or broken. No personal data in them.
+- **Alerts:** `devices.json` in HQ-sync = devices with alerts on. Any HQ device refreshes the list for all (`others` in jot-push `sync`). `a-<date>` at 9am is now the daily morning brief. sw.js reads the newest words from hq-live, then the list saved on the device.
+- **Weekly read:** scheduled task "HQ weekly read" (Sundays) writes `ai-review.json` in HQ-sync: `weeks[<Sunday>]={at,summary,good[],watch[],change}`; `aiCard(j)` shows it in the weekly review.

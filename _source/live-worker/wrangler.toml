@@ -1,0 +1,13 @@
+# HQ live link. Deployed by the "HQ live link" workflow in the jot repo (that repo holds the Cloudflare key).
+name = "hq-live"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
