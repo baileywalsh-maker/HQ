@@ -542,7 +542,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v43';
+const HQ_VERSION='hq-v44';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1454,7 +1454,7 @@ function calList(d){const L=CAL.on(d);if(!L.length)return '';const n=new Date(),
 
 /* ================= THE OPENING FILM (hq-v43): rendered from the same 3D valley, its last frame is the valley's own view, so it melts into the live picture.
    Once a day on each device, only when it is already saved (never a wait). Tap = skip. ================= */
-const INTRO=(()=>{const HAVE={},CN='hq-film';let on=false,vid=null,end=null;const url=k=>`art/film/${SEASON()}_${k}.mp4`,kind=()=>innerWidth/innerHeight<.95?'tall':'wide',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const INTRO=(()=>{const HAVE={winter:1},CN='hq-film';let on=false,vid=null,end=null;const url=k=>`art/film/${SEASON()}_${k}.mp4`,kind=()=>innerWidth/innerHeight<.95?'tall':'wide',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   const saved=async()=>{try{return await (await caches.open(CN)).match(url(kind()))}catch(e){return null}};
   async function keep(){if(!HAVE[SEASON()]||navigator.connection&&navigator.connection.saveData)return false;try{const c=await caches.open(CN),u=url(kind());if(!await c.match(u)){const r=await fetch(u);if(!r.ok)return false;await c.put(u,r)}for(const k of await c.keys())if(!k.url.includes('/film/'+SEASON()+'_'))await c.delete(k);return true}catch(e){return false}}
   /* true = it is playing; the valley opens underneath meanwhile */
