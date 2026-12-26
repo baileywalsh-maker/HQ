@@ -26,9 +26,13 @@ ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta
   const ids=[...js.slice(js.indexOf('const UNL=['),js.indexOf('const NIGHT')).matchAll(/^\s*(?:const UNL=\[)?\['(\w+)'/gm)].map(m=>m[1]);
   ok(ids.length===15&&ids.every(k=>fs.existsSync(new URL(`../art/x/un_${k}.webp`,import.meta.url))), 'Unlocks: all 15 have their picture');
 }
-process.exit(fail ? 1 : 0);
+
 
 { const W=['wide','tall','habits','today','goals','settings','library','journal'], base=new URL('../art/x/', import.meta.url), miss=[];
   for(const k of W){ for(const v of ['day','night','lamps','gold','snow','move', ...(k==='wide'||k==='tall'?['over','mask']:[])]){ if(k==='journal'&&v==='snow')continue; const f='win/'+k+'_'+v+(v==='mask'?'.png':'.webp'); if(!fs.existsSync(new URL(f,base)))miss.push(f); }
     if(!fs.existsSync(new URL(k+'_sea.webp',base)))miss.push(k+'_sea.webp'); }
   ok(!miss.length, 'Seasons: every winter picture and every spring/summer map is there'+(miss.length?' ('+miss.slice(0,4).join()+')':'')); }
+ok(js.includes("KF='live.json'") && !/hq_live_key'\s*,\s*'/.test(js), 'Live link: the key is only ever read from the private repo');
+ok(/WIRE\.over\(next\)/.test(js) && /WIRE\.rebase\(sent,sentAt\)/.test(js), 'Live link: a slow GitHub merge cannot undo a live change');
+ok(/copy before going back/.test(js), 'Go back to a day: saves what is there first');
+process.exit(fail ? 1 : 0);
