@@ -137,3 +137,4 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Fault log:** `faults-phone.json` / `faults-computer.json` in HQ-sync: errors + frames per second per page (`fps`, `q` = own sharpness). Read these first when he says something is slow or broken. No personal data in them.
 - **Alerts:** `devices.json` in HQ-sync = devices with alerts on. Any HQ device refreshes the list for all (`others` in jot-push `sync`). `a-<date>` at 9am is now the daily morning brief. sw.js reads the newest words from hq-live, then the list saved on the device.
 - **Weekly read:** scheduled task "HQ weekly read" (Sundays) writes `ai-review.json` in HQ-sync: `weeks[<Sunday>]={at,summary,good[],watch[],change}`; `aiCard(j)` shows it in the weekly review.
+- hq-v42: the lamp layer lies over the scene, so `unlit()` cuts the samurai's shape out of it (it shone through him at night).
