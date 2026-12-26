@@ -35,4 +35,6 @@ ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta
 ok(js.includes("KF='live.json'") && !/hq_live_key'\s*,\s*'/.test(js), 'Live link: the key is only ever read from the private repo');
 ok(/WIRE\.over\(next\)/.test(js) && /WIRE\.rebase\(sent,sentAt\)/.test(js), 'Live link: a slow GitHub merge cannot undo a live change');
 ok(/copy before going back/.test(js), 'Go back to a day: saves what is there first');
+ok(!/hq_film'/.test(js)&&/INTRO\.play\(\)/.test(js),'Opening film: every open, no once-a-day limit');
+ok(/registration\.scope/.test(sw)&&/\?alert=1#today/.test(sw),'Alerts: open HQ itself, on the right page');
 process.exit(fail ? 1 : 0);

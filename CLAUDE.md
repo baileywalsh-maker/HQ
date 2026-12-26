@@ -141,6 +141,7 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 
 ## Outlook calendar and the opening film (hq-v43)
 - **Calendar (`CAL`):** `S.cal.u` = his published Outlook ICS link (synced, private). hq-live `/cal` fetches it (Outlook links only, only for HQ, nothing kept). `CAL.on(date)` = events for a day; shown by `calList` on Today, tomorrow, week / month, brief and the 9am alert. Read only.
-- **Opening film (`INTRO`):** `art/film/<season>_{wide,tall}.mp4`, played once a day per device, only when already saved on the device (cache `hq-film`), tap = skip. It ends on the valley's own camera and melts into the live valley, so its box comes from `HALL.box()`.
+- **Opening film (`INTRO`):** `art/film/<season>_{wide,tall}.mp4`, played on EVERY open and refresh, whatever page it was on (hq-v45, his ask), then the valley. Saved copy (cache `hq-film`) or streamed; not ready in 4s = the valley's own move. Tap = skip. Exceptions: `?alert=1` (a tapped alert) and `sessionStorage hq_quiet` (HQ's own midnight refresh). The valley rests while the film covers it (`INTRO.covers`). It ends on the valley's own camera and melts into the live valley, so its box comes from `HALL.box()`.
   Rendered from the real 3D valley on GitHub's free computers: branch **film** (own README, `shot.py` = camera move, change `go.txt` to start). It uses up to 20 machines, so other workflows (Pages, Cloudflare helpers) wait while it runs. A new season = `SEASON=` in go.txt, copy the two mp4s here, add it to `HAVE`.
 - CSS: `.cal` is the habit calendar; Outlook events use `.evs` / `.ce`.
+- Alerts (hq-v45): sw.js only focuses a window inside its own scope (Jot, TRADER etc. share the web address) and posts `{go:'#page'}` to it.
