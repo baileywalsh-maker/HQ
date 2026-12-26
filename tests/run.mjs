@@ -24,7 +24,7 @@ ok(/function film\(\)/.test(js) && fs.readdirSync(new URL('../art/', import.meta
   const g=mg(fix,m3,tA,tO,{game:{top:5,got:{},off:{}}},{game:{top:50,got:{koi:{on:'2026-12-02'}},off:{koi:1},hi:{tasks:9}}},{game:{top:70,got:{koi:{on:'2026-12-01'},fire:{on:'2026-12-03'}},off:{},hi:{tasks:4,ms:2}}});
   ok(g.top===70&&g.got.fire&&g.got.koi.on==='2026-12-01'&&g.hi.tasks===9&&g.hi.ms===2&&g.off.koi, 'Unlocks: laptop and phone join up, best of both kept');
   const ids=[...js.slice(js.indexOf('const UNL=['),js.indexOf('const NIGHT')).matchAll(/^\s*(?:const UNL=\[)?\['(\w+)'/gm)].map(m=>m[1]);
-  ok(ids.length===15&&ids.every(k=>fs.existsSync(new URL(`../art/x/un_${k}.webp`,import.meta.url))), 'Unlocks: all 15 have their picture');
+  ok(ids.length===24&&ids.every(k=>fs.existsSync(new URL(`../art/x/un_${k}.webp`,import.meta.url))), 'Unlocks: all 24 have their picture');
 }
 
 
@@ -37,4 +37,5 @@ ok(/WIRE\.over\(next\)/.test(js) && /WIRE\.rebase\(sent,sentAt\)/.test(js), 'Liv
 ok(/copy before going back/.test(js), 'Go back to a day: saves what is there first');
 ok(!/hq_film'/.test(js)&&/INTRO\.play\(\)/.test(js),'Opening film: every open, no once-a-day limit');
 ok(/registration\.scope/.test(sw)&&/\?alert=1#today/.test(sw),'Alerts: open HQ itself, on the right page');
+ok(/'repeats','sits'\]\.forEach\(k=>o\[k\]=merge3/.test(js)&&/'repeats','sits'\],M=/.test(js),'Focus: sittings sync both ways');
 process.exit(fail ? 1 : 0);

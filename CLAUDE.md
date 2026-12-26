@@ -91,7 +91,7 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Shader: cloud shadows, stars, real moon phase, sun rays, water glints, rings on touch (`rip`), rain rings, wet ground, lightning, settled snow. `*_snow.webp` = where snow lies (valley: grey map; pages: white cut-out via `snowOn`). `SKY.now().cover` = real snow depth from open-meteo, falls back if that field is refused.
 - `film()` rebuilds the page scene by itself when the light or snow changes (`HLK`).
 - Sound (`SND`): made in code, off until tapped, kept in localStorage `hq_snd` on that device.
-- **Unlocks:** `UNL` = 15, last field = which section earns it. `S.game={top,got,off,hi}`; `hi` = best count ever for each stat, so deleting old tasks never sets progress back. Always go through `gameFix()` (repairs wrong shapes). Merge = max / union / earliest date. `HALL.peek(id)` shows one in the valley, earned or not (`PEEK`, never saved).
+- **Unlocks:** `UNL` = 24, last field = which section earns it. `S.game={top,got,off,hi}`; `hi` = best count ever for each stat, so deleting old tasks never sets progress back. Always go through `gameFix()` (repairs wrong shapes). Merge = max / union / earliest date. `HALL.peek(id)` shows one in the valley, earned or not (`PEEK`, never saved).
 - A new unlock: line in `UNL`, picture `un_<id>.webp` (`_source/valley/thumbs.py` takes them), drawing in `earned()` or a cut-out (`UB`, `UNL=a|b|c` in world.py, `finish38.py unlock`), place in `SPT` if not a cut-out. The tests check the pictures exist.
 - Class names already used elsewhere in the app: `ring`, `peek`, `sw`, `full`. Check before naming.
 - Render: `full2.sh` then `finish38.py valley|unlock|close|snow`. About 4 hours on 2 cores.
@@ -145,3 +145,11 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
   Rendered from the real 3D valley on GitHub's free computers: branch **film** (own README, `shot.py` = camera move, change `go.txt` to start). It uses up to 20 machines, so other workflows (Pages, Cloudflare helpers) wait while it runs. A new season = `SEASON=` in go.txt, copy the two mp4s here, add it to `HAVE`.
 - CSS: `.cal` is the habit calendar; Outlook events use `.evs` / `.ce`.
 - Alerts (hq-v45): sw.js only focuses a window inside its own scope (Jot, TRADER etc. share the web address) and posts `{go:'#page'}` to it.
+
+## Sound, focus, touch, new unlocks (hq-v46)
+- **Sound (`SND`):** all made in code. Three levels (nature, music, taps) in localStorage `hq_mix`, on/off in `hq_snd`. `PL` = how loud wind, leaves, water, brook, fire are at each place. `string()` = plucked koto (tuned to 0 cents, keep the `N`/`fr` maths). `FX` = one sound per action, call with `SND.fx(name,arg)`. Unlocks `flute` and `drums` join the music (`HEARD`).
+- **Focus (`SIT`):** incense timer. Finished sittings (5+ min) in `S.sits` [{id,date,min,task}], merged like tasks and sent on the live link. The one burning now is `hq_sit` on the device. Opens from anything with class `sitb`.
+- **Valley picture:** `glow()` = light hanging round lit lamps (texture 7), `uP` = the light that follows the pointer, `uE` = jade, moon, mist, film finish (finish fades out during a flight so it lands exactly on the page picture), `uR` rainbow, `uM` where the harvest moon rises. `touch()` = sparks / leaves / snow / a shooting star where he taps.
+- **Page to page:** the old scene is moved into `.pgout` and glides off, `.glide` comes in, cards rise (`#app.pgin`, only on a page change). `ghost` is a button class: never reuse it.
+- The brief is one line above 1060px wide so it can't cover a sign.
+- Next: opening films for spring, summer and autumn (branch `film`), needed by 1 March. Until then those seasons open with the valley's own camera move.
