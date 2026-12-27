@@ -1,44 +1,19 @@
-Sat Dec 26 21:27:50 UTC 2026
-580
-RENDER fr/wide_0037.png 356 s
-RENDER fr/wide_0038.png 353 s
-RENDER fr/wide_0039.png 354 s
-RENDER fr/wide_0040.png 356 s
-RENDER fr/wide_0041.png 360 s
-RENDER fr/wide_0042.png 359 s
-EXR fr/wide_0036_mask.png
-EXR fr/wide_0037_mask.png
-EXR fr/wide_0038_mask.png
-EXR fr/wide_0039_mask.png
-EXR fr/wide_0040_mask.png
-EXR fr/wide_0041_mask.png
-EXR fr/wide_0042_mask.png
+Sun Dec 27 13:17:38 UTC 2026
+870
+RENDER fr/wide_0046_season.png 10 s
+RENDER fr/wide_0047_season.png 10 s
+RENDER fr/wide_0048_season.png 10 s
+RENDER fr/wide_0049_season.png 10 s
 DONE
-01:14.208  cycles           | WARNING CUEW initialization failed: Error opening the library
-RENDER fr/wide_0043.png 427 s
-RENDER fr/wide_0044.png 431 s
-RENDER fr/wide_0045.png 433 s
-RENDER fr/wide_0046.png 436 s
-RENDER fr/wide_0047.png 438 s
-RENDER fr/wide_0048.png 440 s
-RENDER fr/wide_0049.png 444 s
-EXR fr/wide_0043_mask.png
-EXR fr/wide_0044_mask.png
-EXR fr/wide_0045_mask.png
-EXR fr/wide_0046_mask.png
-EXR fr/wide_0047_mask.png
-EXR fr/wide_0048_mask.png
-EXR fr/wide_0049_mask.png
-DONE
-00:53.536  cycles           | WARNING CUEW initialization failed: Error opening the library
-RENDER fr/wide_0050.png 336 s
-RENDER fr/wide_0051.png 336 s
-RENDER fr/wide_0052.png 348 s
-RENDER fr/wide_0053.png 347 s
-RENDER fr/wide_0054.png 340 s
-RENDER fr/wide_0055.png 337 s
-RENDER fr/wide_0056.png 341 s
-RENDER fr/wide_0057.png 345 s
+01:04.320  cycles           | WARNING CUEW initialization failed: Error opening the library
+RENDER fr/wide_0050.png 434 s
+RENDER fr/wide_0051.png 435 s
+RENDER fr/wide_0052.png 432 s
+RENDER fr/wide_0053.png 440 s
+RENDER fr/wide_0054.png 438 s
+RENDER fr/wide_0055.png 438 s
+RENDER fr/wide_0056.png 454 s
+RENDER fr/wide_0057.png 452 s
 EXR fr/wide_0050_mask.png
 EXR fr/wide_0051_mask.png
 EXR fr/wide_0052_mask.png
@@ -47,15 +22,24 @@ EXR fr/wide_0054_mask.png
 EXR fr/wide_0055_mask.png
 EXR fr/wide_0056_mask.png
 EXR fr/wide_0057_mask.png
+RENDER fr/wide_0050_season.png 5 s
+RENDER fr/wide_0050_season.png 12 s
+RENDER fr/wide_0051_season.png 12 s
+RENDER fr/wide_0052_season.png 12 s
+RENDER fr/wide_0053_season.png 12 s
+RENDER fr/wide_0054_season.png 12 s
+RENDER fr/wide_0055_season.png 12 s
+RENDER fr/wide_0056_season.png 12 s
+RENDER fr/wide_0057_season.png 12 s
 DONE
-01:15.463  cycles           | WARNING CUEW initialization failed: Error opening the library
-RENDER fr/wide_0058.png 464 s
-RENDER fr/wide_0059.png 465 s
-RENDER fr/wide_0060.png 468 s
-RENDER fr/wide_0061.png 469 s
-RENDER fr/wide_0062.png 469 s
-RENDER fr/wide_0063.png 472 s
-RENDER fr/wide_0064.png 472 s
+00:52.148  cycles           | WARNING CUEW initialization failed: Error opening the library
+RENDER fr/wide_0058.png 363 s
+RENDER fr/wide_0059.png 350 s
+RENDER fr/wide_0060.png 353 s
+RENDER fr/wide_0061.png 353 s
+RENDER fr/wide_0062.png 349 s
+RENDER fr/wide_0063.png 356 s
+RENDER fr/wide_0064.png 356 s
 EXR fr/wide_0058_mask.png
 EXR fr/wide_0059_mask.png
 EXR fr/wide_0060_mask.png
@@ -63,15 +47,23 @@ EXR fr/wide_0061_mask.png
 EXR fr/wide_0062_mask.png
 EXR fr/wide_0063_mask.png
 EXR fr/wide_0064_mask.png
+RENDER fr/wide_0058_season.png 5 s
+RENDER fr/wide_0058_season.png 10 s
+RENDER fr/wide_0059_season.png 10 s
+RENDER fr/wide_0060_season.png 10 s
+RENDER fr/wide_0061_season.png 10 s
+RENDER fr/wide_0062_season.png 10 s
+RENDER fr/wide_0063_season.png 10 s
+RENDER fr/wide_0064_season.png 11 s
 DONE
-00:57.343  cycles           | WARNING CUEW initialization failed: Error opening the library
-RENDER fr/wide_0065.png 372 s
-RENDER fr/wide_0066.png 376 s
-RENDER fr/wide_0067.png 377 s
-RENDER fr/wide_0068.png 377 s
-RENDER fr/wide_0069.png 381 s
-RENDER fr/wide_0070.png 382 s
-RENDER fr/wide_0071.png 380 s
+01:09.434  cycles           | WARNING CUEW initialization failed: Error opening the library
+RENDER fr/wide_0065.png 453 s
+RENDER fr/wide_0066.png 450 s
+RENDER fr/wide_0067.png 456 s
+RENDER fr/wide_0068.png 459 s
+RENDER fr/wide_0069.png 458 s
+RENDER fr/wide_0070.png 452 s
+RENDER fr/wide_0071.png 449 s
 EXR fr/wide_0065_mask.png
 EXR fr/wide_0066_mask.png
 EXR fr/wide_0067_mask.png
@@ -79,6 +71,14 @@ EXR fr/wide_0068_mask.png
 EXR fr/wide_0069_mask.png
 EXR fr/wide_0070_mask.png
 EXR fr/wide_0071_mask.png
+RENDER fr/wide_0065_season.png 5 s
+RENDER fr/wide_0065_season.png 12 s
+RENDER fr/wide_0066_season.png 12 s
+RENDER fr/wide_0067_season.png 12 s
+RENDER fr/wide_0068_season.png 12 s
+RENDER fr/wide_0069_season.png 12 s
+RENDER fr/wide_0070_season.png 12 s
+RENDER fr/wide_0071_season.png 12 s
 DONE
-wide 145 frames
-tall 145 frames
+wide 145 frames ['autumn', 'spring', 'summer']
+tall 145 frames ['autumn', 'spring', 'summer']
