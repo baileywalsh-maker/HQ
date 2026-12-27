@@ -38,6 +38,7 @@ ok(/copy before going back/.test(js), 'Go back to a day: saves what is there fir
 ok(!/hq_film'/.test(js)&&/INTRO\.play\(\)/.test(js),'Opening film: every open, no once-a-day limit');
 ok(/registration\.scope/.test(sw)&&/\?alert=1#today/.test(sw),'Alerts: open HQ itself, on the right page');
 ok(/'repeats','sits'\]\.forEach\(k=>o\[k\]=merge3/.test(js)&&/'repeats','sits'\],M=/.test(js),'Focus: sittings sync both ways');
-ok(/halfTyped\(\)&&!SIT/.test(js)&&/hq_upd/.test(js),'Auto-update: never over half-typed words, once per version');
+ok(/!halfTyped\(\)&&!WALK/.test(js)&&/hq_upd/.test(js),'Auto-update: never over half-typed words, once per version');
 ok(/o\.arm=\(l\.arm/.test(js)&&(js.match(/'a'\+ARMOUR\.now\(\)/g)||[]).length===2,'Armour: the choice syncs, and both picture keys know it');
+ok(/o\.guard=\(l\.guard/.test(js)&&/2100-guard/.test(js),'Streak guardian: the switch syncs, the alert is there');
 process.exit(fail ? 1 : 0);

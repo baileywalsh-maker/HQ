@@ -169,3 +169,12 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Armour (`ARMS`, `ARMOUR`):** a set per rank from Master (index 5) up. `arm_a.webp` / `arm_b.webp` say which part is what, so any colour set works on the existing pictures. `S.arm` = chosen (synced), empty = best earned. `ARMP` = preview, never saved. New set = one line in `ARMS`. Maps made with `ids.py` (branch film): the habits camera, one flat colour per material.
 - **Focus from a task:** `data-sitgo=<task id>` → `SIT.begin(id)`.
 - **Opening film by light:** `GOLD={season:1}` = that season has a sunrise film (`<season>_gold_<layout>.mp4`), used whenever it is light outside; night film after dark. Render: `LIGHT=gold` in go.txt on branch film.
+
+## Evening walk, year film, streak guardian, festivals, weather on pages (hq-v50)
+- **Evening walk (`WALK`, `#wlk`):** plans tomorrow one card at a time: left over today, six from the pool (next goal step first), anything new, then the day with editable times. Back undoes. Finishing ticks the habit whose name contains "plan tomorrow". Opened by anything with class `wkb`; the brief offers it from 6pm.
+- **Year film (`RECAP`, `#rcp`):** slides built from saved data only (`build()`), a slide is skipped when there is nothing to say. Opened by class `rcg`; the brief offers it 31 Dec to 7 Jan. Early January plays the year before.
+- **Streak guardian (`GUARD`):** from 8pm with 3+ perfect days at stake the valley dims to Habits and the brief lists what is left; one alert at 9pm (`t-<day>2100-guard`). `S.guard='off'` = off (synced, Settings).
+- **Festivals (`FEST`):** dates that lend an unlock for the day. Add a line to `D`; harvest moon dates are listed to 2031. New Year's Eve also rings the temple bell from 23:45.
+- **Weather on pages:** `pageBolt` (storm flash + thunder), rain and snow shadows on HQ's paper wall, roof drops indoors, snow hush.
+- **Phone menu bar:** its real height is measured (`--nav`, `NT` in `fit()`); never assume it, iPhone's is taller. Anything above the bar uses `--nav`.
+- More class names in use: `hb`, `wb`, `wl`, `wc`, `ghost`. `body` has `data-r`.
