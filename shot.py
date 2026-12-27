@@ -23,13 +23,21 @@ def pose(f):
     t=f/(N_-1);u=ss(.04+.96*t) if t<1 else 1.;u=max(u,t*.05);p=bez(P,u);g=lerp(T0,t1,ss(min(1,u*1.12)));return p,g,l0+(l1-l0)*ss(u)
 valley(1.);sky('night')
 s=bpy.context.scene;cam(*pose(A)[:2],l0);co=s.camera
-# falling snow, near and far: real flakes in the scene, so they pass the lens with true depth
-_r.seed(5);fl=plain('flake',(.9,.93,1),.6);ico=D.meshes.new('fk');import bmesh;bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1);bm.to_mesh(ico);ico.materials.append(fl)
+# in the air: winter = falling snow, otherwise maple leaves on the wind (they are named maple, so spring turns them into petals and summer into green leaves)
+_r.seed(5);WINTER=os.environ.get('SEASON','winter')=='winter';import bmesh
+ico=D.meshes.new('fk');bm=bmesh.new()
+if WINTER:fl=plain('flake',(.9,.93,1),.6);bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1)
+else:
+    fl=plain('maple',(.62,.10,.025),.55);bm.faces.new([bm.verts.new(p) for p in((0,-1,0),(.62,-.25,.12),(.45,.45,.05),(0,1,-.05),(-.45,.45,.05),(-.62,-.25,.12))])
+bm.to_mesh(ico);ico.materials.append(fl)
 FL=[]
-for i in range(2600):
-    o=link(D.objects.new('fk',ico));o.scale=(_r.uniform(.008,.017),)*3;FL.append((o,_r.uniform(-14,16),_r.uniform(-52 if lay=='tall' else -35,4),_r.uniform(0,16),_r.uniform(.55,1.1),_r.uniform(0,6.28)))
+for i in range(2600 if WINTER else 420):
+    o=link(D.objects.new('fk',ico));o.scale=(_r.uniform(.008,.017) if WINTER else _r.uniform(.022,.042),)*3;FL.append((o,_r.uniform(-14,16),_r.uniform(-52 if lay=='tall' else -35,4),_r.uniform(0,16 if WINTER else 9),_r.uniform(.55,1.1),_r.uniform(0,6.28)))
 def flakes(f):
     t=f/24
+    if not WINTER:
+        for o,x,y,z,v,q in FL:o.location=(x+t*(.9+.5*v)+math.sin(t*.9+q)*.35,y+math.cos(t*.7+q)*.3,(z-t*v*.55+math.sin(t*1.3+q)*.16)%9+(-.2));o.rotation_euler=(q+t*2.1*v,q*2+t*1.4,q*3+t*.9)
+        return
     for o,x,y,z,v,q in FL:o.location=(x+t*.45+math.sin(t*.9+q)*.18,y+math.cos(t*.7+q)*.15,(z-t*v)%16+(-.2))
 s.render.fps=24;s.render.use_motion_blur=True;s.render.motion_blur_shutter=.45
 def setf(f):
@@ -49,4 +57,15 @@ if __name__=='__main__':
         s.render.use_motion_blur=False;co.data.dof.use_dof=False
         for o,*_ in FL:o.hide_render=True
         for f in range(A,B+1,int(os.environ.get('STEP','1'))):key(f);co.data.dof.use_dof=False;passes(f'{out}_{f:04d}_mask.png',W*pct//200,H*pct//200)
+    if not WINTER:
+        # what spring and summer repaint, frame by frame (finish.py does the painting)
+        s.render.use_motion_blur=True
+        for o,*_ in FL:o.hide_render=False
+        for k,f in enumerate(range(A,B+1,int(os.environ.get('STEP','1')))):
+            key(f);p_=f'{out}_{f:04d}_season.png'
+            if k==0:
+                season(p_,32,32,100) # turns every material into its season colour; the loose leaves belong with the maples
+                for x in ico.materials[0].node_tree.nodes:
+                    if x.type=='EMISSION':x.inputs[0].default_value=(1,0,0,1)
+            render(p_,W,H,pct//2,12,0,'None',0)
     print('DONE',flush=True)

@@ -1,6 +1,6 @@
-SEASON=winter
+SEASON=autumn
 FRAMES=145
 SPP=48
 PCT_WIDE=80
 PCT_TALL=90
-# run 2
+# run 3: autumn, plus spring and summer from the same frames
