@@ -21,7 +21,8 @@ else:
     P=[(sx-.9,sy-4.2,z0+2.0),(sx-1.6,sy-8.5,z0+2.2),(1.6,-32,5.5),(.2,-46,15),c1];T0=(sx+2.2,sy+18,z0+3.4);l0=36
 def pose(f):
     t=f/(N_-1);u=ss(.04+.96*t) if t<1 else 1.;u=max(u,t*.05);p=bez(P,u);g=lerp(T0,t1,ss(min(1,u*1.12)));return p,g,l0+(l1-l0)*ss(u)
-valley(1.);sky('night')
+LT=os.environ.get('LIGHT') or 'night' # night | gold (sunrise)
+valley(1.);sky(LT)
 s=bpy.context.scene;cam(*pose(A)[:2],l0);co=s.camera
 # in the air: winter = falling snow, otherwise maple leaves on the wind (they are named maple, so spring turns them into petals and summer into green leaves)
 _r.seed(5);WINTER=os.environ.get('SEASON','winter')=='winter';import bmesh
@@ -52,7 +53,7 @@ def key(f):
     setf(f);s.frame_set(f);setf(f)
 if __name__=='__main__':
     os.makedirs(os.path.dirname(out) or '.',exist_ok=True)
-    for f in range(A,B+1,int(os.environ.get('STEP','1'))):key(f);render(f'{out}_{f:04d}.png',W,H,pct,spp,EXPO['night'],bounce=6)
+    for f in range(A,B+1,int(os.environ.get('STEP','1'))):key(f);render(f'{out}_{f:04d}.png',W,H,pct,spp,EXPO[LT],bounce=6)
     if os.environ.get('NOMASK') is None:
         s.render.use_motion_blur=False;co.data.dof.use_dof=False
         for o,*_ in FL:o.hide_render=True
