@@ -608,7 +608,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v51';
+const HQ_VERSION='hq-v52';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1537,7 +1537,7 @@ function calList(d){const L=CAL.on(d);if(!L.length)return '';const n=new Date(),
 
 /* ================= THE OPENING FILM (hq-v43): rendered from the same 3D valley, its last frame is the valley's own view, so it melts into the live picture.
    Every open and every refresh (hq-v45). Saved copy if there is one, else streamed; not ready in 4s = the valley's own opening move. Tap = skip. ================= */
-const INTRO=(()=>{const HAVE={winter:1},GOLD={},CN='hq-film';let on=false,cov=false,vid=null,bye=null;/* light outside = the sunrise film, dark = the night one (hq-v49) */const lit=()=>GOLD[SEASON()]&&SKY.now().night<=.5,url=(k,g=lit())=>`art/film/${SEASON()}${g?'_gold':''}_${k}.mp4`,kind=()=>innerWidth/innerHeight<.95?'tall':'wide';
+const INTRO=(()=>{const HAVE={winter:1,spring:1,summer:1,autumn:1},GOLD={},CN='hq-film';let on=false,cov=false,vid=null,bye=null;/* light outside = the sunrise film, dark = the night one (hq-v49) */const lit=()=>GOLD[SEASON()]&&SKY.now().night<=.5,url=(k,g=lit())=>`art/film/${SEASON()}${g?'_gold':''}_${k}.mp4`,kind=()=>innerWidth/innerHeight<.95?'tall':'wide';
   const saved=async()=>{try{return await (await caches.open(CN)).match(url(kind()))}catch(e){return null}};
   async function keep(){if(!HAVE[SEASON()]||navigator.connection&&navigator.connection.saveData)return false;try{const c=await caches.open(CN);for(const g of GOLD[SEASON()]?[lit(),!lit()]:[false]){const u=url(kind(),g);if(!await c.match(u)){const r=await fetch(u);if(!r.ok)return false;await c.put(u,r)}}for(const k of await c.keys())if(!k.url.includes('/film/'+SEASON()+'_')&&!k.url.includes('/film/sword'))await c.delete(k);return true}catch(e){return false}}
   /* true = it is playing; the valley opens underneath meanwhile */

@@ -187,3 +187,7 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Undo (`UNDO`):** `commit('... deleted')` shows an Undo button for 8 seconds; it compares the saved copy with now, so any new delete gets it for free if its message contains "deleted" and its list is in `L`. Task deletes no longer ask first.
 - Full-screen layers use `overflow:clip` (hidden ones can be scrolled by a focused box).
 - More class names in use: `un`, `r`, `lts`, `ltp`, `camp`, `mcd`.
+
+## Opening film for every season (hq-v52)
+- All four seasons have a night film (`HAVE`). Only the season in use is kept on the device. Sunrise films (`GOLD`) are not made yet.
+- Branch film: `git fetch origin film:refs/remotes/origin/film` (a plain fetch skips it).
