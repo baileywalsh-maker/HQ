@@ -162,3 +162,4 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Auto-update (`UPD`):** reads sw.js for a newer number every 10 min and on return. Away over a minute and nothing half typed = refreshes itself, once per version (`hq_upd`); otherwise a button. sw.js loads the page with `no-cache`.
 - Fault log ignores errors from browser add-ons.
 - **Films:** one autumn render on branch `film` also gives spring and summer (`finish.py`, same colours as `SEAGL`). Files `out/{autumn,spring,summer}_{wide,tall}.mp4` go to `art/film/<season>_<layout>.mp4`, then add the season to `HAVE`.
+- **Scrolling (hq-v48):** the valley eats the wheel, except over something that can scroll (`scrolls()`). Any new pop-up: `overflow-y:auto`, and add its id to `POPS` so the page behind doesn't react.

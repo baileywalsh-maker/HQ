@@ -471,6 +471,8 @@ body.arrive #hero .copy,body.arrive main,body.arrive .peeks{opacity:0!important}
 .sndp{position:absolute;z-index:5;right:max(18px,calc((100vw - 1240px)/2 + 14px));top:170px;width:236px;padding:14px;border-radius:18px;background:#170d0af2;color:#f7ecdf;font:700 14px var(--round);display:grid;gap:12px}.sndp[hidden]{display:none}.sndp .son{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;border:0;border-radius:11px;background:#35201a;color:#f7ecdf;font:700 14px var(--round);cursor:pointer}.sndp .son.on{background:#c8431d}.sndp .son svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sndp label{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:10px}.sndp input{width:100%;min-height:28px;accent-color:#e4572e;padding:0;border:0;background:none}
 .sndp.inl{position:static;width:auto;background:none;padding:0;grid-template-columns:repeat(4,1fr);gap:20px;align-items:center}
 @media(max-width:700px){.sitc{left:auto;right:12px;top:calc(140px + env(safe-area-inset-top));width:34px;height:34px;padding:0;justify-content:center}.sitc span{display:none}.sitc::after{content:"";position:absolute;inset:-4px}.sndp{right:12px;top:calc(140px + env(safe-area-inset-top))}.sndp.inl{grid-template-columns:1fr;gap:12px}}
+/* pop-ups always scroll when they are taller than the screen (hq-v48) */
+#rew,#daypop{overflow-y:auto!important;align-items:safe center;overscroll-behavior:contain}#rew canvas{position:fixed}.qt .ql,.fnl,.sib,.drawer{scrollbar-width:thin;scrollbar-color:#8a4a2b transparent;overscroll-behavior:contain}
 /* page to page */
 .pgout{position:absolute;left:0;right:0;z-index:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 calc(100% - 330px),transparent);mask:linear-gradient(#000 calc(100% - 330px),transparent);animation:ghf .8s ease both}@keyframes ghf{to{opacity:0}}#hero{overflow-x:clip}.gst{position:absolute;animation:ghout .85s cubic-bezier(.5,0,.2,1) both}.gst img,.gst i.l,.gst canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes ghout{to{transform:translateX(calc(var(--d)*-9%)) scale(1.05)}}#hero .glide{animation:glin .95s cubic-bezier(.16,.8,.24,1) both}@keyframes glin{from{opacity:0;transform:translateX(calc(var(--d)*9%)) scale(1.05)}}
@@ -572,7 +574,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v47';
+const HQ_VERSION='hq-v48';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1802,10 +1804,12 @@ function fullView(on){const h=document.getElementById('hero'),b=h.querySelector(
   document.getElementById('app').inert=on;if(on)scrollTo(0,0);if(b)b.innerHTML=`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>${on?'Back to page':'<span class="lg">Full </span><span class="vw">view</span>'}`}
 document.addEventListener('click',e=>{if(e.target.closest('.peek'))fullView(!FULL)});
 let WL=0,WA=0,WOK=false; /* only a fresh scroll-up that starts at the very top opens it, never the tail of a fast scroll */
-addEventListener('wheel',e=>{const n=Date.now();if(n-WL>160){WA=0;WOK=FULL||scrollY<=0}WL=n;if(!WOK||n<FLOCK||e.ctrlKey||e.target.closest?.('textarea,select'))return;WA+=e.deltaY*(e.deltaMode?30:1);if(FULL&&WA<-60){WOK=false;HALL.open()}else if(!FULL&&WA<-60){fullView(true);WOK=false}else if(FULL&&WA>40){fullView(false);WOK=false}},{passive:true});
+addEventListener('wheel',e=>{const n=Date.now();if(n-WL>160){WA=0;WOK=FULL||scrollY<=0}WL=n;if(!WOK||n<FLOCK||e.ctrlKey||e.target.closest?.('textarea,select,'+POPS))return;WA+=e.deltaY*(e.deltaMode?30:1);if(FULL&&WA<-60){WOK=false;HALL.open()}else if(!FULL&&WA<-60){fullView(true);WOK=false}else if(FULL&&WA>40){fullView(false);WOK=false}},{passive:true});
 addEventListener('keydown',e=>{if(HALL.on)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(FULL&&/Escape|ArrowDown|PageDown/.test(e.key)){e.preventDefault();fullView(false)}else if(!FULL&&e.key==='ArrowUp'&&scrollY<=0&&!e.repeat)fullView(true)});
+/* is there a list under the pointer that can scroll? then the wheel belongs to it (hq-v48) */
+const scrolls=(n,top)=>{for(;n&&n!==top&&n!==document.body;n=n.parentElement)if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY))return n;return null},POPS='#modal,#sit,#fnd,#daypop,#rew,#sof,#hall';
 let TS=null;
-addEventListener('touchstart',e=>{TS=null;if(e.touches.length>1||(!FULL&&scrollY>0)||e.target.closest('input,textarea,select,.nav'))return;const t=e.touches[0],h=document.getElementById('hero');TS={x:t.clientX,y:t.clientY,dx:0,dy:0,fx:parseFloat(getComputedStyle(h).getPropertyValue('--fx'))||.5}},{passive:true});
+addEventListener('touchstart',e=>{TS=null;if(e.touches.length>1||(!FULL&&scrollY>0)||e.target.closest('input,textarea,select,.nav,'+POPS))return;const t=e.touches[0],h=document.getElementById('hero');TS={x:t.clientX,y:t.clientY,dx:0,dy:0,fx:parseFloat(getComputedStyle(h).getPropertyValue('--fx'))||.5}},{passive:true});
 addEventListener('touchmove',e=>{if(!TS)return;const t=e.touches[0];TS.dx=t.clientX-TS.x;TS.dy=t.clientY-TS.y;
   if(FULL){if(e.cancelable)e.preventDefault();if(Math.abs(TS.dx)>Math.abs(TS.dy)){const h=document.getElementById('hero'),w=h.querySelector('.stage').offsetWidth,m=innerWidth/2/w;h.style.setProperty('--fx',Math.max(m,Math.min(1-m,TS.fx-TS.dx/w)))}}
   else if(TS.dy>6&&TS.dy>Math.abs(TS.dx)&&scrollY<=0&&e.cancelable)e.preventDefault()},{passive:false});
@@ -2090,7 +2094,7 @@ ${WINDGL}${SEAGL}void main(){vec2 s=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),p=(s
       if(o){const b=e.target.closest('button');if(!b)return;const T=SKY.test||{};if(b.dataset.w)SKY.test=null;else if(b.dataset.t)SKY.test={...T,el:+b.dataset.t===3?0:+b.dataset.t};else SKY.test={...T,w:{code:+b.dataset.c,cloud:+b.dataset.c?90:10,wind:+b.dataset.c===63?35:12}};return}
       p.hidden=true;if(d&&d.m>10)return;const k=at(e);if(k>=0)enter(k);else hover(-1)});
     el.addEventListener('mouseleave',()=>{mx=my=0;lgOn=false;hover(-1)});el.querySelector('.sndb').addEventListener('keydown',e=>e.stopPropagation());signs.forEach((b,k)=>{b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))hover(k)});b.addEventListener('blur',()=>hover(-1))});
-    for(const t of ['touchstart','touchmove','touchend'])el.addEventListener(t,e=>e.stopPropagation(),{passive:true});el.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
+    for(const t of ['touchstart','touchmove','touchend'])el.addEventListener(t,e=>e.stopPropagation(),{passive:true});el.addEventListener('wheel',e=>{if(!scrolls(e.target,el))e.preventDefault();e.stopPropagation()},{passive:false});
     addEventListener('resize',()=>{if(on)swap()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){lt=0;sky();go()}});SKY.sub(sky);setInterval(()=>on&&!document.hidden&&sky(),6e4)}
   /* which place is under the pointer: a sign first, then the place itself, nearest things first */
   function at(e){const b=e.target.closest?.('.gsign');if(b)return +b.dataset.hk;if(PEEK)return -1;if(e.target.closest?.('.skyb,.skyp,.rkchip,.sndb,.sndp,.sitc,.spot,.brf,.qk,.qt'))return -1;const x=(e.clientX-B.x)/B.w,y=(e.clientY-B.y)/B.h;for(const k of ORD){const P=M.poly[k];let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>y)!==(P[j][1]>y)&&x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;if(c)return k}return -1}
