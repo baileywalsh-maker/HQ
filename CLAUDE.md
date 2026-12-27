@@ -191,3 +191,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 ## Opening film for every season (hq-v52)
 - All four seasons have a night film (`HAVE`). Only the season in use is kept on the device. Sunrise films (`GOLD`) are not made yet.
 - Branch film: `git fetch origin film:refs/remotes/origin/film` (a plain fetch skips it).
+
+## Typing must always work (hq-v53)
+- The opening film's key listener was never removed, so no box took any typing after it played. A listener added with `true` must be removed with `true`. Anything that catches keys first must let go when `inBox(e)`.
+- Test with the film ON (the old checks skipped it): `_source/tests/type_check.py` plays the film, then types in every box.
+- A new sheet whose backdrop closes it: add its act to the `data-stop` line in the click handler.
+- Reviews wait until they are filed. Filing stores `filedOn` and `late` (filed after its own date); reopening does not change them.

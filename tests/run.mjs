@@ -39,6 +39,7 @@ ok(!/hq_film'/.test(js)&&/INTRO\.play\(\)/.test(js),'Opening film: every open, n
 ok(/registration\.scope/.test(sw)&&/\?alert=1#today/.test(sw),'Alerts: open HQ itself, on the right page');
 ok(/'repeats','sits','letters'\]\.forEach\(k=>o\[k\]=merge3/.test(js)&&/'repeats','sits','letters'\],M=/.test(js),'Focus sittings and letters: sync both ways');
 ok(/\(S\.letters\|\|\[\]\)\.filter\(x=>x\.read\)\.forEach/.test(js)&&!/body:[^,;]*\.text/.test(js),'Letters: a sealed one is never searched or put in an alert');
+ok((js.match(/addEventListener\('keydown',key,true\)/g)||[]).length===(js.match(/removeEventListener\('keydown',key,true\)/g)||[]).length,'Typing: the opening film lets go of the keyboard when it ends');
 ok(/includes\('\/film\/sword'\)/.test(js),'Sword film: kept when old season films are cleared');
 ok(/!halfTyped\(\)&&!WALK/.test(js)&&/hq_upd/.test(js),'Auto-update: never over half-typed words, once per version');
 ok(/o\.arm=\(l\.arm/.test(js)&&(js.match(/'a'\+ARMOUR\.now\(\)/g)||[]).length===2,'Armour: the choice syncs, and both picture keys know it');
