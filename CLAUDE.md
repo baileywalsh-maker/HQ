@@ -178,3 +178,12 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Weather on pages:** `pageBolt` (storm flash + thunder), rain and snow shadows on HQ's paper wall, roof drops indoors, snow hush.
 - **Phone menu bar:** its real height is measured (`--nav`, `NT` in `fit()`); never assume it, iPhone's is taller. Anything above the bar uses `--nav`.
 - More class names in use: `hb`, `wb`, `wl`, `wc`, `ghost`. `body` has `data-r`.
+
+## Goal mountain, letters, week ahead, sword, undo (hq-v51)
+- **Goal mountain (`climb()`):** a rendered mountain (`art/x/mount_{day,gold,night}.webp`, 1600x900) with the trail, a camp per milestone and the climber drawn over it. `TR` = the trail in picture pixels (from `trail.json`, made with the render). New picture = new `TR`. Rewards use the same drawing: the view follows the climber (`viewBox`), a finished goal pulls back and melts to sunrise. Source `_source/mountain/` (hgt.py = shape, er.c = rain erosion, mr.py `<light> <pct> <spp>`; needs `lib.py` from branch film).
+- **Letters (`LETTER`, `#ltr`):** `S.letters=[{id,from,to,text,read}]`, merged and sent live like sittings. A sealed letter's words are never shown, searched or put in an alert. Half written one = `hq_letter` on the device. `sinceThen(from)` = what changed since it was written. Opened by anything with `data-ltr` (`new`, `due` or an id).
+- **Week ahead:** `WALK.open('week')` or class `wkb` with `data-wm="week"`. Friday to Sunday plans the next week, otherwise the rest of this one. Asks for one step for any active goal with nothing planned. Offered by the brief on Sundays.
+- **Sword (`SWORD`):** `art/film/sword.mp4` plays once a day when the last habit is ticked, then `dayPop()` over its last frame. Kept in cache `hq-film`. Not in the valley. Source `_source/mountain/sword.py` (needs `monk_j.blend`, built by the film scripts).
+- **Undo (`UNDO`):** `commit('... deleted')` shows an Undo button for 8 seconds; it compares the saved copy with now, so any new delete gets it for free if its message contains "deleted" and its list is in `L`. Task deletes no longer ask first.
+- Full-screen layers use `overflow:clip` (hidden ones can be scrolled by a focused box).
+- More class names in use: `un`, `r`, `lts`, `ltp`, `camp`, `mcd`.
