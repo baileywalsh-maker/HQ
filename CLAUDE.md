@@ -152,4 +152,13 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Valley picture:** `glow()` = light hanging round lit lamps (texture 7), `uP` = the light that follows the pointer, `uE` = jade, moon, mist, film finish (finish fades out during a flight so it lands exactly on the page picture), `uR` rainbow, `uM` where the harvest moon rises. `touch()` = sparks / leaves / snow / a shooting star where he taps.
 - **Page to page:** the old scene is moved into `.pgout` and glides off, `.glide` comes in, cards rise (`#app.pgin`, only on a page change). `ghost` is a button class: never reuse it.
 - The brief is one line above 1060px wide so it can't cover a sign.
-- Next: opening films for spring, summer and autumn (branch `film`), needed by 1 March. Until then those seasons open with the valley's own camera move.
+
+## Focus stats, search, send-off, idle, auto-update (hq-v47)
+- **Focus stats:** `focusCard()` on Habits (28 days, tap a day to edit or delete a sitting), in the reviews through `autoFacts(j).sits`, and one pattern (`foc`). A sitting keeps the task's name in `what`, so deleting the task loses nothing.
+- **Find (`FIND`):** Ctrl+K, `/` or `.fnk`. `index()` = everything that can be found; new kinds of record go there. `goTo(page, then)` waits for the flight to land first.
+- **Send-off (`sendOff(j)`):** filing a daily review releases its lantern among one for each of the last 90 reviewed days (brightness = rating). Weekly and monthly keep the seal.
+- **Page scenes:** `LIVE` has the light that follows the pointer (`PLT`), the film finish and `.glw` (glow round the lamps). A tap = `pageBurst` + that page's sound.
+- **Idle cinema:** `idle()` in the valley after 45s (`body.vidle`); the first tap only wakes it.
+- **Auto-update (`UPD`):** reads sw.js for a newer number every 10 min and on return. Away over a minute and nothing half typed = refreshes itself, once per version (`hq_upd`); otherwise a button. sw.js loads the page with `no-cache`.
+- Fault log ignores errors from browser add-ons.
+- **Films:** one autumn render on branch `film` also gives spring and summer (`finish.py`, same colours as `SEAGL`). Files `out/{autumn,spring,summer}_{wide,tall}.mp4` go to `art/film/<season>_<layout>.mp4`, then add the season to `HAVE`.
