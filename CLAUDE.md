@@ -163,3 +163,9 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Fault log ignores errors from browser add-ons.
 - **Films:** one autumn render on branch `film` also gives spring and summer (`finish.py`, same colours as `SEAGL`). Files `out/{autumn,spring,summer}_{wide,tall}.mp4` go to `art/film/<season>_<layout>.mp4`, then add the season to `HAVE`.
 - **Scrolling (hq-v48):** the valley eats the wheel, except over something that can scroll (`scrolls()`). Any new pop-up: `overflow-y:auto`, and add its id to `POPS` so the page behind doesn't react.
+
+## Year in lanterns, armour, focus from a task, sunrise film (hq-v49)
+- **Year (`YEAR`):** one lantern per day of a year; laptop = weeks across, phone = weeks down with scrolling. Reads `S.journal` and `score()` only. Opened by anything with class `yrb`.
+- **Armour (`ARMS`, `ARMOUR`):** a set per rank from Master (index 5) up. `arm_a.webp` / `arm_b.webp` say which part is what, so any colour set works on the existing pictures. `S.arm` = chosen (synced), empty = best earned. `ARMP` = preview, never saved. New set = one line in `ARMS`. Maps made with `ids.py` (branch film): the habits camera, one flat colour per material.
+- **Focus from a task:** `data-sitgo=<task id>` → `SIT.begin(id)`.
+- **Opening film by light:** `GOLD={season:1}` = that season has a sunrise film (`<season>_gold_<layout>.mp4`), used whenever it is light outside; night film after dark. Render: `LIGHT=gold` in go.txt on branch film.
