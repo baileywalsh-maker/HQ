@@ -200,3 +200,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 
 ## Drawers stay put (hq-v54)
 - A drawer that redraws itself keeps its scroll place and half typed text (observer after `fitAll`), keyed on `UI.openJ/openD/openPlan/stack`. A new kind of drawer must set one of those.
+
+## Blade, wall shadows, full sweep (hq-v55)
+- **HQ blade:** `.cold.blade` = `hq_steel_{day,gold,night}.webp`, real steel cut to the blade's outline, shown from the main goal's % to the tip. Made by `_source/rooms/steel.py` from the scene pictures: rerun it if those change. (The old tint was a straight-edged box and showed as a dark block on the stand.)
+- Wall shadows (`sway`) are drawn in whole pixel rows with no overlap, or strips show.
+- **Sweep scripts:** `_source/tests/sweep_*.py` = every page at 5 sizes, every button pressed, 54 journeys, two pretend devices syncing through a pretend GitHub. Run before a big release. They need `HQ_DATA` (private copy of hq-sync.json, never in this repo).
