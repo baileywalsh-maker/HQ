@@ -608,7 +608,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v53';
+const HQ_VERSION='hq-v54';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -933,7 +933,7 @@ function vGoals(){
   <p class="sub" style="margin:0 0 16px">Goals → Milestones → Tasks. Tick a task, the milestone moves. Fill a milestone, the goal moves. Or add a goal you simply tick off.</p>
   ${yearRoad()}
   <div class="grid">${act.map(g=>{const p=goalProg(g),ms=S.ms.filter(m=>m.goal===g.id),open=ms.filter(m=>!m.complete).sort((a,b)=>(a.order||9)-(b.order||9)),done=ms.filter(m=>m.complete);
-   return `<div class="card c12">${edOn('goal',g.id)?edPanel('goal',g):''}<div class="goal" style="--c:var(--${g.area})"><div class="climb">${climb(g,p)}<div class="cap"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="ptitle edname" data-act="ed" data-k="goal" data-id="${g.id}" title="Tap to edit"><h2 style="font-size:24px">${esc(g.name)}</h2></button>${pill(g.area)}</div><div class="big">${pct(p)}</div></div></div>${goalLine(g)}</div>
+   return `<div class="card c12">${edOn('goal',g.id)?edPanel('goal',g):''}<div class="goal" style="--c:var(--${g.area})"><div class="climb">${climb(g,p)}<div class="cap"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="ptitle edname" data-act="ed" data-k="goal" data-id="${g.id}" title="Tap to edit"><h2 style="font-size:24px">${esc(g.name)}</h2></button>${pill(g.area)}</div><div class="big">${pct(p)}</div></div></div>${goalLine(g)}</div>${S.ms.filter(m=>m.goal===g.id&&m.complete&&edOn('ms',m.id)).map(m=>edPanel('ms',m)).join('')}
     ${open.map(m=>{const ts=S.tasks.filter(t=>t.ms===m.id),dl=daysLeft(m.deadline);return `${edOn('ms',m.id)?edPanel('ms',m):''}<div class="ms"><div><button class="ptitle edname" data-act="ed" data-k="ms" data-id="${m.id}" title="Tap to edit" style="font-weight:600">${esc(m.name)}</button></div><div style="text-align:right;font:700 18px 'Inter Tight',system-ui,sans-serif">${pct(msProg(m))}</div>
      <div class="bar" style="grid-column:1/-1;--c:var(--${g.area})"><i style="width:${msProg(m)*100}%"></i></div>
      <div class="meta"><span class="pill">${m.measure}-driven</span>${m.gate?`<span class="pill a" style="--c:${m.gate==='Blocked'?'var(--seal)':m.gate==='Open'?'var(--ok)':'var(--warn)'}">${esc(m.gate)}</span>`:''}${m.deadline?`<span class="pill" style="${dl<0?'color:var(--seal)':''}">${nice(m.deadline)} · ${dl<0?Math.abs(dl)+'d over':dl+'d left'}</span>`:''}
@@ -942,7 +942,7 @@ function vGoals(){
      ${ts.length?`<div class="list" style="grid-column:1/-1">${ts.map(t=>`<div class="item ${t.done?'done':''}" style="min-height:40px"><button class="chk ${t.done?'on':''}" data-act="task" data-id="${t.id}"></button><span class="t" style="font-size:14px">${esc(t.title)}</span>${t.date?`<span class="sub">${nice(t.date)}</span>`:'<span class="sub">In pool</span>'}</div>`).join('')}</div>`:''}</div>`}).join('')}
     ${done.length?`<div class="sub" style="margin-top:12px">Cleared</div><div class="cleared">${done.map(m=>`<button class="pill a" style="--c:var(--ok)" data-act="mscomp" data-id="${m.id}" title="Click to reopen">✓ ${esc(m.name)}</button>`).join('')}</div>`:''}
     <form class="add" data-form="ms" data-g="${g.id}"><input type="text" name="t" placeholder="New milestone" required><select name="m"><option value="Task">Task-driven</option><option value="Number">Number-driven</option></select><input type="date" name="d" style="flex:0 1 160px"><button class="btn">Add milestone</button></form></div>`}).join('')}
-  ${tick.length?`<section class="pl emas c12" style="margin:0"><header><h2>Wishes</h2><span class="sub">${tick.length} to tick off</span></header><div class="emar">${tick.map(ema).join('')}</div></section>`:''}
+  ${tick.length?`<section class="pl emas c12" style="margin:0"><header><h2>Wishes</h2><span class="sub">${tick.length} to tick off</span></header>${tick.filter(g=>edOn('goal',g.id)).map(g=>edPanel('goal',g)).join('')}<div class="emar">${tick.map(ema).join('')}</div></section>`:''}
   <div class="card c12"><header><h2>New goal</h2></header><form class="add" data-form="goal"><input type="text" name="t" placeholder="Goal name" required><select name="k" aria-label="Type of goal"><option value="">With milestones</option><option value="Tick">Just tick it off</option></select><select name="a">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add goal</button></form><div class="note">Tap any goal, milestone, habit or repeating task name to edit or delete it.</div></div>
   <div class="card c12"><header><h2>Achieved</h2></header>${ach.length?ach.map(tickRow).join(''):'<div class="empty">Nothing achieved yet. Get funded is next.</div>'}</div></div>`;
 }
@@ -2537,6 +2537,11 @@ function finish(why){const t=liveToday(),L=S.log[TODAY]||(S.log[TODAY]={done:[]}
 const fitBox=el=>{el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
 const fitAll=root=>(root||document).querySelectorAll('textarea.grow').forEach(fitBox);
 new MutationObserver(ms=>{if(ms.some(m=>m.addedNodes.length))fitAll()}).observe(document.body,{childList:true,subtree:true});
+/* hq-v54: a drawer that redraws itself after a tap (Hit / Partly / Missed, ticks, Edit, favourite) stays where you were, without sliding in again.
+   Works for every drawer in #modal: same record = same place, a different one starts at the top. Half typed text in a box with an id is kept too. */
+{ const M=document.getElementById('modal'),what=()=>M.querySelector('.drawer')?JSON.stringify([UI.openJ,UI.openD,UI.openPlan,(UI.stack||[])[(UI.stack||[]).length-1]]):'';let was='',top=0,txt={};
+  M.addEventListener('scroll',e=>{if(e.target.classList?.contains('drawer'))top=e.target.scrollTop},true);M.addEventListener('input',e=>{if(e.target.id&&/INPUT|TEXTAREA/.test(e.target.tagName))txt[e.target.id]=e.target.value});
+  new MutationObserver(()=>{const k=what(),d=M.querySelector('.drawer');if(d&&k===was){d.style.animation='none';for(const i in txt){const b=document.getElementById(i);if(b&&M.contains(b))b.value=txt[i]}fitAll();d.scrollTop=top}else{top=0;txt={}}was=k}).observe(M,{childList:true})}
 window.addEventListener('resize',()=>fitAll());
 /* one-line fields (names, titles, "three"): Enter finishes instead of adding a new line */
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&!e.shiftKey&&el.matches&&el.matches('textarea.grow.one')){e.preventDefault();el.blur()}});

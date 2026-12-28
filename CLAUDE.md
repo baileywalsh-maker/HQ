@@ -197,3 +197,6 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - Test with the film ON (the old checks skipped it): `_source/tests/type_check.py` plays the film, then types in every box.
 - A new sheet whose backdrop closes it: add its act to the `data-stop` line in the click handler.
 - Reviews wait until they are filed. Filing stores `filedOn` and `late` (filed after its own date); reopening does not change them.
+
+## Drawers stay put (hq-v54)
+- A drawer that redraws itself keeps its scroll place and half typed text (observer after `fitAll`), keyed on `UI.openJ/openD/openPlan/stack`. A new kind of drawer must set one of those.
