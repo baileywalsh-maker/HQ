@@ -205,3 +205,12 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **HQ blade:** `.cold.blade` = `hq_steel_{day,gold,night}.webp`, real steel cut to the blade's outline, shown from the main goal's % to the tip. Made by `_source/rooms/steel.py` from the scene pictures: rerun it if those change. (The old tint was a straight-edged box and showed as a dark block on the stand.)
 - Wall shadows (`sway`) are drawn in whole pixel rows with no overlap, or strips show.
 - **Sweep scripts:** `_source/tests/sweep_*.py` = every page at 5 sizes, every button pressed, 54 journeys, two pretend devices syncing through a pretend GitHub. Run before a big release. They need `HQ_DATA` (private copy of hq-sync.json, never in this repo).
+
+## Smooth (hq-v56)
+- He asked for smoother birds, koi, lanterns and "overall feel". Rules now: everything moves by time (`dt`), at full screen rate (no 30 fps caps), turning and speed always ease, no `Math.random` in movement.
+- **Cranes:** `sp_crane.webp` = 48 poses (8 x 6 cells, 240 x 228), made by `_source/birds/crane.py` then `sheet.py`. Each bird beats 3 to 4 times then glides (pose 13).
+- **Koi:** steer by `WT.at` (how open the water is, 0 to 1), so they curve away from the bank. Drawn whole on `KC` first, then laid on the water.
+- **Sprites:** always draw through `shr()` (a copy near the drawn size), never a big picture scaled down each frame: that shimmers. Glows = `glowS()`.
+- **Wind:** pictures use `SKY.gust()`, which only changes while nothing is on show (clouds jump otherwise).
+- **`GLIDE`:** `renderNow` takes a `snap()` before and `run()`s after: rows (`.item`, `.lc`, `.dueb`, `.edp`), cards and bars glide from their old place. A new kind of row needs a `data-id`. Close a sheet with `GLIDE.shut()`, not by emptying #modal.
+- **Films** are 60 pictures a second: render at 24, then `_source/mountain/ip60.py in out`, named `<season>_<layout>_60.mp4` and `sword_60.mp4`.
