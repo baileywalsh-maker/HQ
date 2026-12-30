@@ -214,3 +214,13 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Wind:** pictures use `SKY.gust()`, which only changes while nothing is on show (clouds jump otherwise).
 - **`GLIDE`:** `renderNow` takes a `snap()` before and `run()`s after: rows (`.item`, `.lc`, `.dueb`, `.edp`), cards and bars glide from their old place. A new kind of row needs a `data-id`. Close a sheet with `GLIDE.shut()`, not by emptying #modal.
 - **Films** are 60 pictures a second: render at 24, then `_source/mountain/ip60.py in out`, named `<season>_<layout>_60.mp4` and `sword_60.mp4`.
+
+## Travel mode and Light mode (hq-v57)
+- **Travel mode:** card on Habits (`travelCard`, `tripFlip`, `tripDate`). `S.trips=[{id,from,to,plan?,off?,go?}]` (merged and sent live like sittings), `h.tr={on,days,from?}` = on the travel list, `h.tonly` = made for travelling only (`active:0`).
+  Which list counts goes by the DATE: always ask `due(ds)`, `dueOn(h,ds)` or `hOn(h,ds)`, never `h.active` alone. A finished trip freezes its list in `plan`. COACH's gym plan is not used while away.
+  Switching after today is reviewed takes effect tomorrow (`go` / `off`). A day away with nothing due doesn't break a run (`restDay`, `runsOn`).
+- **Light mode (`LITE`):** this device only (`hq_lite`, never in `S`). `film()` draws only the words, `HALL.open` / `INTRO` / `SWORD` / `sendOff` step aside, the brief shows on the HQ page. All the counting is the normal code: never put rules about data behind `LITE`.
+  sw.js knows through `./hq-lite` in cache `hq-rem`: opens the saved page at once, unsaved pictures get a blank, updates carry the old pictures over. Anything new that downloads or animates must check `LITE`.
+- **Weak internet, everyone:** page not answered in 4s = saved copy; picture updates only fetch what changed; GitHub calls give up after 45s; the notes file is only downloaded when it changed. Boot over 5s offers Light mode (`#ltof`).
+- **Sky when away:** clock more than 2.5h off the saved place = that place's sun and weather are ignored (`far`), and the place is refreshed only if the phone already allows it.
+- Test the saved-copy behaviour with a server that hangs, not just one that is off.

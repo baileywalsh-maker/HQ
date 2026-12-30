@@ -37,11 +37,21 @@ ok(/WIRE\.over\(next\)/.test(js) && /WIRE\.rebase\(sent,sentAt\)/.test(js), 'Liv
 ok(/copy before going back/.test(js), 'Go back to a day: saves what is there first');
 ok(!/hq_film'/.test(js)&&/INTRO\.play\(\)/.test(js),'Opening film: every open, no once-a-day limit');
 ok(/registration\.scope/.test(sw)&&/\?alert=1#today/.test(sw),'Alerts: open HQ itself, on the right page');
-ok(/'repeats','sits','letters'\]\.forEach\(k=>o\[k\]=merge3/.test(js)&&/'repeats','sits','letters'\],M=/.test(js),'Focus sittings and letters: sync both ways');
+ok(/'repeats','sits','letters','trips'\]\.forEach\(k=>o\[k\]=merge3/.test(js)&&/'repeats','sits','letters','trips'\],M=/.test(js),'Focus sittings, letters and trips: sync both ways');
 ok(/\(S\.letters\|\|\[\]\)\.filter\(x=>x\.read\)\.forEach/.test(js)&&!/body:[^,;]*\.text/.test(js),'Letters: a sealed one is never searched or put in an alert');
 ok((js.match(/addEventListener\('keydown',key,true\)/g)||[]).length===(js.match(/removeEventListener\('keydown',key,true\)/g)||[]).length,'Typing: the opening film lets go of the keyboard when it ends');
 ok(/includes\('\/film\/sword_60'\)/.test(js),'Sword film: kept when old season films are cleared');
 ok(/!halfTyped\(\)&&!WALK/.test(js)&&/hq_upd/.test(js),'Auto-update: never over half-typed words, once per version');
 ok(/o\.arm=\(l\.arm/.test(js)&&(js.match(/'a'\+ARMOUR\.now\(\)/g)||[]).length===2,'Armour: the choice syncs, and both picture keys know it');
 ok(/o\.guard=\(l\.guard/.test(js)&&/2100-guard/.test(js),'Streak guardian: the switch syncs, the alert is there');
+{ // travel mode: which list counts goes by the date, so nothing at home ever changes score
+  const a=js.indexOf('const homeDue='),b=js.indexOf('function liveToday()'),src=js.slice(a,b)+js.slice(js.indexOf('function streak()'),js.indexOf('\n',js.indexOf('function streak()')));
+  const mk=new Function('S','TODAY',`const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)},coachDue=()=>null;${src};return{score,due,streak,tripTick}`);
+  const all=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],R=m=>({done:[],missed:m,reviewed:true}),S={habits:[{id:'a',active:1,days:all},{id:'b',active:1,days:all,tr:{on:1,days:['Mon','Tue','Wed','Thu','Fri']}},{id:'c',active:0,tonly:1,days:all,tr:{on:1,days:['Mon','Tue','Wed','Thu','Fri']}}],trips:[],log:{'2026-12-30':R(['a']),'2026-12-31':R([]),'2027-01-01':R(['c']),'2027-01-04':R([]),'2027-01-05':R([])}};
+  const h0=mk(S,'2027-01-05'),before=[h0.score('2026-12-30'),h0.score('2026-12-31')];S.trips.push({id:'t',from:'2027-01-01',to:'2027-01-05'});
+  ok(JSON.stringify([h0.score('2026-12-30'),h0.score('2026-12-31')])===JSON.stringify(before)&&h0.score('2027-01-01')===.5&&h0.due('2027-01-04').map(x=>x.id).join()==='b,c','Travel mode: home days keep their score, days away use the travel list');
+  S.log['2027-01-01']=R([]);ok(h0.streak()===4,'Travel mode: a weekend with nothing on the list does not break the streak ('+h0.streak()+')');
+  const h1=mk(S,'2027-01-06');h1.tripTick();S.habits[2].tr.on=0;ok(S.trips[0].plan&&h1.due('2027-01-04').map(x=>x.id).join()==='b,c'&&h1.due('2027-01-06').map(x=>x.id).join()==='a,b','Travel mode: ends by itself, and a finished trip keeps its own list');
+}
+ok(/if\(LITE\)\{if\(boot!==true\)/.test(js)&&/LITE\|\|on\|\|/.test(js)&&/async function setLite/.test(js)&&/hq-lite/.test(sw)&&!/S\.lite/.test(js),'Light mode: no film or valley, and only on this device');
 process.exit(fail ? 1 : 0);
