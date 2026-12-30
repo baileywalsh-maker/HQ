@@ -555,6 +555,43 @@ body:has(#modal .ov) .hallb,body:has(#modal .ov) #hero .peek{opacity:0!important
 .yrl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:4px 28px}.yrl li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;font:700 15px/1.3 var(--round);border-top:1px solid #ffffff14}.yrl time{color:#b9a797;font-size:13.5px}.yrl b{font-size:13.5px;color:#b9a797}.yrl .up{color:#7fd3a0}.yrl .late{color:#ff9a6e}
 .gln{display:grid;gap:13px;margin-top:16px;font-family:var(--round)}.gln blockquote{margin:0;font:700 17px/1.45 var(--round);color:#ecdccb;padding-left:15px;border-left:3px solid #e4572e;overflow-wrap:anywhere}.gwy{justify-self:start;text-align:left}.gt .gtb{position:relative;height:10px;border-radius:9px;background:#ffffff14}.gt .gtb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c8431d,#ff9a5c);min-width:4px}.gt em{position:absolute;top:-6px;width:3px;height:22px;margin-left:-1.500px;border-radius:3px;background:#f7ecdf;box-shadow:0 0 0 3px #15181d}.gtl{display:grid;grid-template-columns:1fr auto 1fr;margin-top:11px;font:700 13.500px var(--round);color:var(--mute)}.gtl span:last-child{text-align:right}.gtl b{color:#f7ecdf}.gt.up b{color:#7fd3a0}.gt.late b{color:#ff9a6e}
 .gwk{margin:0 0 14px;font:700 14.500px var(--round)}p.gwk.ok{color:#8fd8ab}p.gwk.no{color:#ff9a6e}form.gwk{padding:14px 16px 16px;border-radius:16px;background:#e4572e17}form.gwk label{display:block;color:#ffb692;margin-bottom:9px}form.gwk>div{display:flex;gap:8px;flex-wrap:wrap}form.gwk input{flex:1 1 200px;min-width:0}form.gwk select{flex:none;width:auto}
+.yr [data-gopen]{cursor:pointer}.yr g[data-gopen]:hover>path,.yr g[data-gopen]:focus-visible>rect{filter:drop-shadow(0 0 7px #ffb35c)}.yr g[data-gopen]:focus{outline:none}.yr li[data-gopen]:hover span{color:#ff9a6e}
+#yrtip{position:fixed;z-index:70;pointer-events:none;opacity:0;transform:translateY(5px);transition:.18s;background:#100b14f5;border:1px solid #e4572e;border-radius:12px;padding:9px 13px;max-width:240px;color:#fff;font-family:var(--round);text-align:center}#yrtip.on{opacity:1;transform:none}#yrtip b{display:block;font-size:14px}#yrtip span{font-size:11px;color:#ffc59a}
+.gdel{color:#ff9a8a}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin:18px 0}
+.gcard{position:relative;display:block;aspect-ratio:3/4;border:0;padding:0;border-radius:22px;overflow:hidden;cursor:pointer;background:#120d16;color:#fff;text-align:left;box-shadow:0 14px 34px #0007,inset 0 0 0 1px #fff2;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;font-family:var(--round)}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-7px);box-shadow:0 26px 50px #000a,0 0 0 2px #e4572e}
+.gcard img,.ghero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.gcard:hover img{transform:scale(1.06)}
+.gck{position:absolute;top:16px;right:16px;width:44px;height:44px;display:grid;place-items:center;border-radius:11px;background:#b83218e6;color:#fff;font:700 24px serif;box-shadow:0 4px 14px #0006}
+.gcb{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:6px;padding:60px 20px 20px;background:linear-gradient(transparent,#07050cd9 45%,#07050cf5)}
+.gca{font:800 11px var(--round);letter-spacing:.14em;text-transform:uppercase;color:#ffc59a}
+.gcn{font:800 27px/1.1 var(--round);text-wrap:balance}
+.gcx{font:600 13px var(--round);color:#e8dfe6cc}
+.gcp{height:5px;border-radius:5px;background:#fff2;margin-top:6px;overflow:hidden}.gcp i{display:block;height:100%;background:linear-gradient(90deg,#e4572e,#ffc36b)}
+.gcv{font:700 12px var(--round);color:#fff9}
+.gdh{margin:30px 0 0}
+.gpg{display:grid;gap:18px;scroll-margin-top:70px}.gpg>.btn{justify-self:start}
+.ghero{position:relative;min-height:440px;display:flex;align-items:flex-end;border-radius:26px;overflow:hidden;color:#fff;box-shadow:0 18px 44px #0008}
+.ghero>div{position:relative;width:100%;padding:90px 32px 28px;background:linear-gradient(transparent,#07050cc9 55%,#07050cf2)}
+.ghero h1{font:800 clamp(34px,5vw,56px)/1.05 var(--round);margin:8px 0;color:#fff;text-wrap:balance}
+.ghero blockquote{margin:0;max-width:62ch;font:600 16px/1.55 var(--round);color:#f3e9e4;border-left:3px solid #e4572e;padding-left:14px}
+.ghp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.ghp b{font:800 44px var(--round);margin-right:8px}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.gstats div{background:var(--panel2);border-radius:16px;padding:16px 18px;border-top:2px solid var(--c)}.gstats b{display:block;font:800 30px var(--round)}.gstats span{font:700 12px var(--round);color:var(--mute)}
+.gcols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}.gcol{display:grid;gap:18px;min-width:0}
+.gnext{font:800 22px var(--round);margin:0 0 12px}.gnext span{display:block;font:800 11px var(--round);letter-spacing:.14em;text-transform:uppercase;color:#ff9a6e;margin-bottom:4px}
+.gnow{margin:0;font:600 15px/1.6 var(--round)}
+.groad{list-style:none;margin:0 0 14px;padding:0}
+.groad li{position:relative;padding:0 0 10px 46px}
+.groad li::before{content:'';position:absolute;left:14px;top:30px;bottom:-2px;width:2px;background:#ffffff1f}.groad li:last-child::before{display:none}
+.groad li.rdone::before{background:var(--c)}
+.groad li>i{position:absolute;left:0;top:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);font:800 13px var(--round);font-style:normal}
+.groad li.rdone>i{background:var(--c);color:#111}.groad li.rnow>i{box-shadow:0 0 0 2px #e4572e,0 0 18px #e4572e88}
+.glog{list-style:none;margin:0;padding:0}.glog li{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid #ffffff14;font:600 14px var(--round)}.glog time{flex:0 0 76px;color:var(--mute);font-size:12px}
+.gmt .goal{margin:0}.gmt .goal .climb{margin:0;border-radius:14px;overflow:hidden}
+@media(max-width:860px){.gcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.gcards{grid-template-columns:minmax(0,1fr)}.gcard{aspect-ratio:4/5}.ghero{min-height:600px;background:#07050c}.ghero img{height:74%}.ghero>div{padding:80px 20px 22px}}
 .plan form{display:grid;gap:18px;margin-top:22px;font-family:var(--round)}.plan form>label>span,.plan legend{display:block;font:800 16px var(--round);margin-bottom:8px;padding:0}.plan fieldset{border:0;margin:0;padding:0;min-width:0}.plan input:not([type=radio]),.plan textarea,.plan form>label>select{width:100%;min-height:48px;font-size:16px}.pqs{display:flex;flex-wrap:wrap;gap:8px}.pqs input[type=radio]{position:absolute;opacity:0;pointer-events:none}.pqs label:not(.own)>span{display:grid;place-items:center;min-height:46px;padding:0 17px;border-radius:13px;background:var(--panel2);font:700 15px var(--round);cursor:pointer}.pqs label:not(.own)>:checked+span{background:#e4572e;color:#fff}.pqs :focus-visible+span{outline:3px solid #ff9a6e;outline-offset:2px}.pqs .own{display:flex;align-items:center;gap:10px;font:700 14px var(--round);color:var(--mute)}.pqs .own input{width:auto}.pm{display:flex;align-items:center;gap:11px;margin-bottom:8px}.pm i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#3a1f15;color:#ff9a6e;font:800 14px var(--round)}
 @media(max-width:700px){.pat,.yr{padding:19px 16px 20px}.pgs article{padding:16px 15px;gap:15px}.pv{width:88px;height:92px;gap:4px}.pgs h3{font-size:16.500px}.jd .af{padding:17px 16px 18px;margin-left:-4px;margin-right:-4px}.af header{flex-direction:column;gap:1px}.af header span{text-align:left}.afg>div{grid-template-columns:minmax(0,1fr) 42px 66px;gap:6px 8px}.afg .bar{grid-column:1/-1;grid-row:2}.yr h2{font-size:30px}.yrl li{grid-template-columns:56px minmax(0,1fr) auto}.pqs label:not(.own){flex:1 1 calc(50% - 4px)}form.gwk input{flex-basis:100%}form.gwk select{flex:1}.drf{flex-wrap:wrap}.drf p{flex-basis:100%}}
 /* looking at one unlock in the valley */
@@ -622,7 +659,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const AREAS=['TRADING','WEALTH','HEALTH','GROWTH','LIFE'];
 const PRI=['Urgent','High','Medium','Low','Backlog'];
 const KEY='hq_data_v1';
-const HQ_VERSION='hq-v58';
+const HQ_VERSION='hq-v59';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -983,26 +1020,182 @@ function vHabits(){
 }
 
 function tickRow(g){const on=g.status==='Achieved';return (edOn('goal',g.id)?edPanel('goal',g):'')+`<div class="item">${isTick(g)?`<button class="chk ${on?'on':''}" data-act="goaltick" data-id="${g.id}" aria-label="${on?'Untick':'Tick off'} ${esc(g.name)}"></button>`:'<span class="chk on"></span>'}<span class="t"><button class="ptitle edname" data-act="ed" data-k="goal" data-id="${g.id}" title="Tap to edit" style="font-weight:600">${esc(g.name)}</button>${g.why&&!on?`<div class="sub">${esc(g.why)}</div>`:''}</span>${pill(g.area)}${g.achievedOn?`<span class="sub">${nice(g.achievedOn)}</span>`:''}</div>`}
+/* ---- goal cards: a painted world chosen from the title, and a page for each goal ---- */
+const GTH=[['voyage',/trip|travel|holiday|europe|asia|america|japan|abroad|visit|sail|flight|backpack|move to|tour/i,'旅','The voyage'],
+ ['harvest',/£|\$|€|money|income|month|sav|invest|profit|revenue|salary|\bearn|debt|tax|business|client/i,'富','The harvest'],
+ ['summit',/fund|trad|evaluat|crypto|prop|system|belt|\bedge\b|back ?test/i,'頂','The summit'],
+ ['strength',/\d ?kg|weight|gym|\brun|\bfit|muscle|bench|squat|marathon|body|lean|health|\btrain\b|box/i,'力','The waterfall'],
+ ['hearth',/house|home|family|child|kids?\b|marr|wedding|propos|girlfriend|car\b|flat\b/i,'家','The hearth'],
+ ['grove',/learn|read|book|study|course|exam|licen|language|skill|qualif|write/i,'学','The grove']];
+const gTheme=g=>GTH.find(x=>x[1].test(g.name))||GTH.find(x=>x[0]===({TRADING:'summit',WEALTH:'harvest',HEALTH:'strength'})[g.area])||['lantern',null,'願','The lake'];
+const GART={};
+function gArt(g,W,H){const th=gTheme(g)[0],p=g.status==='Achieved'?1:goalProg(g),key=[th,g.name,Math.round(p*20),W,H].join('|');if(GART[key])return GART[key];
+  let s=[...g.name].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))|0,7)>>>0;const R=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),U=Math.min(W,H);
+  const grad=(y0,y1,st)=>{const q=x.createLinearGradient(0,y0,0,y1);st.forEach((v,i)=>q.addColorStop(i/(st.length-1),v));return q};
+  const glow=(cx,cy,r,col,a)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.35,`rgba(${col},${a*.35})`);q.addColorStop(1,`rgba(${col},0)`);x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)};
+  const poly=(pts,f)=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle=f;x.fill()};
+  /* a broken ridge line: midpoint displacement */
+  const ridge=(y0,y1,amp,depth=8)=>{let a=[[0,y0],[W,y1]],d=amp;for(let k=0;k<depth;k++){const b=[a[0]];for(let i=1;i<a.length;i++){const m=a[i-1],n=a[i];b.push([(m[0]+n[0])/2,(m[1]+n[1])/2+(R()-.5)*d],n)}a=b;d*=.53}return a};
+  const land=(pts,f)=>poly([...pts,[W,H],[0,H]],f);
+  const haze=(y,h,col,a)=>{x.fillStyle=grad(y-h,y+h,[`rgba(${col},0)`,`rgba(${col},${a})`,`rgba(${col},0)`]);x.fillRect(0,y-h,W,h*2)};
+  const PAL={voyage:['#0b1530','#3a3560','#c0615a','#ffb877'],harvest:['#1a1020','#6a2f34','#d9702f','#ffd27a'],summit:['#090d1f','#2b2950','#8e4256','#f08a52'],strength:['#06141a','#143a42','#3f7a76','#c9e0c8'],hearth:['#130d22','#3b2448','#94435a','#f3a06a'],grove:['#04120f','#0e2f24','#2f6143','#d6d98a'],lantern:['#060a18','#17203f','#3b3568','#8a6a8c']}[th];
+  const hz=H*(th==='voyage'?.62:.66),sx=W*(.3+R()*.4),sy=hz-H*(.04+.3*p);
+  x.fillStyle=grad(0,hz,PAL);x.fillRect(0,0,W,H);
+  for(let i=0;i<220*(1-p*.6);i++){x.fillStyle=`rgba(255,240,220,${R()*.7})`;const r=R()<.97?1:2;x.fillRect(R()*W,R()*R()*hz*.7,r,r)}
+  glow(sx,sy,U*.9,'255,170,100',.55+.3*p);
+  const sr=U*(.075+.03*p);x.fillStyle=th==='lantern'||th==='grove'?'#eee7cf':'#ffe2b0';x.shadowColor='#ffb36b';x.shadowBlur=U*.08;x.beginPath();x.arc(sx,sy,sr,0,7);x.fill();x.shadowBlur=0;
+  for(let i=0;i<26;i++){const cy=R()*hz*.8,cx=R()*W,w=U*(.15+R()*.5),a=.05+R()*.11;x.save();x.translate(cx,cy);x.scale(1,.07+R()*.05);glow(0,0,w,cy>hz*.45?'255,165,130':'120,110,170',a*2);x.restore()}
+  const far=(y,amp,col,h)=>{land(ridge(y,y+(R()-.5)*H*.08,amp),col);haze(y+H*.05,H*.07,h||'240,160,130',.22)};
+  const tree=(bx,by,h,col)=>{x.fillStyle=col;x.fillRect(bx-h*.025,by-h*.3,h*.05,h*.32);for(let i=0;i<9;i++){const yy=by-h*(.2+i*.09),w=h*(.26-i*.025)*(1+R()*.25);poly([[bx-w,yy+h*.04],[bx-w*.35,yy-h*.02],[bx,yy-h*.13],[bx+w*.35,yy-h*.02],[bx+w,yy+h*.04],[bx,yy]],col)}};
+  const man=(mx,my,h,col)=>{x.fillStyle=col;poly([[mx-h*.3,my],[mx-h*.17,my-h*.62],[mx,my-h*.74],[mx+h*.17,my-h*.62],[mx+h*.3,my]],col);x.beginPath();x.arc(mx,my-h*.76,h*.09,0,7);x.fill();poly([[mx-h*.33,my-h*.76],[mx,my-h*.95],[mx+h*.33,my-h*.76]],col)};
+  const flame=(lx,ly,r)=>{glow(lx,ly,r*9,'255,150,70',.55);x.fillStyle='#ffd9a0';x.beginPath();x.ellipse(lx,ly,r*.75,r,0,0,7);x.fill()};
+  if(th==='summit'){far(hz*.9,H*.12,'#4a2f50');
+    const px=W*(.52+R()*.08),py=H*.25,bw=Math.min(W*.62,H*1.05),base=hz*1.08;
+    const flank=(dir)=>{const n=40,o=[];for(let i=0;i<=n;i++){const t=i/n;o.push([px+dir*bw*t,py+(base-py)*Math.pow(t,.82)+(i?(R()-.5)*H*.022:0)])}return o};
+    const L=flank(-1),Rt=flank(1),m=[...L.slice().reverse(),...Rt.slice(1)];
+    land(m,grad(py,H,['#54394f','#1f1527','#0a070f']));
+    poly([[px,py],...Rt.slice(1,26),[px+bw*.2,base],[px+W*.01,H*.5]],'rgba(10,6,18,.38)');
+    /* one snow cap, with tongues running down the gullies */
+    const cut=12,snow=[...L.slice(0,cut+1).reverse(),...Rt.slice(1,cut+1)];const a=snow[snow.length-1],b=snow[0];
+    for(let i=1;i<30;i++){const f=Math.min(.99,(i+(R()-.5)*.8)/30),xx=a[0]+(b[0]-a[0])*f,yy=a[1]+(b[1]-a[1])*f,deep=R()<.22;snow.push([xx,yy+(i%2?H*(deep?.06+R()*.06:.004+R()*.028):-H*(.004+R()*.022))])}
+    poly(snow,grad(py,py+H*.22,['#ffe6dc','#c99bb0']));poly([[px,py],...Rt.slice(1,cut+1),[px+bw*.08,py+H*.12],[px+W*.012,py+H*.07]],'rgba(70,40,90,.32)');
+    const tr=i=>{const t=i/80;return[px+Math.sin(t*10.5)*bw*.2*(1-t)-bw*.04*(1-t),H*.97+(py+H*.008-H*.97)*t]};
+    const way=(to,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();for(let i=0;i<=to;i++){const q=tr(i);i?x.lineTo(...q):x.moveTo(...q)}x.stroke()};
+    way(80,'rgba(255,215,190,.34)',U*.005);if(p>0){x.shadowColor='#ff9a3c';x.shadowBlur=U*.03;way(Math.round(p*80),'#ffb45e',U*.007);x.shadowBlur=0}
+    for(let i=0;i<=8;i++){const q=tr(i*10);if(i/8<=p+.01)flame(q[0],q[1],U*.0065*(1.3-i/16))}
+    const g2=H*.028,ty=py+g2*.15;poly([[px-g2*1.3,ty+g2*.35],[px-g2*.8,ty-2],[px+g2*.8,ty-2],[px+g2*1.3,ty+g2*.35]],'#2a1b2c');
+    x.strokeStyle='#e0502f';x.lineWidth=U*.009;x.lineCap='butt';x.beginPath();x.moveTo(px-g2,ty);x.lineTo(px-g2*.82,ty-g2*1.7);x.moveTo(px+g2,ty);x.lineTo(px+g2*.82,ty-g2*1.7);x.moveTo(px-g2*1.6,ty-g2*1.75);x.quadraticCurveTo(px,ty-g2*1.55,px+g2*1.6,ty-g2*1.75);x.moveTo(px-g2*1.1,ty-g2*1.1);x.lineTo(px+g2*1.1,ty-g2*1.1);x.stroke();
+    for(let i=0;i<14;i++){x.save();x.translate(R()*W,hz+H*.03+R()*H*.07);x.scale(1,.15);glow(0,0,U*(.2+R()*.3),'225,165,160',.26);x.restore()}
+    land(ridge(H*.91,H*.95,H*.05),'#07040a');for(let i=0;i<14;i++){const tx=R()<.5?R()*W*.27:W-R()*W*.27;tree(tx,H*(.93+R()*.07),U*(.11+R()*.16),'#07040a')}}
+  else if(th==='voyage'){far(hz*.97,H*.07,'#3b2a4c');x.fillStyle=grad(hz,H,['#c4705a','#3d2c52','#070a18']);x.fillRect(0,hz,W,H-hz);
+    for(let i=0;i<650;i++){const t=R()**1.6,yy=hz+t*(H-hz),w=U*(.004+t*.07)*R(),near=R()<.55;x.fillStyle=near?`rgba(255,${190+R()*40|0},130,${(1-t)*.75})`:`rgba(${R()<.5?'10,10,30':'180,140,190'},${.12+R()*.25})`;x.fillRect(near?sx+(R()-.5)*U*(.08+t*.55)-w/2:R()*W,yy,w,Math.max(1,t*U*.006))}
+    const bx=W*(sx>W*.5?.32:.66),by=hz+H*.1,k=U*.26,col='#0c0712';
+    poly([[bx-k*.55,by-k*.08],[bx+k*.62,by-k*.14],[bx+k*.4,by+k*.09],[bx-k*.38,by+k*.09]],col);x.fillStyle=col;x.fillRect(bx-k*.02,by-k*.95,k*.025,k*.9);x.fillRect(bx+k*.3,by-k*.62,k*.018,k*.5);
+    const sail=(ax,ay,w,h,f)=>{x.beginPath();x.moveTo(ax,ay);x.quadraticCurveTo(ax+w*1.25,ay+h*.4,ax+w,ay+h);x.quadraticCurveTo(ax+w*.45,ay+h*.86,ax,ay+h*.92);x.closePath();x.fillStyle=f;x.fill()};
+    sail(bx,by-k*.92,k*.46,k*.72,grad(by-k,by,['#e85d35','#7c1f20']));sail(bx+k*.31,by-k*.58,k*.27,k*.4,'#a93324');sail(bx-k*.04,by-k*.8,-k*.32,k*.58,'#5d1a24');flame(bx-k*.45,by-k*.14,U*.006);
+    x.globalAlpha=.35;poly([[bx-k*.38,by+k*.1],[bx+k*.4,by+k*.1],[bx+k*.1,by+k*.55],[bx-k*.05,by+k*.5]],col);x.globalAlpha=1;
+    x.strokeStyle='#1a1020';x.lineWidth=U*.004;for(let i=0;i<7;i++){const gx=sx+(R()-.5)*U*.55,gy=sy-U*(.05+R()*.22),w=U*(.012+R()*.016);x.beginPath();x.moveTo(gx-w,gy);x.quadraticCurveTo(gx-w*.4,gy-w*.6,gx,gy);x.quadraticCurveTo(gx+w*.4,gy-w*.6,gx+w,gy);x.stroke()}
+    land(ridge(H*1.02,H*.9,H*.05).map(q=>[q[0],Math.max(q[1],H*.88+(W-q[0])/W*H*.16)]),'#05030a')}
+  else if(th==='harvest'){far(hz*.82,H*.14,'#5a2b3c');far(hz*.95,H*.09,'#3f1c2c');
+    const top=hz+H*.015;x.fillStyle=grad(top,H,['#c4872c','#7a4318','#2a1408']);x.fillRect(0,top,W,H-top);
+    /* paddy walls run to the horizon, water between them holds the sky */
+    const vx=W*.5,rows=[0,.05,.12,.22,.36,.55,.8,1.1].map(v=>top+v*(H-top));
+    for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];const J=[...Array(15)].map((_,n)=>n-7+(R()-.5)*.75);for(let n=0;n<14;n++){const j=J[n],j2=J[n+1];const s0=.16+(a-top)/(H-top)*1.3,s1=.16+(b-top)/(H-top)*1.3,q=[[vx+j*W*.24*s0,a],[vx+j2*W*.24*s0,a],[vx+j2*W*.24*s1,b],[vx+j*W*.24*s1,b]],wet=R()<.3;
+        poly(q,wet?grad(a,b,['rgba(255,196,120,.85)','rgba(130,60,70,.8)']):`hsla(${30+R()*16},70%,${18+R()*22}%,.75)`);x.strokeStyle='#2c1509';x.lineWidth=Math.max(1,U*.006*(b-top)/(H-top));x.beginPath();q.forEach((v,k)=>k?x.lineTo(...v):x.moveTo(...v));x.closePath();x.stroke()}}
+    const bx=W*(sx>W*.5?.27:.73),by=hz+H*.035,k=U*.06,col='#1a0b12';
+    poly([[bx-k*4.5,by+k*.9],[bx-k*2,by-k*.05],[bx,by-k*.25],[bx+k*2,by-k*.05],[bx+k*4.5,by+k*.9]],'#2b1019');for(let i=0;i<9;i++){const d=(i<5?-1:1)*(k*(1.3+R()*2));tree(bx+d,by+k*(.15+Math.abs(d)/k*.14),k*(1+R()),col)}
+    for(let i=0;i<3;i++){const yy=by-i*k*1.1,w=k*(1.45-i*.3);x.fillStyle=col;x.fillRect(bx-w*.55,yy-k,w*1.1,k*1.05);poly([[bx-w*1.4,yy-k*.75],[bx-w*.5,yy-k*1.12],[bx,yy-k*1.45],[bx+w*.5,yy-k*1.12],[bx+w*1.4,yy-k*.75]],col);if(p>i/3||!i)flame(bx,yy-k*.42,k*.14)}
+    for(let i=0;i<700;i++){const bx2=R()*W,d=R(),by2=H*(.88+d*.15),h=U*(.025+d*.07);x.strokeStyle=`hsla(${34+R()*14},80%,${22+R()*35}%,.95)`;x.lineWidth=U*.0024;x.beginPath();x.moveTo(bx2,by2);x.quadraticCurveTo(bx2,by2-h*.7,bx2+h*.35,by2-h);x.stroke();if(i%3===0){x.fillStyle='#e6b04c';x.beginPath();x.ellipse(bx2+h*.35,by2-h,U*.003,U*.008,.7,0,7);x.fill()}}
+    for(let i=0;i<30+p*120;i++)glow(R()*W,hz*.7+R()*H*.4,U*(.004+R()*.01),'255,215,120',.8)}
+  else if(th==='strength'){far(hz*.5,H*.2,'#1d4248','150,210,200');
+    const fx=W*(.5+(R()-.5)*.08),lip=H*.3,foot=H*.76,fw=U*.075;
+    /* the cliff: one wall across the picture, dipping where the river comes over */
+    const crest=(a,b,y0,y1)=>ridge(y0,y1,H*.07,7).map(q=>[a+q[0]*(b-a)/W,q[1]]);
+    const Lc=crest(-10,fx-fw,lip-H*.09,lip),Rc=crest(fx+fw,W+10,lip,lip-H*.11);
+    poly([...Lc,[fx+fw,lip],...Rc,[W+10,H],[-10,H]],grad(lip-H*.1,H,['#1b4144','#0b2227','#030b0e']));
+    x.save();x.beginPath();[...Lc,...Rc,[W+10,H],[-10,H]].forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.clip();
+    for(let i=0;i<130;i++){let rx=R()*W,ry=lip-H*.08+R()*(foot-lip);const len=H*(.04+R()*.2),lit=R()<.45,a=[[rx,ry]];for(let k=1;k<=6;k++)a.push([rx+(R()-.5)*U*.022,ry+len*k/6]);const w=U*(.006+R()*.03);poly([...a,...a.slice().reverse().map((q,k)=>[q[0]+w*Math.sin((k+.5)/7*Math.PI),q[1]])],`rgba(${lit?'105,165,158':'0,6,10'},${lit?.05+R()*.1:.18+R()*.25})`)}
+    for(let i=0;i<34;i++){const lx=R()*W,ly=lip+R()*(foot-lip),w=U*(.03+R()*.13);x.strokeStyle=`rgba(140,195,185,${.08+R()*.14})`;x.lineWidth=U*.003;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+w*.3,ly+(R()-.5)*U*.012);x.lineTo(lx+w*.65,ly+(R()-.5)*U*.012);x.lineTo(lx+w,ly+(R()-.3)*U*.02);x.stroke()}
+    for(const d of[-1,1])x.fillStyle='rgba(0,6,10,.45)',x.fillRect(d<0?fx-fw*1.7:fx+fw*1.1,lip,fw*.6,foot-lip);x.restore();
+    for(const C of[Lc,Rc])for(let i=0;i<C.length;i+=3){if(Math.abs(C[i][0]-fx)>fw*1.5)tree(C[i][0]+(R()-.5)*U*.03,C[i][1]+H*.012,U*(.045+R()*.085),'#06171b')}
+    /* the river above: winding back between the trees, fading with distance */
+    const rv=d=>[fx+Math.sin(d*5.2)*fw*1.1*d,lip-H*.1*d,fw*(1-d*.93)],RV=[...Array(21)].map((_,i)=>rv(i/20));
+    poly([...RV.map(q=>[q[0]-q[2],q[1]]),...RV.slice().reverse().map(q=>[q[0]+q[2],q[1]])],grad(lip-H*.1,lip,['rgba(90,150,150,.05)','rgba(120,185,180,.6)','#cdeee8']));
+    for(let i=0;i<24;i++){const q=rv(R()*.7);x.fillStyle=`rgba(225,255,248,${.15+R()*.4})`;x.fillRect(q[0]+(R()-.5)*q[2],q[1],q[2]*.5,Math.max(1,U*.002))}
+    for(const q of RV.filter((_,i)=>i>2&&i%4===0))for(const d of[-1,1])tree(q[0]+d*(q[2]+U*.02),q[1]+H*.012,U*(.03+(1-(lip-q[1])/(H*.1))*.04),'#08202a')
+    /* the fall: one unbroken sheet from the lip to the pool */
+    const sheet=()=>{x.beginPath();x.moveTo(fx-fw,lip);x.quadraticCurveTo(fx,lip+H*.018,fx+fw,lip);x.bezierCurveTo(fx+fw*1.02,lip+H*.15,fx+fw*1.25,foot-H*.14,fx+fw*1.55,foot);x.lineTo(fx-fw*1.55,foot);x.bezierCurveTo(fx-fw*1.25,foot-H*.14,fx-fw*1.02,lip+H*.15,fx-fw,lip);x.closePath()};
+    sheet();x.fillStyle=grad(lip,foot,['#e8fdf8','#8fc7c2','#d8f3ee']);x.fill();x.save();sheet();x.clip();
+    for(let i=0;i<420;i++){const xx=fx+(R()-.5)*fw*3.1,yy=lip+R()*(foot-lip),h=H*(.03+R()*.13);x.strokeStyle=R()<.6?`rgba(255,255,255,${.15+R()*.55})`:`rgba(25,90,100,${.1+R()*.35})`;x.lineWidth=U*(.0015+R()*.006);x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+(xx-fx)*(h/(foot-lip))*.45,yy+h);x.stroke()}x.restore();
+    x.strokeStyle='#f4fffc';x.lineWidth=U*.007;x.beginPath();x.moveTo(fx-fw,lip);x.quadraticCurveTo(fx,lip+H*.018,fx+fw,lip);x.stroke();
+    /* the pool it lands in */
+    x.fillStyle=grad(foot,H,['#4f908c','#113237','#030c0f']);x.fillRect(0,foot,W,H-foot);
+    for(let i=0;i<260;i++){const d=R()**1.5,yy=foot+d*(H-foot),w=U*(.01+R()*.07);x.fillStyle=`rgba(215,250,244,${(1-d)*R()*.6})`;x.fillRect(fx+(R()-.5)*(fw*4+d*W*.6)-w/2,yy,w,Math.max(1,U*.003))}
+    for(let i=0;i<70;i++){x.save();x.translate(fx+(R()-.5)*fw*4.6,foot+(R()-.55)*H*.05);x.scale(1,.6);glow(0,0,U*(.025+R()*.085),'232,255,250',.5);x.restore()}
+    poly([[fx-U*.15,H],[fx-U*.1,H*.875],[fx-U*.035,H*.85],[fx+U*.06,H*.858],[fx+U*.11,H*.9],[fx+U*.17,H]],'#02080a');man(fx,H*.856,U*.12,'#02080a');poly([[fx+U*.012,H*.856-U*.08],[fx+U*.078,H*.856-U*.047],[fx+U*.018,H*.856-U*.056]],'#c8371b');
+    for(const d of[0,1]){const e=d?W:0,s2=d?-1:1;poly([[e,H*.72],[e+s2*W*.1,H*.8],[e+s2*W*.2,H*.93],[e+s2*W*.3,H],[e,H]],'#02080a');for(let i=0;i<4;i++)tree(e+s2*W*(.02+R()*.12),H*(.79+R()*.1),U*(.1+R()*.14),'#02080a')}}
+  else if(th==='hearth'){far(hz*.82,H*.13,'#4b2b4c');far(hz*.96,H*.08,'#2c1832');
+    const bx=W*.58,by=H*.76,k=Math.min(U*.19,W*.2),col='#0c0610';
+    const hill=ridge(H*.79,H*.8,H*.03).map(q=>[q[0],q[1]-Math.max(0,1-Math.abs(q[0]-bx)/(W*.55))*H*.035]);land(hill,grad(H*.72,H,['#2a1830','#0c0712']));
+    for(let i=0;i<16;i++){const tx=bx+(i<8?-1:1)*(k*(1.25+R()*2.2));tree(tx,H*(.775+R()*.02),k*(.5+R()*.8),'#190e20')}
+    poly([[bx-k*.14,by],[bx+k*.14,by],[bx-k*.2,H*.87],[bx+k*.55,H*1.02],[bx-k*.75,H*1.02],[bx-k*.6,H*.87]],grad(by,H,['rgba(255,170,100,.55)','rgba(120,70,80,.25)']));
+    for(let i=0;i<9;i++){const d=i/9,yy=by+(H-by)*d;x.fillStyle='rgba(30,16,28,.55)';x.beginPath();x.ellipse(bx-k*.1+Math.sin(d*5)*k*.25,yy+U*.02,U*(.012+d*.03),U*(.004+d*.008),0,0,7);x.fill()}
+    for(let i=0;i<14;i++){x.save();x.translate(bx+k*.45+Math.sin(i*.7)*k*.25+i*k*.03,by-k*1.2-i*k*.13);glow(0,0,k*(.1+i*.022),'215,190,210',.34-i*.02);x.restore()}
+    x.fillStyle=col;x.fillRect(bx+k*.32,by-k*1.28,k*.16,k*.4);x.fillRect(bx-k*.74,by-k*.6,k*1.48,k*.62);poly([[bx-k*1.12,by-k*.5],[bx-k*.62,by-k*.82],[bx-k*.38,by-k*1.14],[bx+k*.38,by-k*1.14],[bx+k*.62,by-k*.82],[bx+k*1.12,by-k*.5]],col);
+    glow(bx,by-k*.25,k*2.6,'255,160,80',.5);x.fillStyle=grad(by-k*.46,by,['#ffd694','#ff8a3c']);x.fillRect(bx-k*.13,by-k*.44,k*.26,k*.45);
+    for(const d of[-.6,.28]){x.fillStyle=grad(by-k*.44,by-k*.12,['#ffe2ab','#ff9444']);x.fillRect(bx+d*k,by-k*.44,k*.32,k*.3);x.strokeStyle=col;x.lineWidth=U*.003;x.strokeRect(bx+d*k,by-k*.44,k*.16,k*.3)}
+    const limb=(ax,ay,an,len,w,n)=>{const ex=ax+Math.cos(an)*len,ey=ay+Math.sin(an)*len;x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(ax,ay);x.lineTo(ex,ey);x.stroke();if(n)for(const d of[-1,1])limb(ex,ey,an+d*(.3+R()*.45),len*(.68+R()*.14),w*.65,n-1);else for(let i=0;i<18;i++){x.fillStyle=`rgba(255,${140+R()*80|0},${170+R()*50|0},${.35+R()*.55})`;x.beginPath();x.arc(ex+(R()-.5)*U*.08,ey+(R()-.5)*U*.065,U*(.004+R()*.007),0,7);x.fill()}};limb(W*.04,H*.9,-1.45,Math.min(U*.19,W*.19),U*.035,5);
+    land(ridge(H*.975,H*.965,H*.025),'#08040c');
+    for(let i=0;i<90;i++){x.fillStyle=`rgba(255,175,190,${R()*.7})`;x.beginPath();x.ellipse(R()*W,R()*H,U*.006,U*.003,R()*3,0,7);x.fill()}}
+  else if(th==='grove'){far(hz*.9,H*.1,'#17382a','170,220,160');for(let i=0;i<7;i++){const a=R()*W;poly([[sx,-H*.1],[a,H],[a+U*(.05+R()*.14),H]],'rgba(215,235,160,.055)')}
+    for(let L=0;L<3;L++){const col=['#1d4332','#0e2a1e','#04120c'][L];for(let i=0;i<13-L*3;i++){let bx=R()*W;if(L&&Math.abs(bx-W/2)<W*.17)bx+=bx<W/2?-W*.2:W*.2;const w=U*(.008+L*.01),lean=(R()-.5)*W*.08;poly([[bx-w,H],[bx-w*.7+lean,-9],[bx+w*.7+lean,-9],[bx+w,H]],col);for(let k=1;k<7;k++){x.fillStyle='rgba(200,230,150,.16)';x.fillRect(bx+lean*(1-k/7)-w,H*k/7+R()*20,w*2,U*.005)}
+          for(let k=0;k<14;k++){x.save();x.translate(bx+lean+(R()-.5)*U*.2,R()*H*.3);x.rotate((R()-.5)*1.6+1);x.beginPath();x.ellipse(0,0,U*.028,U*.005,0,0,7);x.fillStyle=col;x.fill();x.restore()}}haze(H*.82,H*.14,'150,200,150',.16-L*.04)}
+    land(ridge(H*.92,H*.93,H*.05),'#020a07');man(W*.5,H*.925,U*.12,'#010604');flame(W*.5+U*.06,H*.875,U*.008)}
+  else{far(hz*.85,H*.13,'#1d1c3c','150,140,210');x.fillStyle=grad(hz,H,['#36315c','#04050e']);x.fillRect(0,hz,W,H-hz);
+    for(let i=0;i<24;i++){const d=R(),lx=R()*W,ly=H*.08+d*H*.52,r=U*(.008+R()*.018);x.fillStyle='rgba(255,190,110,.9)';x.beginPath();x.moveTo(lx-r*.7,ly-r);x.quadraticCurveTo(lx,ly-r*1.6,lx+r*.7,ly-r);x.lineTo(lx+r*.5,ly+r);x.lineTo(lx-r*.5,ly+r);x.closePath();glow(lx,ly,r*7,'255,150,70',.45);x.fillStyle=grad(ly-r*1.4,ly+r,['#ffb866','#fff0c8']);x.fill();
+      const ry=hz+(hz-ly)*.45;for(let j=0;j<7;j++){const w=r*(1.8-j*.2);x.fillStyle=`rgba(255,175,95,${.34-j*.042})`;x.fillRect(lx-w/2+(R()-.5)*r,ry+j*r*.55,w,Math.max(1,r*.16))}}
+    const jy=H*.9;poly([[0,jy-H*.008],[W*.38,jy],[W*.38,jy+H*.018],[0,jy+H*.03]],'#020309');for(let i=0;i<5;i++){x.fillStyle='#020309';x.fillRect(W*(.04+i*.08),jy,U*.012,H*.07)}man(W*.32,jy,U*.12,'#020309');flame(W*.32+U*.055,jy-U*.025,U*.007);land(ridge(H*.985,H*.975,H*.02),'#020309')}
+  /* one finish over every world: soft bloom, darkened edges, film grain */
+  x.globalCompositeOperation='screen';x.globalAlpha=.22;x.filter=`blur(${U*.018|0}px)`;x.drawImage(c,0,0);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  const v=x.createRadialGradient(W/2,H*.45,U*.3,W/2,H*.5,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(3,2,8,.6)');x.fillStyle=v;x.fillRect(0,0,W,H);
+  const n=document.createElement('canvas');n.width=n.height=128;const nx=n.getContext('2d'),d=nx.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const q=R()*255;d.data[i]=d.data[i+1]=d.data[i+2]=q;d.data[i+3]=16}nx.putImageData(d,0,0);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,W,H);
+  return GART[key]=c.toDataURL('image/jpeg',.88)}
+const gMs=g=>S.ms.filter(m=>m.goal===g.id).sort((a,b)=>(b.complete?1:0)-(a.complete?1:0)||(a.order||9)-(b.order||9));
+function gWhen(g){if(g.status==='Achieved')return g.achievedOn?'Reached '+longD(g.achievedOn):'Reached';if(!g.deadline)return 'No date set';const d=daysLeft(g.deadline);return d<0?Math.abs(d)+' days over':d===0?'Due today':d+' days left'}
+function gCard(g){const th=gTheme(g),p=g.status==='Achieved'?1:goalProg(g),ms=gMs(g),nx=ms.find(m=>!m.complete),on=g.status==='Achieved';
+  return `<button class="gcard ${on?'on':''}" data-gopen="${g.id}" data-id="${g.id}" style="--c:var(--${g.area})"><img src="${gArt(g,600,800)}" alt=""><span class="gck">${th[2]}</span>
+   <span class="gcb"><span class="gca">${g.area[0]+g.area.slice(1).toLowerCase()} · ${gWhen(g)}</span><span class="gcn">${esc(g.name)}</span>
+   <span class="gcx">${on?'Achieved':nx?'Next: '+esc(nx.name):isTick(g)?'A wish to stamp when it is done':'Add your first milestone'}</span>
+   ${isTick(g)&&!on?'':`<span class="gcp"><i style="width:${p*100}%"></i></span><span class="gcv">${pct(p)}${ms.length?` · ${ms.filter(m=>m.complete).length} of ${ms.length} camps`:''}</span>`}</span></button>`}
+function msBlock(g,m){const ts=S.tasks.filter(t=>t.ms===m.id),dl=m.deadline?daysLeft(m.deadline):null;
+  return `<div class="ms"><div><button class="ptitle edname" data-act="ed" data-k="ms" data-id="${m.id}" title="Tap to edit" style="font-weight:600">${esc(m.name)}</button></div><div style="text-align:right;font:800 18px var(--round)">${pct(msProg(m))}</div>
+   <div class="bar" style="grid-column:1/-1;--c:var(--${g.area})"><i style="width:${msProg(m)*100}%"></i></div>
+   <div class="meta">${m.complete?'<span class="pill a" style="--c:var(--ok)">✓ Cleared</span>':m.gate?`<span class="pill a" style="--c:${m.gate==='Blocked'?'var(--seal)':m.gate==='Open'?'var(--ok)':'var(--warn)'}">${esc(m.gate)}</span>`:''}${m.deadline?`<span class="pill">${nice(m.deadline)}${m.complete?'':' · '+(dl<0?Math.abs(dl)+'d over':dl+'d left')}</span>`:''}
+    ${m.complete?'':m.measure==='Number'?`<span class="numin">Current <input type="number" value="${m.cur??''}" data-ch="mscur" data-id="${m.id}"> of <input type="number" value="${m.target??''}" data-ch="mstgt" data-id="${m.id}"></span>`:`<span class="sub">${ts.filter(t=>t.done).length} of ${ts.length} tasks</span>`}
+    <button class="ghost" data-act="mscomp" data-id="${m.id}">${m.complete?'Reopen':'Mark cleared'}</button></div>
+   ${ts.length?`<div class="list" style="grid-column:1/-1">${ts.map(t=>`<div class="item ${t.done?'done':''}" style="min-height:40px"><button class="chk ${t.done?'on':''}" data-act="task" data-id="${t.id}"></button><span class="t" style="font-size:14px">${esc(t.title)}</span><span class="sub">${t.date?nice(t.date):'In pool'}</span></div>`).join('')}</div>`:''}</div>`}
+function gPage(g){const th=gTheme(g),p=g.status==='Achieved'?1:goalProg(g),ms=gMs(g),ts=S.tasks.filter(t=>ms.some(m=>m.id===t.ms)),done=ts.filter(t=>t.done),tick=isTick(g),on=g.status==='Achieved',nx=ms.find(m=>!m.complete),ph=innerWidth<=700;
+  const mins=(S.sits||[]).filter(q=>ts.some(t=>t.title===q.task)).reduce((a,q)=>a+q.min,0),age=g.start?Math.max(0,Math.round((parse(TODAY)-parse(g.start))/864e5)):null;
+  const tiles=[[g.deadline&&!on?Math.abs(daysLeft(g.deadline)):on?'✓':'—',on?gWhen(g):g.deadline?(daysLeft(g.deadline)<0?'days over':'days left'):'no date yet'],...(tick?[]:[[`${ms.filter(m=>m.complete).length}/${ms.length}`,'camps cleared'],[`${done.length}/${ts.length}`,'tasks done']]),...(age!=null?[[age,'days on the road']]:[]),...(mins?[[(mins/60).toFixed(1),'hours of focus']]:[])];
+  const log=[...(g.start?[[g.start,'Set out']]:[]),...done.filter(t=>t.date).map(t=>[t.date,t.title]),...ms.filter(m=>m.complete&&m.doneOn).map(m=>[m.doneOn,'Cleared: '+m.name]),...(g.achievedOn?[[g.achievedOn,'Reached the goal']]:[])].sort((a,b)=>b[0].localeCompare(a[0]));
+  return `<div class="gpg" style="--c:var(--${g.area})"><button class="btn sm" data-gopen="">‹ All goals</button>
+   <header class="ghero"><img src="${gArt(g,ph?780:1800,ph?960:760)}" alt=""><span class="gck">${th[2]}</span><div><span class="gca">${th[3]} · ${g.area[0]+g.area.slice(1).toLowerCase()}</span><h1>${esc(g.name)}</h1>${g.why?`<blockquote>${esc(g.why)}</blockquote>`:''}<div class="ghp">${tick&&!on?'':`<b>${pct(p)}</b>`}<button class="btn sm" data-act="ed" data-k="goal" data-id="${g.id}">Edit goal</button><button class="btn sm gdel" data-gdel="${g.id}">Delete goal</button>${tick?`<button class="btn sm pri" data-act="goaltick" data-id="${g.id}">${on?'Untick':'Done, stamp it'}</button>`:''}</div></div></header>
+   ${edOn('goal',g.id)?edPanel('goal',g):''}
+   <div class="gstats">${tiles.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+   <div class="gcols"><div class="gcol">
+     ${on?'':`<section class="card"><header><h2>Where you stand</h2></header>${nx?`<p class="gnext"><span>Next camp</span>${esc(nx.name)}</p>`:''}${goalLine(g).replace(/<blockquote>[\s\S]*?<\/blockquote>/,'')}</section>`}
+     ${tick?'':`<section class="card"><header><h2>The road</h2></header>${ms.length?`<ol class="groad">${ms.map((m,i)=>`<li class="${m.complete?'rdone':m===nx?'rnow':''}"><i>${m.complete?'✓':i+1}</i>${edOn('ms',m.id)?edPanel('ms',m):''}${msBlock(g,m)}</li>`).join('')}</ol>`:'<div class="empty">No milestones yet. Add the first below.</div>'}
+      <form class="add" data-form="ms" data-g="${g.id}"><input type="text" name="t" placeholder="New milestone" required><select name="m"><option value="Task">Task-driven</option><option value="Number">Number-driven</option></select><input type="date" name="d" style="flex:0 1 160px"><button class="btn">Add milestone</button></form></section>`}
+   </div><div class="gcol">
+     <section class="card"><header><h2>Where you started</h2></header><p class="gnow">${g.nowat?esc(g.nowat):'Nothing written yet. Tap Edit goal to add your starting point.'}</p></section>
+     ${tick||!ms.length?'':`<section class="card gmt"><header><h2>The climb</h2></header><div class="goal"><div class="climb">${climb(g,p)}</div></div></section>`}
+     <section class="card"><header><h2>The record</h2><span class="sub">${log.length?log.length+(log.length===1?' entry':' entries'):''}</span></header>${log.length?`<ul class="glog">${log.slice(0,12).map(([d,w])=>`<li><time>${longD(d)}</time><span>${esc(w)}</span></li>`).join('')}</ul>`:'<div class="empty">Ticked tasks and cleared camps land here.</div>'}</section>
+   </div></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gopen]');if(!b)return;SND.fx('tap');const from=UI.goal;UI.goal=b.dataset.gopen;UI.ed=null;render();requestAnimationFrame(()=>{const el=document.querySelector(UI.goal?'.gpg':`.gcard[data-gopen="${from}"]`);el&&el.scrollIntoView({block:UI.goal?'start':'center',behavior:CALM.matches?'auto':'smooth'})})});
+addEventListener('hashchange',()=>{if(location.hash!=='#goals')UI.goal=''});
+/* delete from the goal page: the same as delete in Edit goal, with Undo */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gdel]');if(!b)return;const id=b.dataset.gdel,g=S.goals.find(x=>x.id===id);if(!g)return;const ms=S.ms.filter(m=>m.goal===id).map(m=>m.id);
+  if(!confirm('Delete "'+g.name+'"'+(ms.length?' and its '+PL(ms.length,'milestone'):'')+'? Tasks are kept.'))return;
+  S.ms=S.ms.filter(m=>m.goal!==id);S.tasks.forEach(t=>{if(ms.includes(t.ms))t.ms=''});S.goals=S.goals.filter(x=>x.id!==id);UI.goal='';UI.ed=null;commit('Goal deleted');scrollTo(0,0)});
+/* lanterns on the year road: name on hover, tap to open the goal */
+{const tip=document.createElement('div');tip.id='yrtip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+  const show=el=>{const g=S.goals.find(x=>x.id===el.dataset.gopen);if(!g)return;tip.innerHTML=`<b>${esc(g.name)}</b><span>${g.deadline?longD(g.deadline):''}${g.status==='Achieved'?' · Reached':''}</span>`;tip.classList.add('on');const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-tip.offsetHeight-10)+'px'},hide=()=>tip.classList.remove('on');
+  const at=e=>e.target.closest?.('.yr [data-gopen]');
+  document.addEventListener('pointerover',e=>{const a=at(e);a?show(a):hide()});document.addEventListener('focusin',e=>{const a=at(e);a?show(a):hide()});
+  document.addEventListener('keydown',e=>{const a=at(e);if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();a.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+  addEventListener('scroll',hide,{passive:true,capture:true});document.addEventListener('click',hide)}
 function vGoals(){
-  const act=S.goals.filter(g=>g.status!=='Achieved'&&!isTick(g)),tick=S.goals.filter(g=>g.status!=='Achieved'&&isTick(g)),ach=S.goals.filter(g=>g.status==='Achieved');
+  const one=UI.goal&&S.goals.find(g=>g.id===UI.goal);if(one)return gPage(one);
+  const act=S.goals.filter(g=>g.status!=='Achieved'),ach=S.goals.filter(g=>g.status==='Achieved');
   return `<div class="row between" style="flex-wrap:wrap;gap:10px;margin-bottom:6px"><h1>Goals</h1></div>
-  <p class="sub onpic" style="margin:0 0 16px">Goals → Milestones → Tasks. Tick a task, the milestone moves. Fill a milestone, the goal moves. Or add a goal you simply tick off.</p>
+  <p class="sub onpic" style="margin:0 0 16px">Every goal has its own world. Tap a card to step inside.</p>
   ${yearRoad()}
-  <div class="grid">${act.map(g=>{const p=goalProg(g),ms=S.ms.filter(m=>m.goal===g.id),open=ms.filter(m=>!m.complete).sort((a,b)=>(a.order||9)-(b.order||9)),done=ms.filter(m=>m.complete);
-   return `<div class="card c12">${edOn('goal',g.id)?edPanel('goal',g):''}<div class="goal" style="--c:var(--${g.area})"><div class="climb">${climb(g,p)}<div class="cap"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="ptitle edname" data-act="ed" data-k="goal" data-id="${g.id}" title="Tap to edit"><h2 style="font-size:24px">${esc(g.name)}</h2></button>${pill(g.area)}</div><div class="big">${pct(p)}</div></div></div>${goalLine(g)}</div>${S.ms.filter(m=>m.goal===g.id&&m.complete&&edOn('ms',m.id)).map(m=>edPanel('ms',m)).join('')}
-    ${open.map(m=>{const ts=S.tasks.filter(t=>t.ms===m.id),dl=daysLeft(m.deadline);return `${edOn('ms',m.id)?edPanel('ms',m):''}<div class="ms"><div><button class="ptitle edname" data-act="ed" data-k="ms" data-id="${m.id}" title="Tap to edit" style="font-weight:600">${esc(m.name)}</button></div><div style="text-align:right;font:700 18px 'Inter Tight',system-ui,sans-serif">${pct(msProg(m))}</div>
-     <div class="bar" style="grid-column:1/-1;--c:var(--${g.area})"><i style="width:${msProg(m)*100}%"></i></div>
-     <div class="meta"><span class="pill">${m.measure}-driven</span>${m.gate?`<span class="pill a" style="--c:${m.gate==='Blocked'?'var(--seal)':m.gate==='Open'?'var(--ok)':'var(--warn)'}">${esc(m.gate)}</span>`:''}${m.deadline?`<span class="pill" style="${dl<0?'color:var(--seal)':''}">${nice(m.deadline)} · ${dl<0?Math.abs(dl)+'d over':dl+'d left'}</span>`:''}
-      ${m.measure==='Number'?`<span class="numin">Current <input type="number" value="${m.cur??''}" data-ch="mscur" data-id="${m.id}"> of <input type="number" value="${m.target??''}" data-ch="mstgt" data-id="${m.id}"></span>`:`<span class="sub">${ts.filter(t=>t.done).length} of ${ts.length} tasks</span>`}
-      <button class="ghost" data-act="mscomp" data-id="${m.id}">Mark cleared</button></div>
-     ${ts.length?`<div class="list" style="grid-column:1/-1">${ts.map(t=>`<div class="item ${t.done?'done':''}" style="min-height:40px"><button class="chk ${t.done?'on':''}" data-act="task" data-id="${t.id}"></button><span class="t" style="font-size:14px">${esc(t.title)}</span>${t.date?`<span class="sub">${nice(t.date)}</span>`:'<span class="sub">In pool</span>'}</div>`).join('')}</div>`:''}</div>`}).join('')}
-    ${done.length?`<div class="sub" style="margin-top:12px">Cleared</div><div class="cleared">${done.map(m=>`<button class="pill a" style="--c:var(--ok)" data-act="mscomp" data-id="${m.id}" title="Click to reopen">✓ ${esc(m.name)}</button>`).join('')}</div>`:''}
-    <form class="add" data-form="ms" data-g="${g.id}"><input type="text" name="t" placeholder="New milestone" required><select name="m"><option value="Task">Task-driven</option><option value="Number">Number-driven</option></select><input type="date" name="d" style="flex:0 1 160px"><button class="btn">Add milestone</button></form></div>`}).join('')}
-  ${tick.length?`<section class="pl emas c12" style="margin:0"><header><h2>Wishes</h2><span class="sub">${tick.length} to tick off</span></header>${tick.filter(g=>edOn('goal',g.id)).map(g=>edPanel('goal',g)).join('')}<div class="emar">${tick.map(ema).join('')}</div></section>`:''}
+  ${act.length?`<div class="gcards">${act.map(gCard).join('')}</div>`:''}
+  <div class="grid">
   <div class="card c12"><header><h2>New goal</h2></header><form class="add" data-form="goal"><input type="text" name="t" placeholder="Goal name" required><select name="k" aria-label="Type of goal"><option value="">With milestones</option><option value="Tick">Just tick it off</option></select><select name="a">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn pri">Add goal</button></form><div class="note">Tap any goal, milestone, habit or repeating task name to edit or delete it.</div></div>
-  <div class="card c12"><header><h2>Achieved</h2></header>${ach.length?ach.map(tickRow).join(''):'<div class="empty">Nothing achieved yet. Get funded is next.</div>'}</div></div>`;
+  </div>${ach.length?`<h2 class="gdh">Achieved</h2><div class="gcards">${ach.map(gCard).join('')}</div>`:''}`;
 }
-
 const TPL={
  Daily:[['day','The Day','Give me a summary of today'],['wins','Wins','What went right? Be specific'],['slip','Where I slipped','Not self-flagellation. Just the honest list.'],['one','The one thing',"If today repeated, what is the single thing you'd do differently?"],['body','Body','Sleep, training, food, energy. One line each.'],['three',"Tomorrow's three",'The three things that would make tomorrow a win. Pull them from the task pool.'],['rwhy','Rate the day','Why that number, and not one higher?']],
  Weekly:[['week','The week in one paragraph','Give me a summary of this week'],['board','Scoreboard',''],['needle','What moved the needle','Of everything you did, what actually mattered? Usually one or two things.'],['noise','What was noise','Busywork that felt productive. Name it so you stop repeating it.'],['lied','Where I lied to myself','The uncomfortable one. Ask it properly.'],['gcheck','Goals check',"Which milestone moved? Which one hasn't moved in two weeks and why?"],['three',"Next week's focus",'One thing. Not five.'],['rwhy','Rate the week','If next week looked exactly like this one, would you be closer to funded, or just busier?']],
@@ -1089,8 +1282,8 @@ function goalLine(g){const q=pace(g),ms=S.ms.filter(m=>m.goal===g.id&&!m.complet
 /* the year as one road: today, and a lantern where each goal lands */
 function yearRoad(){const y=planYear(),a=parse(y+'-01-01'),b=parse((y+1)+'-01-01'),at=d=>Math.max(0,Math.min(1,(parse(d)-a)/(b-a))),G=S.goals.filter(g=>g.deadline&&g.deadline.slice(0,4)==y).sort((p,q)=>p.deadline.localeCompare(q.deadline)),un=S.goals.filter(g=>g.status==='Active'&&!g.deadline).length,now=TODAY.slice(0,4)==y?at(TODAY):null,X=t=>24+t*952,Y=t=>74+Math.sin(t*9.2+.6)*15,pt=[...Array(61)].map((_,i)=>X(i/60).toFixed(1)+' '+Y(i/60).toFixed(1)).join('L');
   return `<section class="pl yr"><header><div><h2>${y}</h2><span class="sub">${G.length?`${PL(G.length,'goal')} on the road, ${G.filter(g=>g.status==='Achieved').length} reached`:'Nothing on the road yet'}</span></div><button class="btn pri" data-act="plan">Plan a goal</button></header>
-   <div class="yrs"><svg ${innerWidth<=700?'class="ph" viewBox="0 -36 1000 200"':'viewBox="0 0 1000 132"'} role="img" aria-label="Goals through ${y}"><path d="M${pt}" class="rd"/>${now!=null?`<path d="M${[...Array(41)].map((_,i)=>{const t=now*i/40;return X(t).toFixed(1)+' '+Y(t).toFixed(1)}).join('L')}" class="rd w"/>`:''}${MON.map((m,i)=>{const t=at(`${y}-${String(i+1).padStart(2,'0')}-01`);return `<g class="mo"><path d="M${X(t).toFixed(1)} ${(Y(t)-4).toFixed(1)}v8"/><text x="${X(t+1/24).toFixed(1)}" y="${innerWidth<=700?158:122}">${innerWidth<=700?m[0]:m}</text></g>`}).join('')}${G.map((g,i)=>{const t=at(g.deadline),q=pace(g);return `<g class="gl ${g.status==='Achieved'?'on':q?q.s:''}" transform="translate(${X(t).toFixed(1)} ${Y(t).toFixed(1)})${innerWidth<=700?' scale(2)':''}"><title>${esc(g.name)}, ${longD(g.deadline)}</title><path d="M0 0V-14" class="st"/><rect x="-9" y="-38" width="18" height="24" rx="4"/><path d="M-11-38h22M-11-14h22" class="cp"/></g>`}).join('')}${now!=null?`<g transform="translate(${X(now).toFixed(1)} ${Y(now).toFixed(1)})" class="me"><path d="M-6 0-4.500-13Q0-17 4.500-13L6 0Z"/><path d="M-11-14 0-22 11-14Z" class="ht"/></g>`:''}</svg></div>
-   ${G.length?`<ol class="yrl">${G.map(g=>{const q=pace(g);return `<li><time>${longD(g.deadline).replace(' '+y,'')}</time><span>${esc(g.name)}</span><b class="${g.status==='Achieved'?'up':q?q.s:''}">${g.status==='Achieved'?'Reached':q?q.t:''}</b></li>`}).join('')}</ol>`:`<p class="pn">Give a goal a date in ${y} and it hangs its lantern here.</p>`}${un?`<p class="sub" style="margin:12px 0 0">${PL(un,'active goal')} without a date yet.</p>`:''}</section>`}
+   <div class="yrs"><svg ${innerWidth<=700?'class="ph" viewBox="0 -36 1000 200"':'viewBox="0 0 1000 132"'} role="img" aria-label="Goals through ${y}"><path d="M${pt}" class="rd"/>${now!=null?`<path d="M${[...Array(41)].map((_,i)=>{const t=now*i/40;return X(t).toFixed(1)+' '+Y(t).toFixed(1)}).join('L')}" class="rd w"/>`:''}${MON.map((m,i)=>{const t=at(`${y}-${String(i+1).padStart(2,'0')}-01`);return `<g class="mo"><path d="M${X(t).toFixed(1)} ${(Y(t)-4).toFixed(1)}v8"/><text x="${X(t+1/24).toFixed(1)}" y="${innerWidth<=700?158:122}">${innerWidth<=700?m[0]:m}</text></g>`}).join('')}${G.map((g,i)=>{const t=at(g.deadline),q=pace(g);return `<g data-gopen="${g.id}" tabindex="0" role="button" aria-label="${esc(g.name)}, ${longD(g.deadline)}" class="gl ${g.status==='Achieved'?'on':q?q.s:''}" transform="translate(${X(t).toFixed(1)} ${Y(t).toFixed(1)})${innerWidth<=700?' scale(2)':''}"><rect x="-17" y="-46" width="34" height="52" fill="transparent" stroke="none" style="fill:transparent;stroke:none"/><path d="M0 0V-14" class="st"/><rect x="-9" y="-38" width="18" height="24" rx="4"/><path d="M-11-38h22M-11-14h22" class="cp"/></g>`}).join('')}${now!=null?`<g transform="translate(${X(now).toFixed(1)} ${Y(now).toFixed(1)})" class="me"><path d="M-6 0-4.500-13Q0-17 4.500-13L6 0Z"/><path d="M-11-14 0-22 11-14Z" class="ht"/></g>`:''}</svg></div>
+   ${G.length?`<ol class="yrl">${G.map(g=>{const q=pace(g);return `<li data-gopen="${g.id}" tabindex="0" role="button"><time>${longD(g.deadline).replace(' '+y,'')}</time><span>${esc(g.name)}</span><b class="${g.status==='Achieved'?'up':q?q.s:''}">${g.status==='Achieved'?'Reached':q?q.t:''}</b></li>`}).join('')}</ol>`:`<p class="pn">Give a goal a date in ${y} and it hangs its lantern here.</p>`}${un?`<p class="sub" style="margin:12px 0 0">${PL(un,'active goal')} without a date yet.</p>`:''}</section>`}
 function openPlan(){const y=planYear(),q=[[`${y}-03-31`,'End of March'],[`${y}-06-30`,'End of June'],[`${y}-09-30`,'End of Sept'],[`${y}-12-31`,'End of year']].filter(x=>x[0]>TODAY);UI.openPlan=1;
   document.getElementById('modal').innerHTML=`<div class="ov" data-act="closePlan"><div class="drawer plan" data-stop="1"><div class="row between"><span class="sub">New goal</span><button class="btn sm" data-act="closePlan">Close</button></div><h1 style="margin:8px 0 4px">Plan a goal</h1><p class="sub" style="margin:0">Only the name is needed. The rest makes it easier to keep.</p>
    <form data-form="plan"><label><span>What will be true when it is done?</span><input type="text" name="t" required placeholder="Pass a funded evaluation" autocomplete="off"></label>

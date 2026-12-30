@@ -224,3 +224,8 @@ Pages: HQ, Today, Habits, Goals, Journal, Library, Settings. Data lives in the b
 - **Weak internet, everyone:** page not answered in 4s = saved copy; picture updates only fetch what changed; GitHub calls give up after 45s; the notes file is only downloaded when it changed. Boot over 5s offers Light mode (`#ltof`).
 - **Sky when away:** clock more than 2.5h off the saved place = that place's sun and weather are ignored (`far`), and the place is refreshed only if the phone already allows it.
 - Test the saved-copy behaviour with a server that hangs, not just one that is off.
+
+## Goal cards and goal pages (hq-v59)
+- Goals page = year road on top, then one card per goal (`gCard`), Achieved below. Tap a card = `gPage(g)` inside the Goals page (`UI.goal`, cleared on leaving). Road lanterns and list rows open the same page (`data-gopen`), hover shows `#yrtip`.
+- **Card art (`gArt(g,w,h)`):** painted in code on a canvas, no picture files. World chosen from the title (`GTH`: voyage, harvest, summit, strength, hearth, grove; else by area, else lanterns). Seeded by the name; brightens with progress. He likes the ship (don't change it). Everything in a painting must be joined to the ground or water: he rejected a waterfall that came from nowhere.
+- Delete on the goal page (`data-gdel`) keeps tasks and has Undo.
