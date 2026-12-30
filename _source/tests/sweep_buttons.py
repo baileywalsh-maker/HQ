@@ -2,7 +2,7 @@ import os
 import asyncio,sys,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from h import *
 P=('hq','today','habits','goals','journal','library','settings')
-SK=('syncNow','sypull','jotnow','coachnow')
+SK=('syncNow','sypull','jotnow','coachnow','lite|')
 async def main(only=None):
   async with H() as h:
     for nm,w,hh,ph in(('laptop',1536,730,False),('phone',390,844,True)):
